@@ -150,6 +150,23 @@ button { font-family: var(--serif); }
 .card.missing .desc { font-style: italic; color: #8a7458; }
 .book .foot { text-align: center; font-size: 13px; color: #8a7458; margin: 20px 0 0; }
 
+/* Hotel-Ausbau und Gästebuch */
+#hotel { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(6, 4, 10, 0.6); }
+.card.up button {
+  margin-top: 10px; font-family: var(--serif); font-size: 15px; padding: 6px 14px; cursor: pointer;
+  background: #3a2812; color: #f2d79c; border: 1px solid #a8834a; border-radius: 2px;
+}
+.card.up button:hover:not([disabled]) { background: #4d3618; }
+.card.up button[disabled] { opacity: 0.45; cursor: default; }
+.card.up.own { background: rgba(255, 240, 200, 0.55); border-color: rgba(168, 131, 74, 0.6); }
+.card.up .lore { color: #6b5338; }
+.guest table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 17px; }
+.guest td { padding: 7px 4px; border-bottom: 1px dashed rgba(80, 55, 30, 0.25); }
+.guest td:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+.guest ul { margin: 0; padding-left: 20px; color: #4a3826; line-height: 1.7; }
+.guest .sig { margin-top: 22px; font-style: italic; color: #6b5338; }
+.guest .sig span { font-family: "Segoe Script", "Brush Script MT", cursive; font-size: 20px; color: #2b1f14; }
+
 /* Debug und Fehler */
 #debug { position: fixed; right: 10px; bottom: 10px; background: rgba(10, 10, 20, 0.9); border: 1px solid #446; padding: 10px; display: grid; gap: 5px; font: 12px monospace; z-index: 10; }
 #debug h4 { margin: 0 0 4px; color: #9cf; }

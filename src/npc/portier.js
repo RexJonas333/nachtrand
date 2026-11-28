@@ -56,9 +56,6 @@ export function portierLines(game) {
     return book.get('portier.first');
   }
   if (s.carrying) return book.get('portier.carrying');
-  if (s.clockDigits.length >= 1 && !s.flags.portierAfterDigit1) {
-    s.flags.portierAfterDigit1 = true;
-    return book.get('portier.afterDigit1');
-  }
+  if (game.laws.is('nothingStrange')) return book.pickVariant('portier.nervous');
   return book.pickVariant('portier.proverbs');
 }

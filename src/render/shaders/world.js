@@ -9,18 +9,32 @@ uniform mat4 uModel;
 uniform mat4 uViewProj;
 uniform float uTime;
 uniform float uWobble;
+uniform float uRain;
+uniform vec3 uRainOrigin;
 out vec3 vWPos;
 out vec3 vNrm;
 out vec4 vCol;
 out vec2 vUv;
 void main() {
-  vec4 wp = uModel * vec4(aPos, 1.0);
-  if (uWobble > 0.0) {
-    wp.y += sin(uTime * 0.7 + wp.x * 0.35 + wp.z * 0.21) * uWobble;
-    wp.x += sin(uTime * 0.5 + wp.y * 0.4) * uWobble * 0.5;
+  vec4 wp;
+  vec3 nrm = mat3(uModel) * aNrm;
+  if (uRain > 0.0) {
+    // Regen: aNrm trägt den Mittelpunkt des Tropfens, der sich um die Kamera herum wiederholt
+    vec3 c = aNrm;
+    c.x = mod(c.x - uRainOrigin.x + uTime * uRain, 44.0) - 22.0 + uRainOrigin.x;
+    c.y = mod(c.y - uRainOrigin.y - uTime * 1.2, 18.0) - 9.0 + uRainOrigin.y;
+    c.z = mod(c.z - uRainOrigin.z, 44.0) - 22.0 + uRainOrigin.z;
+    wp = vec4(c + aPos, 1.0);
+    nrm = vec3(0.0, 1.0, 0.0);
+  } else {
+    wp = uModel * vec4(aPos, 1.0);
+    if (uWobble > 0.0) {
+      wp.y += sin(uTime * 0.7 + wp.x * 0.35 + wp.z * 0.21) * uWobble;
+      wp.x += sin(uTime * 0.5 + wp.y * 0.4) * uWobble * 0.5;
+    }
   }
   vWPos = wp.xyz;
-  vNrm = mat3(uModel) * aNrm;
+  vNrm = nrm;
   vCol = aCol;
   vUv = aUv;
   gl_Position = uViewProj * wp;
@@ -49,19 +63,31 @@ uniform float uAlpha;
 uniform float uEmiBoost;
 uniform float uPattern;
 uniform float uUnlit;
+uniform float uMirror;
 uniform vec3 uTint;
 uniform sampler2D uTex;
 uniform int uUseTex;
 out vec4 outColor;
 
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float vnoise(vec2 p) {
+  vec2 i = floor(p), f = fract(p);
+  f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y);
+}
 
 void main() {
   vec3 n = normalize(vNrm);
-  if (!gl_FrontFacing) n = -n;
+  bool ff = gl_FrontFacing;
+  if (uMirror > 0.5) ff = !ff;
+  if (!ff) n = -n;
   vec3 base = vCol.rgb * uTint;
   float emi = vCol.a;
-  if (uPattern > 0.0) {
+  if (uPattern > 1.5) {
+    // Moos und Laub, an der Welt verankert
+    float m = vnoise(vWPos.xz * 0.35) * 0.6 + vnoise(vWPos.xz * 1.9) * 0.4;
+    base *= 0.74 + 0.46 * m;
+  } else if (uPattern > 0.0) {
     // Salzpolygone, an der Welt verankert
     vec2 q = vWPos.xz / 1.9;
     q.x += 0.5 * floor(q.y);

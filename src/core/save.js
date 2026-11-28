@@ -23,6 +23,10 @@ export function defaultSave() {
     room13SeenAt: null,
     lastSeen: Date.now(),
     checkoutUnlocked: false,
+    upgrades: {},
+    abilities: {},
+    stats: { sandTotal: 0, visits: {} },
+    lastLaw: null,
     settings: { sens: 1, fov: 80, music: 0.7, sfx: 0.8, reduceMotion: false, quality: 'mittel' },
   };
 }
@@ -33,6 +37,7 @@ export function migrate(s) {
   // Version 0 → 1: nichts zu tun außer fehlende Felder ergänzen
   const out = { ...d, ...s };
   out.settings = { ...d.settings, ...(s.settings || {}) };
+  out.stats = { ...d.stats, ...(s.stats || {}) };
   out.version = SAVE_VERSION;
   return out;
 }

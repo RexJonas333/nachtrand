@@ -103,6 +103,66 @@ export class Sfx {
     o.stop(t + 0.35); o2.stop(t + 0.35);
     this._charge = null;
   }
+  chime() {
+    if (!this.ok) return;
+    [72, 79, 84].forEach((n, i) => this.tone(midi(n), 2.5, 0.04, 'sine', 0.8, i * 0.18));
+  }
+  whisper(v) {
+    if (!this.ok) return;
+    const ctx = this.A.ctx, t = ctx.currentTime;
+    const n = ctx.createBufferSource(); n.buffer = this.A.noiseBuffer(2);
+    const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 2400 + Math.random() * 1500; bp.Q.value = 3;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(0.05 * v, t + 0.25);
+    g.gain.linearRampToValueAtTime(0.0, t + 0.9);
+    n.connect(bp).connect(g).connect(this.A.out(this.A.sfx, 0.7));
+    n.start(t, Math.random()); n.stop(t + 1);
+    this.tone(midi(88 + Math.floor(Math.random() * 4)), 1.2, 0.012 * v, 'sine', 0.9, 0.15);
+  }
+  pianoStep(i) {
+    if (!this.ok) return;
+    const scale = [60, 62, 64, 67, 69, 72, 74, 76, 79, 81, 79, 76, 74, 72, 69, 67, 64, 62];
+    const f = midi(scale[i % scale.length]);
+    this.tone(f, 1.6, 0.05, 'triangle', 0.6);
+    this.tone(f * 2, 1.0, 0.015, 'sine', 0.6);
+  }
+  rain(on) {
+    if (!this.ok) return;
+    const ctx = this.A.ctx;
+    if (on && !this._rain) {
+      const n = ctx.createBufferSource(); n.buffer = this.A.noiseBuffer(4); n.loop = true;
+      const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 900;
+      const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 5200;
+      const g = ctx.createGain(); g.gain.value = 0;
+      g.gain.linearRampToValueAtTime(0.035, ctx.currentTime + 2);
+      n.connect(hp).connect(lp).connect(g).connect(this.A.out(this.A.sfx, 0.3));
+      n.start();
+      this._rain = { n, g };
+    } else if (!on && this._rain) {
+      const { n, g } = this._rain;
+      g.gain.setTargetAtTime(0, ctx.currentTime, 0.4);
+      setTimeout(() => n.stop(), 1800);
+      this._rain = null;
+    }
+  }
+  swap() {
+    if (!this.ok) return;
+    const ctx = this.A.ctx, t = ctx.currentTime;
+    const o = ctx.createOscillator(); o.type = 'sine';
+    o.frequency.setValueAtTime(330, t); o.frequency.exponentialRampToValueAtTime(660, t + 0.5);
+    const g = ctx.createGain(); g.gain.setValueAtTime(0.06, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 1.2);
+    o.connect(g).connect(this.A.out(this.A.sfx, 0.9)); o.start(t); o.stop(t + 1.3);
+    this.tone(midi(83), 1.8, 0.03, 'sine', 0.9, 0.2);
+  }
+  gate() {
+    if (!this.ok) return;
+    [52, 59, 64, 68, 71, 76].forEach((n, i) => this.tone(midi(n), 5, 0.05, 'triangle', 0.9, i * 0.22, 0.08));
+  }
+  build() {
+    if (!this.ok) return;
+    [60, 64, 67, 72].forEach((n, i) => this.tone(midi(n), 2.5, 0.05, 'triangle', 0.7, i * 0.1));
+  }
   flip() {
     if (!this.ok) return;
     this.chargeStop();

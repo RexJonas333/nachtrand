@@ -1,34 +1,294 @@
 {
-  "items": [
-    { "id": "r1_zettel", "name": "Zettel mit Kreideschrift", "room": 1, "rarity": "gewöhnlich",
-      "description": "Darauf steht: „Oben ist auch nur ein Unten.“ Die Handschrift ist deine. Du hattest nie Kreide.",
-      "hint": "Gleich hinter der Tür, durch die du kamst.", "loreId": null },
-    { "id": "r1_salzstreuer", "name": "Leerer Salzstreuer", "room": 1, "rarity": "gewöhnlich",
-      "description": "Wer in einer Salzwüste einen leeren Salzstreuer verliert, hat Humor. Oder Kummer.",
-      "hint": "Bei der Laterne, die niemandem leuchtet.", "loreId": null },
-    { "id": "r1_stuhlbein", "name": "Ein fünftes Stuhlbein", "room": 1, "rarity": "gewöhnlich",
-      "description": "Gehört zu dem Stuhl, der den Turm anstarrt. Der Stuhl behauptet, er habe nie eins vermisst.",
-      "hint": "Jemand sitzt hier nicht und schaut zum Turm.", "loreId": null },
-    { "id": "r1_brief", "name": "Ungeöffneter Brief", "room": 1, "rarity": "selten",
-      "description": "Adressiert an „Den, der nicht mehr schreibt“. Er ist zu. Er war schon einmal offen.",
-      "hint": "Wo etwas schwimmt, das nicht schwimmen sollte.", "loreId": "r1_a" },
-    { "id": "r1_wolke", "name": "Ein Stück Wolke im Glas", "room": 1, "rarity": "selten",
-      "description": "Etikett: „Mittwoch, nachmittags.“ Haltbar bis nie.",
-      "hint": "Ganz oben, wo die Treppe aufhört.", "loreId": null },
-    { "id": "r1_gluehbirne", "name": "Warme Glühbirne", "room": 1, "rarity": "gewöhnlich",
-      "description": "Sie leuchtet nicht. Sie ist nur warm, als hätte sie gerade eben erst aufgehört.",
-      "hint": "Beim Klavier, das im Salz versinkt.", "loreId": null },
-    { "id": "r1_stein", "name": "Ein Stein, der nach oben fällt", "room": 1, "rarity": "gewöhnlich",
-      "description": "Lässt du ihn los, fällt er zur Decke. Hier unten ist die Decke der Boden. Er ist zufrieden.",
-      "hint": "Auf der anderen Seite. Unter allem.", "loreId": null },
-    { "id": "r1_hausschuh", "name": "Linker Hausschuh", "room": 1, "rarity": "gewöhnlich",
-      "description": "Der rechte ist in einem anderen Traum. Sie schreiben sich.",
-      "hint": "Unter dem Tisch, der für zwei gedeckt ist.", "loreId": null },
-    { "id": "r1_kompass", "name": "Kompass ohne Norden", "room": 1, "rarity": "selten",
-      "description": "Die Nadel zeigt immer auf dich. Das ist schmeichelhaft und völlig nutzlos.",
-      "hint": "Auf halbem Weg die verkehrte Treppe hinauf.", "loreId": null },
-    { "id": "r1_bildschirm", "name": "Ein Bildschirm, der leuchtet", "room": 1, "rarity": "traumhaft",
-      "description": "Es ist 03:33. Drei ungelesene Nachrichten. Du kannst sie nicht lesen, aber du weißt, von wem sie sind.",
-      "hint": "Bei der Ziffer, in der Laterne ganz unten.", "loreId": "r1_b" }
-  ]
+ "items": [
+  {
+   "id": "r1_zettel",
+   "name": "Zettel mit Kreideschrift",
+   "room": 1,
+   "rarity": "gewöhnlich",
+   "description": "Darauf steht: „Oben ist auch nur ein Unten.“ Die Handschrift ist deine. Du hattest nie Kreide.",
+   "hint": "Gleich hinter der Tür, durch die du kamst.",
+   "loreId": null
+  },
+  {
+   "id": "r1_salzstreuer",
+   "name": "Leerer Salzstreuer",
+   "room": 1,
+   "rarity": "gewöhnlich",
+   "description": "Wer in einer Salzwüste einen leeren Salzstreuer verliert, hat Humor. Oder Kummer.",
+   "hint": "Bei der Laterne, die niemandem leuchtet.",
+   "loreId": null
+  },
+  {
+   "id": "r1_stuhlbein",
+   "name": "Ein fünftes Stuhlbein",
+   "room": 1,
+   "rarity": "gewöhnlich",
+   "description": "Gehört zu dem Stuhl, der den Turm anstarrt. Der Stuhl behauptet, er habe nie eins vermisst.",
+   "hint": "Jemand sitzt hier nicht und schaut zum Turm.",
+   "loreId": null
+  },
+  {
+   "id": "r1_brief",
+   "name": "Ungeöffneter Brief",
+   "room": 1,
+   "rarity": "selten",
+   "description": "Adressiert an „Den, der nicht mehr schreibt“. Er ist zu. Er war schon einmal offen.",
+   "hint": "Wo etwas schwimmt, das nicht schwimmen sollte.",
+   "loreId": "r1_a"
+  },
+  {
+   "id": "r1_wolke",
+   "name": "Ein Stück Wolke im Glas",
+   "room": 1,
+   "rarity": "selten",
+   "description": "Etikett: „Mittwoch, nachmittags.“ Haltbar bis nie.",
+   "hint": "Ganz oben, wo die Treppe aufhört.",
+   "loreId": null
+  },
+  {
+   "id": "r1_gluehbirne",
+   "name": "Warme Glühbirne",
+   "room": 1,
+   "rarity": "gewöhnlich",
+   "description": "Sie leuchtet nicht. Sie ist nur warm, als hätte sie gerade eben erst aufgehört.",
+   "hint": "Beim Klavier, das im Salz versinkt.",
+   "loreId": null
+  },
+  {
+   "id": "r1_stein",
+   "name": "Ein Stein, der nach oben fällt",
+   "room": 1,
+   "rarity": "gewöhnlich",
+   "description": "Lässt du ihn los, fällt er zur Decke. Hier unten ist die Decke der Boden. Er ist zufrieden.",
+   "hint": "Auf der anderen Seite. Unter allem.",
+   "loreId": null
+  },
+  {
+   "id": "r1_hausschuh",
+   "name": "Linker Hausschuh",
+   "room": 1,
+   "rarity": "gewöhnlich",
+   "description": "Der rechte ist in einem anderen Traum. Sie schreiben sich.",
+   "hint": "Unter dem Tisch, der für zwei gedeckt ist.",
+   "loreId": null
+  },
+  {
+   "id": "r1_kompass",
+   "name": "Kompass ohne Norden",
+   "room": 1,
+   "rarity": "selten",
+   "description": "Die Nadel zeigt immer auf dich. Das ist schmeichelhaft und völlig nutzlos.",
+   "hint": "Auf halbem Weg die verkehrte Treppe hinauf.",
+   "loreId": null
+  },
+  {
+   "id": "r1_bildschirm",
+   "name": "Ein Bildschirm, der leuchtet",
+   "room": 1,
+   "rarity": "traumhaft",
+   "description": "Es ist 03:33. Drei ungelesene Nachrichten. Du kannst sie nicht lesen, aber du weißt, von wem sie sind.",
+   "hint": "Bei der Ziffer, in der Laterne ganz unten.",
+   "loreId": "r1_b"
+  },
+  {
+   "id": "r1_insel",
+   "name": "Ein Stück Turmspitze",
+   "room": 1,
+   "rarity": "selten",
+   "description": "Von einem dritten Turm, den es nicht gibt. Er hätte hier gestanden, wenn jemand weitergeträumt hätte.",
+   "hint": "Nur für die, die schweben.",
+   "loreId": null,
+   "secret": true
+  },
+  {
+   "id": "r2_kiesel",
+   "name": "Ein trockener Kiesel",
+   "room": 2,
+   "rarity": "gewöhnlich",
+   "description": "Lag im See. Ist trocken. Hat das Wasser nie ernst genommen.",
+   "hint": "Wo du ankommst.",
+   "loreId": null
+  },
+  {
+   "id": "r2_scherbe",
+   "name": "Spiegelscherbe",
+   "room": 2,
+   "rarity": "gewöhnlich",
+   "description": "Zeigt nicht dich. Zeigt, wie du aussähest, wenn du dich trauen würdest.",
+   "hint": "Wo Splitter in der Luft hängen.",
+   "loreId": null
+  },
+  {
+   "id": "r2_haken",
+   "name": "Angelhaken, nach oben gebogen",
+   "room": 2,
+   "rarity": "gewöhnlich",
+   "description": "Für Fische, die fliegen. Oder für Gedanken.",
+   "hint": "Beim Mann, der in den Himmel angelt.",
+   "loreId": null
+  },
+  {
+   "id": "r2_flasche",
+   "name": "Flaschenpost ohne Brief",
+   "room": 2,
+   "rarity": "selten",
+   "description": "In der Flasche ist nur Luft von einem Abend am See. Sie riecht nach Sommer und nach jemandem.",
+   "hint": "Am Ende des Stegs, der nirgendwo hinführt.",
+   "loreId": "r2_a"
+  },
+  {
+   "id": "r2_rinde",
+   "name": "Birkenrinde mit Initialen",
+   "room": 2,
+   "rarity": "selten",
+   "description": "Zwei Buchstaben. Einer davon ist deiner. Der andere ist verwittert.",
+   "hint": "Unter einer Birke, die tiefer hängt als die anderen.",
+   "loreId": null
+  },
+  {
+   "id": "r2_seerose",
+   "name": "Seerose aus Papier",
+   "room": 2,
+   "rarity": "gewöhnlich",
+   "description": "Gefaltet aus einem Fahrplan. Abfahrt: nie.",
+   "hint": "Auf der Platte, die auf dich wartet.",
+   "loreId": null
+  },
+  {
+   "id": "r2_handschuh",
+   "name": "Ein nasser Handschuh",
+   "room": 2,
+   "rarity": "gewöhnlich",
+   "description": "Von unten. Er winkt noch ein bisschen.",
+   "hint": "Auf der anderen Seite des Wassers.",
+   "loreId": null
+  },
+  {
+   "id": "r2_ruder",
+   "name": "Kleines Ruder",
+   "room": 2,
+   "rarity": "gewöhnlich",
+   "description": "Für ein Boot, das oben in der Luft hängt. Hier unten ist es nutzlos. Wie viele gute Dinge.",
+   "hint": "Unten, bei einer Birke, die richtig herum wächst.",
+   "loreId": null
+  },
+  {
+   "id": "r2_foto",
+   "name": "Verkehrtes Foto",
+   "room": 2,
+   "rarity": "selten",
+   "description": "Zwei Leute am Steg, beide spiegelverkehrt. Einer winkt zum Abschied. Der andere hat es nicht gemerkt.",
+   "hint": "Unten, an der Platte deines Spiegelbilds.",
+   "loreId": null
+  },
+  {
+   "id": "r2_stimmgabel",
+   "name": "Stimmgabel",
+   "room": 2,
+   "rarity": "traumhaft",
+   "description": "Schlägt man sie an, wird der See still. So still wie ein Zimmer, aus dem jemand ausgezogen ist.",
+   "hint": "Im Garten hinter dem Tor, unten.",
+   "loreId": "r2_b"
+  },
+  {
+   "id": "r2_logbuch",
+   "name": "Logbuch eines Ruderboots",
+   "room": 2,
+   "rarity": "selten",
+   "description": "Eintrag: Heute weit gerudert. Nicht angekommen. Trotzdem schön.",
+   "hint": "Nur für die, die schweben.",
+   "loreId": null,
+   "secret": true
+  },
+  {
+   "id": "r3_eichel",
+   "name": "Goldene Eichel",
+   "room": 3,
+   "rarity": "gewöhnlich",
+   "description": "Sie wird nie ein Baum. Sie hat sich für Schmuck entschieden.",
+   "hint": "Gleich hinter der Tür.",
+   "loreId": null
+  },
+  {
+   "id": "r3_zeitung",
+   "name": "Zeitung von morgen",
+   "room": 3,
+   "rarity": "gewöhnlich",
+   "description": "Schlagzeile: „Alles wie immer.“ Die Zeitung lügt. Morgen ist anders.",
+   "hint": "Wo die Vögel ihre Zeitung verloren haben.",
+   "loreId": null
+  },
+  {
+   "id": "r3_murmel",
+   "name": "Murmel mit Wetter",
+   "room": 3,
+   "rarity": "gewöhnlich",
+   "description": "In ihr zieht ein kleines Wetter vorbei. Leicht bewölkt, später heiter.",
+   "hint": "Zwischen den Pilzen, die leuchten.",
+   "loreId": null
+  },
+  {
+   "id": "r3_kreide",
+   "name": "Bunte Kreide",
+   "room": 3,
+   "rarity": "selten",
+   "description": "Mit ihr hat jemand Himmel und Hölle auf einen Gehweg gemalt. Das Ziel war der Himmel. Das Ziel ist immer der Himmel.",
+   "hint": "Auf halber Höhe einer Treppe ohne Ende.",
+   "loreId": "r3_a"
+  },
+  {
+   "id": "r3_feder",
+   "name": "Feder aus Papier",
+   "room": 3,
+   "rarity": "gewöhnlich",
+   "description": "Von einem Vogel, der Nachrichten liest. Auf ihr steht nur das Wetter.",
+   "hint": "Wo ein Lichtstrahl den Boden berührt.",
+   "loreId": null
+  },
+  {
+   "id": "r3_stufe",
+   "name": "Eine einzelne Stufe",
+   "room": 3,
+   "rarity": "selten",
+   "description": "Lose, aus einer der Treppen. Man kann sie überall hinlegen und steht dann eine Stufe höher.",
+   "hint": "Hoch oben, bevor die Treppe von vorn beginnt.",
+   "loreId": null
+  },
+  {
+   "id": "r3_pilz",
+   "name": "Leuchtender Pilz",
+   "room": 3,
+   "rarity": "gewöhnlich",
+   "description": "Leuchtet nur, wenn man nicht hinsieht. Du siehst ihn gerade nicht leuchten. Typisch.",
+   "hint": "Am Fuß einer Treppe mit hoher Nummer.",
+   "loreId": null
+  },
+  {
+   "id": "r3_heft",
+   "name": "Schulheft, Seite 1",
+   "room": 3,
+   "rarity": "gewöhnlich",
+   "description": "Name: unleserlich. Klasse: früher. Aufsatz: „Was ich werden will.“ Der Rest ist leer.",
+   "hint": "Beim großen moosigen Stein.",
+   "loreId": null
+  },
+  {
+   "id": "r3_lesezeichen",
+   "name": "Lesezeichen",
+   "room": 3,
+   "rarity": "selten",
+   "description": "Steckt in keinem Buch. Hält trotzdem eine Stelle frei.",
+   "hint": "Oben, wo eine Treppe aufhört.",
+   "loreId": null
+  },
+  {
+   "id": "r3_schluessel",
+   "name": "Schlüssel zu einem Baumhaus",
+   "room": 3,
+   "rarity": "traumhaft",
+   "description": "Das Baumhaus gibt es nicht mehr. Der Schlüssel weiß das noch nicht.",
+   "hint": "Dort, wo der Wald am leisesten ist.",
+   "loreId": "r3_b"
+  }
+ ]
 }

@@ -1,10 +1,12 @@
-// Nacht-Ablauf: Lobby → Flur → Zimmer → Aufwachen → Lobby.
-// Phase 1: nur Zimmer 1 ist freigeschaltet. Das Türen-Ziehen per Seed folgt in Phase 2.
+// Nacht-Ablauf: Lobby → Flur → Zimmer → Aufwachen → neue Nacht.
+// Jede Nacht hat einen Seed aus echtem Datum, Spielstand-Seed und Nacht-Nummer.
+// Daraus folgen: welche Flur-Türen wach sind, wohin sie führen, und das Traumgesetz.
 import { mulberry32, nightSeed } from '../core/rng.js';
 
-export function roomAvailable(save, roomsData, i) {
+export function roomAvailable(save, roomsData, i, buildable = null) {
   const room = roomsData.rooms[String(i)];
   if (!room || !room.available) return false;
+  if (buildable && !buildable.has(i)) return false;
   return i === 1 || save.clockDigits.includes(i - 1);
 }
 
@@ -15,4 +17,32 @@ export function nightRandom(save) {
 export function lockedDoorLine(roomsData, i) {
   const lines = roomsData.lockedDoorLines;
   return lines[(i * 7) % lines.length];
+}
+
+function shuffle(arr, rand) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(rand() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+// Ergebnis: { law, doors: {slot: room}, plates: {slot: text} }
+export function computeNight(save, roomsData, lawsData, buildable, doorSlots = 3) {
+  const rand = mulberry32(nightSeed(save.seed, save.nights) ^ 0x5bd1e995);
+  const unlocked = Object.keys(roomsData.rooms).map(Number).filter((i) => roomAvailable(save, roomsData, i, buildable));
+  const missing = unlocked.filter((i) => !save.clockDigits.includes(i) && save.carrying !== i);
+  const rest = shuffle(unlocked.filter((i) => !missing.includes(i)), rand);
+  const chosen = [...shuffle(missing, rand), ...rest].slice(0, Math.min(doorSlots, unlocked.length));
+  const slots = shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9, 10], rand);
+  const doors = {};
+  chosen.forEach((room, k) => { doors[slots[k]] = room; });
+  const absurd = shuffle(roomsData.absurdPlates || ['?'], rand);
+  const plates = {};
+  for (let s = 1, a = 0; s <= 10; s++) plates[s] = doors[s] ? String(doors[s]) : absurd[a++ % absurd.length];
+  // Traumgesetz: nicht zweimal hintereinander, „nichts seltsam“ erst ab der vierten Nacht
+  let pool = lawsData.laws.filter((l) => l.id !== save.lastLaw && (save.nights >= 3 || l.id !== 'nothingStrange'));
+  const law = pool[Math.floor(rand() * pool.length)];
+  return { law, doors, plates };
 }

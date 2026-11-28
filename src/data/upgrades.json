@@ -1,0 +1,39 @@
+{
+ "upgrades": [
+  {
+   "id": "klavier",
+   "name": "Klavier, das sich selbst spielt",
+   "cost": 15,
+   "effect": "Die Musik in der Lobby wird reicher.",
+   "line": "Es spielt nur, wenn man nicht zuhört. Man hört es trotzdem."
+  },
+  {
+   "id": "kissen",
+   "name": "Kissen der Klarheit",
+   "cost": 25,
+   "effect": "+20 maximale Klarheit in den Zimmern.",
+   "line": "Wer darauf schläft, träumt deutlicher."
+  },
+  {
+   "id": "aquarium",
+   "name": "Aquarium mit Wolken",
+   "cost": 30,
+   "effect": "Wolken statt Fische. Der Portier findet es beruhigend.",
+   "line": "Füttern verboten. Sie regnen sonst."
+  },
+  {
+   "id": "gluehwuermchen",
+   "name": "Kronleuchter aus Glühwürmchen",
+   "cost": 40,
+   "effect": "Die Lobby wird wärmer und lebendiger.",
+   "line": "Sie arbeiten in Schichten."
+  },
+  {
+   "id": "sanduhr",
+   "name": "Langsamere Sanduhr",
+   "cost": 50,
+   "effect": "Die Klarheit sinkt 15 % langsamer.",
+   "line": "Der Sand überlegt sich jeden Fall zweimal."
+  }
+ ]
+}

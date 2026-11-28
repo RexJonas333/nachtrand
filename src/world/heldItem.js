@@ -30,11 +30,15 @@ export function buildHeldGeo(id) {
       g.add(torus(0.05, 0.007, 10, 4, Math.PI), T(0, 0.09, 0, Math.PI / 2, 0, 0), BRASS);
       break;
     case 'schal': {
-      const red = [0.72, 0.1, 0.12];
-      for (let i = 0; i < 7; i++) {
-        g.add(BOX, T(Math.sin(i * 0.7) * 0.03, 0.12 - i * 0.04, Math.cos(i * 0.5) * 0.02, 0.2 * Math.sin(i), 0, 0.1 * i, 0.09, 0.045, 0.025), red, 0, { jitter: 0.08 });
+      // Zusammengelegter Schal: Schlaufe und zwei hängende Enden mit Fransen
+      const red = [0.7, 0.1, 0.13], red2 = [0.58, 0.07, 0.1];
+      g.add(torus(0.065, 0.024, 16, 6), T(0, 0.07, 0, 1.25, 0, 0.15, 1, 1, 0.7), red, 0, { jitter: 0.05 });
+      for (const [sx, col] of [[-0.03, red], [0.035, red2]]) {
+        for (let i = 0; i < 4; i++) {
+          g.add(BOX, T(sx + Math.sin(i * 0.9) * 0.008, 0.02 - i * 0.042, 0.01 + i * 0.004, 0.08, 0, sx * 2, 0.05, 0.046, 0.016), col, 0, { jitter: 0.04 });
+        }
+        for (let k = 0; k < 4; k++) g.add(BOX, T(sx - 0.018 + k * 0.012, -0.16, 0.024, 0, 0, 0, 0.004, 0.03, 0.004), [0.85, 0.75, 0.55]);
       }
-      for (let i = 0; i < 5; i++) g.add(BOX, T(-0.035 + i * 0.018, -0.17, 0, 0, 0, 0, 0.006, 0.04, 0.006), [0.8, 0.2, 0.2]);
       break;
     }
     case 'kranich': {

@@ -2,7 +2,7 @@
 
 Ein surrealistisches Traum-Spiel im Browser. Du checkst in das Hotel Nachtrand ein, dessen Zimmer Traumlandschaften sind. Die Uhr in der Lobby steht auf 03:33, ihre Ziffern sind in die Zimmer geflohen. Bring sie zurück, dann kommt der Morgen.
 
-Stand: **Phase 1 – Prototyp** (Lobby, Portier, Flur, Zimmer 1 komplett).
+Stand: **Phase 2 – spielbarer Ausschnitt** (Lobby, Flur mit Nacht-System, Zimmer 1–3, 10 Traumgesetze, Schweben, Hotel-Ausbau, Gästebuch).
 
 ## Starten (Windows)
 
@@ -26,7 +26,7 @@ Der Spielstand liegt im Browser (localStorage) und bleibt beim Neuladen erhalten
 | WASD / Pfeiltasten | laufen |
 | Maus | umsehen (ins Bild klicken) |
 | Umschalt | rennen |
-| Leertaste | springen |
+| Leertaste | springen; im Fallen gedrückt halten: schweben (sobald freigeschaltet) |
 | E | benutzen, sprechen, Dialog weiter |
 | Tab | Notizbuch |
 | Esc | Menü und Einstellungen |
@@ -55,7 +55,8 @@ src/
   ui/        HUD, Dialog, Notizbuch, Menüs, Debug, CSS
   data/      items.json, dialogues.json, rooms.json, lore.json
 tools/
-  smoke_test.py   automatischer Durchlauf mit Screenshots (Playwright)
+  smoke_test.py   automatischer Durchlauf Phase 1 mit Screenshots (Playwright)
+  smoke_test2.py  automatischer Durchlauf Phase 2
 ```
 
 ## Lizenz

@@ -135,6 +135,9 @@ export function drawSign(lines, opts = {}) {
   lines.forEach((t, i) => {
     const sz = sizes[Math.min(i, sizes.length - 1)];
     g.font = `${i === 0 ? 'bold ' : ''}${sz}px ${SERIF}`;
+    const maxW = w - 36;
+    const tw = g.measureText(t).width;
+    if (tw > maxW) g.font = `${i === 0 ? 'bold ' : ''}${Math.floor(sz * maxW / tw)}px ${SERIF}`;
     g.fillStyle = opts.color || '#e9c98a';
     if (opts.glow) { g.shadowColor = opts.glow; g.shadowBlur = 14; }
     if (opts.spacing) g.letterSpacing = opts.spacing;

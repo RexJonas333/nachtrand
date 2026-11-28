@@ -1,0 +1,54 @@
+{
+ "laws": [
+  {
+   "id": "fallUp",
+   "text": "Heute fällt man nach oben.",
+   "hint": "Spring einmal."
+  },
+  {
+   "id": "backwards",
+   "text": "Rückwärts geht es schneller.",
+   "hint": "Wer zurückgeht, kommt weiter."
+  },
+  {
+   "id": "nearHorizon",
+   "text": "Der Horizont steht heute näher.",
+   "hint": "Alles ist weiter weg, außer dem Ende."
+  },
+  {
+   "id": "sideRain",
+   "text": "Regen fällt seitwärts.",
+   "hint": "Ein Schirm hilft nicht. Eine Wand vielleicht."
+  },
+  {
+   "id": "pianoSteps",
+   "text": "Jeder Schritt ist ein Klavierton.",
+   "hint": "Lauf eine Melodie."
+  },
+  {
+   "id": "warmFog",
+   "text": "Heute ist Nebel warm.",
+   "hint": "Der Nebel hat Fieber."
+  },
+  {
+   "id": "gravityPause",
+   "text": "Die Schwerkraft macht Pause.",
+   "hint": "Alle dreißig Sekunden, drei Sekunden lang."
+  },
+  {
+   "id": "whisperItems",
+   "text": "Fundstücke flüstern.",
+   "hint": "Hör hin, wo es leise wird."
+  },
+  {
+   "id": "sunFollows",
+   "text": "Die Sonne folgt dir.",
+   "hint": "Draußen dreht sie sich nach dir um."
+  },
+  {
+   "id": "nothingStrange",
+   "text": "Heute ist nichts seltsam.",
+   "hint": "Das ist das Seltsamste."
+  }
+ ]
+}

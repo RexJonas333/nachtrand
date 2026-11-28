@@ -27,7 +27,7 @@ function pianoNote(A, dest, note, when, vel = 0.5, dur = 3.5) {
 }
 
 // Lobby: ein Klavier, das sich selbst spielt (D-Dur pentatonisch, verträumt)
-function lobbyPiano(A, dest) {
+function lobbyPiano(A, dest, rich = false) {
   const scale = [62, 64, 66, 69, 71, 74, 76, 78, 81];
   const chords = [[50, 57, 62, 66], [47, 54, 59, 62], [43, 50, 55, 59], [45, 52, 57, 61]];
   let alive = true, idx = 0, timer = null;
@@ -41,6 +41,12 @@ function lobbyPiano(A, dest) {
     const n = scale[Math.floor(Math.random() * scale.length)];
     pianoNote(A, dest, n, t + 0.3, 0.25 + Math.random() * 0.3, 4.5);
     if (Math.random() < 0.3) pianoNote(A, dest, n + (Math.random() < 0.5 ? 5 : 7), t + 0.75, 0.2, 4);
+    if (rich) {
+      // Ausbau „Klavier“: Bass, Gegenstimme, gelegentliche Läufe
+      if (idx % 3 === 0) pianoNote(A, dest, 38 + [0, -3, -7, -5][(idx / 6) % 4 | 0], t, 0.4, 5);
+      if (Math.random() < 0.45) pianoNote(A, dest, scale[Math.floor(Math.random() * 4)] + 12, t + 1.05, 0.16, 3.5);
+      if (Math.random() < 0.12) [0, 2, 4, 5, 7].forEach((k, j) => pianoNote(A, dest, scale[k] + 12, t + 1.4 + j * 0.11, 0.14, 2.5));
+    }
     idx++;
     timer = setTimeout(loop, 1300 + Math.random() * 2200);
   };
@@ -137,7 +143,83 @@ function hush(A, dest) {
   return { stop() { g.gain.setTargetAtTime(0, ctx.currentTime, 0.5); setTimeout(() => n.stop(), 2000); } };
 }
 
-const TRACKS = { lobby: lobbyPiano, room1: room1Pad, hush };
+// Gemeinsamer Flächenklang für Außenzimmer
+function padTrack(A, dest, cfg) {
+  const ctx = A.ctx;
+  const bus = ctx.createGain();
+  bus.gain.value = 0;
+  bus.gain.linearRampToValueAtTime(1, ctx.currentTime + 4);
+  bus.connect(dest);
+  const lp = ctx.createBiquadFilter();
+  lp.type = 'lowpass'; lp.frequency.value = cfg.cutoff; lp.Q.value = 0.6;
+  lp.connect(bus);
+  const voices = [];
+  for (let i = 0; i < cfg.chords[0].length; i++) {
+    const g = ctx.createGain(); g.gain.value = cfg.voiceGain;
+    g.connect(lp);
+    voices.push([-6, 6].map((dt) => {
+      const o = ctx.createOscillator();
+      o.type = cfg.wave; o.detune.value = dt;
+      o.connect(g); o.start();
+      return o;
+    }));
+  }
+  let ci = 0;
+  const setChord = () => {
+    const ch = cfg.chords[ci++ % cfg.chords.length];
+    voices.forEach((oscs, i) => oscs.forEach((o) => o.frequency.setTargetAtTime(midi(ch[i]), ctx.currentTime, 2.2)));
+  };
+  setChord();
+  const chordTimer = setInterval(setChord, cfg.chordMs);
+  let alive = true, pt = null;
+  const pluck = () => {
+    if (!alive) return;
+    const n = cfg.notes[Math.floor(Math.random() * cfg.notes.length)];
+    const t = ctx.currentTime + 0.05;
+    const o = ctx.createOscillator(); o.type = cfg.pluckWave; o.frequency.value = midi(n);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(cfg.pluckGain, t + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + cfg.pluckDecay);
+    o.connect(g).connect(dest);
+    o.start(t); o.stop(t + cfg.pluckDecay + 0.1);
+    if (cfg.pluckEcho && Math.random() < 0.5) {
+      const o2 = ctx.createOscillator(); o2.type = 'sine'; o2.frequency.value = midi(n + 12);
+      const g2 = ctx.createGain();
+      g2.gain.setValueAtTime(0, t + 0.18); g2.gain.linearRampToValueAtTime(cfg.pluckGain * 0.4, t + 0.19);
+      g2.gain.exponentialRampToValueAtTime(0.0001, t + 1.2);
+      o2.connect(g2).connect(dest); o2.start(t + 0.18); o2.stop(t + 1.3);
+    }
+    pt = setTimeout(pluck, cfg.pluckMin + Math.random() * cfg.pluckRange);
+  };
+  pt = setTimeout(pluck, 1500);
+  return {
+    stop() {
+      alive = false; clearTimeout(pt); clearInterval(chordTimer);
+      const t = ctx.currentTime;
+      bus.gain.cancelScheduledValues(t);
+      bus.gain.setValueAtTime(bus.gain.value, t);
+      bus.gain.linearRampToValueAtTime(0, t + 2);
+      setTimeout(() => { voices.flat().forEach((o) => o.stop()); bus.disconnect(); }, 2300);
+    },
+  };
+}
+
+// Zimmer 2: gläsern, still, H-Lydisch, Tropfen
+const room2 = (A, dest) => padTrack(A, dest, {
+  chords: [[47, 54, 61, 65, 70], [45, 52, 61, 64, 71], [49, 56, 63, 68, 73], [44, 51, 59, 63, 70]],
+  wave: 'triangle', voiceGain: 0.04, cutoff: 1100, chordMs: 16000,
+  notes: [83, 85, 87, 89, 90, 94, 95], pluckWave: 'sine', pluckGain: 0.045, pluckDecay: 2.8, pluckEcho: true,
+  pluckMin: 1800, pluckRange: 4200,
+});
+// Zimmer 3: warm, golden, F-Dur, gezupfte Arpeggien
+const room3 = (A, dest) => padTrack(A, dest, {
+  chords: [[41, 53, 57, 60, 64], [38, 50, 57, 62, 65], [46, 53, 58, 62, 69], [36, 48, 55, 60, 64]],
+  wave: 'sawtooth', voiceGain: 0.022, cutoff: 750, chordMs: 12000,
+  notes: [65, 67, 69, 72, 74, 77, 79, 81], pluckWave: 'triangle', pluckGain: 0.05, pluckDecay: 1.4, pluckEcho: false,
+  pluckMin: 380, pluckRange: 900,
+});
+
+const TRACKS = { lobby: lobbyPiano, lobbyRich: (A, d) => lobbyPiano(A, d, true), room1: room1Pad, room2, room3, hush };
 
 export class MusicDirector {
   constructor(audio) {

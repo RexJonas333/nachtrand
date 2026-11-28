@@ -3,15 +3,20 @@
 Für den Obsidian-Vault (`C:\ClaudeChatProgram\Claude-Gehirn`) gedacht.
 
 ## Stand (28.11.2026)
-- Phase 0 und Phase 1 fertig: Grundgerüst, Lobby mit Portier und Uhr, Flur mit 10 Türen, Zimmer 1 „Der einzelne Turm“ komplett.
-- Kernschleife spielbar: Figurenwahl → Intro → Lobby → Zimmer 1 → Schwerkraft kippen → Ziffer 1 holen → aufwachen → Ziffer in die Uhr (03:33 → 03:45).
-- 10 Fundstücke, 2 Lore-Fragmente, Schlafsand, Klarheit, Notizbuch, Speichern, Einstellungen, Debug-Menü.
+- Phase 0, 1 und 2 fertig.
+- Nacht-System: Aufwachen beendet die Nacht. Jede Nacht bestimmt ein Seed (Datum + Spielstand + Nacht), welche Flur-Türen wach sind, wohin sie führen und welches Traumgesetz gilt. Unsinnige Türschilder (½, ∞, π …) bei schlafenden Türen.
+- 10 Traumgesetze: fällt nach oben, rückwärts schneller, Horizont näher, Regen seitwärts, Klavierschritte, warmer Nebel, Schwerkraftpause, flüsternde Fundstücke, Sonne folgt dir, nichts seltsam.
+- Zimmer 2 Spiegelsee: Körpertausch mit dem Spiegelbild (Blick aufs Wasser + E), zwei Druckplatten, Tor, Ziffer 2, Angler, Geheimweg über Seerosen zum Boot.
+- Zimmer 3 Treppenwald: 24 Treppenbäume, endlose Treppen setzen dich wieder unten ab, Zeitungsvögel lesen Hinweise vor, Treppe Nummer Vier endet bei Ziffer 3.
+- Schweben nach Zimmer 2; Geheiminsel in Zimmer 1, Geheimboot in Zimmer 2.
+- Hotel-Ausbau (5): Klavier, Kissen der Klarheit, Wolken-Aquarium, Glühwürmchen-Kronleuchter, langsamere Sanduhr. Gästebuch mit Statistik.
+- 32 Fundstücke, 6 Lore-Fragmente.
 
 ## Entscheidungen
-- Eigene WebGL2-Engine statt Three.js (Three.js war beim Bau nicht erreichbar; keine Abhängigkeiten nötig).
-- Unterseite von Zimmer 1: „Unter der Welt ist Morgen“ – heller Morgenhimmel als Vorgriff auf das Thema.
-- Schwerkraft-Regel: 2 Sekunden steil nach oben schauen. Feedback: ansteigender Ton und Aufhellen.
-- Der Weltrand klappt bei ±150 m um; oben und unten sind bei ±32 m verbunden.
+- Eigene WebGL2-Engine statt Three.js.
+- Wache Türen pro Nacht = Anzahl freigeschalteter Zimmer (höchstens 3). Doppelte Türen ins selbe Zimmer wären sinnlos.
+- Traumgesetz bleibt pro Nacht fest, auch nach Neuladen; nie zweimal hintereinander; „nichts seltsam“ erst ab Nacht 4.
+- Schweben wird beim Nehmen von Ziffer 2 freigeschaltet, nicht erst an der Uhr.
 
-## Nächste Schritte (Phase 2)
-- Nacht-System mit 3 Türen per Seed, 10 Traumgesetze, Zimmer 2 (Spiegelsee) und 3 (Treppenwald), Fähigkeit Schweben, 5 Hotel-Ausbauten, Gästebuch.
+## Nächste Schritte (Phase 3)
+- Zimmer 4 (Wohnzimmermeer) und 5 (Atmende Stadt), Fähigkeit Blinzeln, 50 Fundstücke, Lore 1–10, Schatten-Nebenaufgabe abschließen, Regenschirmfrau als Andeutung.

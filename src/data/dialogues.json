@@ -1,77 +1,201 @@
 {
-  "intro": [
-    "Du schläfst.",
-    "Oder du bist wach, und es fühlt sich nur so an.",
-    "Irgendwo läutet eine Glocke ohne Klöppel."
+ "intro": [
+  "Du schläfst.",
+  "Oder du bist wach, und es fühlt sich nur so an.",
+  "Irgendwo läutet eine Glocke ohne Klöppel."
+ ],
+ "portier": {
+  "name": "Der Portier",
+  "first": [
+   "Ihr Zimmer ist bereit.",
+   "Verzeihung. Die Uhr. Sie steht.",
+   "Ihre Ziffern sind fort. In die Zimmer geflohen, wie Gäste ohne Rechnung.",
+   "Bringen Sie sie zurück, dann kommt der Morgen. Dann dürfen Sie auschecken.",
+   "Der Flur liegt rechts. Zimmer Eins erwartet Sie. Es erwartet immer."
   ],
-  "portier": {
-    "name": "Der Portier",
-    "first": [
-      "Ihr Zimmer ist bereit.",
-      "Verzeihung. Die Uhr. Sie steht.",
-      "Ihre Ziffern sind fort. In die Zimmer geflohen, wie Gäste ohne Rechnung.",
-      "Bringen Sie sie zurück, dann kommt der Morgen. Dann dürfen Sie auschecken.",
-      "Der Flur liegt rechts. Zimmer Eins erwartet Sie. Es erwartet immer."
-    ],
-    "carrying": [
-      "Sie tragen etwas Schweres. Die Uhr wartet.",
-      "Hängen Sie es an die Wand. Dort gehört es hin."
-    ],
-    "afterDigit1": [
-      "Eine Ziffer. Wie die Zeit vergeht, wenn man sie lässt.",
-      "Das nächste Zimmer wird noch geträumt. Ruhen Sie sich aus. Oder tun Sie das Gegenteil."
-    ],
-    "proverbs": [
-      ["Wer zuletzt schläft, träumt am längsten."],
-      ["Morgenstund hat Blei im Mund."],
-      ["Der Apfel fällt nicht weit vom Mond."],
-      ["Was du heute kannst besorgen, verschiebe nie auf morgen.", "Es gibt keins."],
-      ["Es ist noch kein Meister vom Himmel gestiegen.", "Hinaufgefallen sind viele."],
-      ["Wer nicht wagt, der nicht schläft."],
-      ["Stille Wasser sind wach."],
-      ["Ende gut, alles gut.", "Wir haben kein Ende. Nur gut."],
-      ["Lügen haben kurze Beine. Träume haben gar keine."],
-      ["Aller guten Dinge sind zwölf."]
-    ],
-    "bell": ["Ihr Zimmer ist bereit."]
+  "carrying": [
+   "Sie tragen etwas Schweres. Die Uhr wartet.",
+   "Hängen Sie es an die Wand. Dort gehört es hin."
+  ],
+  "proverbs": [
+   [
+    "Wer zuletzt schläft, träumt am längsten."
+   ],
+   [
+    "Morgenstund hat Blei im Mund."
+   ],
+   [
+    "Der Apfel fällt nicht weit vom Mond."
+   ],
+   [
+    "Was du heute kannst besorgen, verschiebe nie auf morgen.",
+    "Es gibt keins."
+   ],
+   [
+    "Es ist noch kein Meister vom Himmel gestiegen.",
+    "Hinaufgefallen sind viele."
+   ],
+   [
+    "Wer nicht wagt, der nicht schläft."
+   ],
+   [
+    "Stille Wasser sind wach."
+   ],
+   [
+    "Ende gut, alles gut.",
+    "Wir haben kein Ende. Nur gut."
+   ],
+   [
+    "Lügen haben kurze Beine. Träume haben gar keine."
+   ],
+   [
+    "Aller guten Dinge sind zwölf."
+   ]
+  ],
+  "bell": [
+   "Ihr Zimmer ist bereit."
+  ],
+  "afterDigit": {
+   "1": [
+    "Eine Ziffer. Wie die Zeit vergeht, wenn man sie lässt.",
+    "Im Flur ist eine neue Tür wach geworden. Ruhen Sie sich aus. Oder tun Sie das Gegenteil."
+   ],
+   "2": [
+    "Zwei. Die Uhr wird gesprächiger.",
+    "Man sagt, im Wald hinter der nächsten Tür lesen die Vögel Zeitung. Glauben Sie nicht alles, was dort steht."
+   ],
+   "3": [
+    "Drei. Ein Viertel des Weges zum Morgen.",
+    "Die übrigen Zimmer werden noch geträumt. Ich gebe Bescheid. Ich gebe immer Bescheid."
+   ]
   },
-  "clock": {
-    "look": "Die Uhr steht auf {time}. Wo Ziffern sein sollten, sind nur leere Stellen.",
-    "lookSome": "Die Uhr steht auf {time}. {count} von zwölf Ziffern sind zurück.",
-    "insert": "Die Ziffer {digit} rastet ein. Die Uhr zeigt {time}."
-  },
-  "fundbuero": {
-    "empty": "Das Fundbüro ist leer. Verloren wird hier ständig. Gefunden selten.",
-    "open": "Das Fundbüro. Verlorenes, Gefundenes, Geträumtes."
-  },
-  "schattenmann": {
-    "name": "Der Mann ohne Schatten",
-    "first": [
-      "Haben Sie meinen Schatten gesehen?",
-      "Er ist mir beim Mittagessen weggelaufen. Ich habe bezahlt, er nicht.",
-      "Sie haben auch keinen? Ach. Sie haben ja nicht mal ein Gesicht. Verzeihung.",
-      "Ein Rat unter Schattenlosen: Wer lange genug nach oben schaut, den schaut der Himmel irgendwann zurück."
-    ],
-    "repeat": [
-      ["Falls Sie ihn sehen: Er ist etwa so groß wie ich. Nur flacher."],
-      ["Schauen Sie nach oben. Lange. Länger, als sich gehört."],
-      ["Der Turm hat zwei Spitzen. Die zweite erzählt keiner."]
-    ],
-    "afterDigit": [
-      "Sie waren unten? Dann wissen Sie es ja jetzt.",
-      "Mein Schatten hätte da unten nie gewohnt. Zu hell. Er mag es gemütlich.",
-      "Wenn Sie ihn finden: Sagen Sie ihm, ich bin nicht böse. Nur flach ohne ihn."
-    ]
-  },
-  "room1": {
-    "enter": "Salz bis zum Horizont. Ein Turm. Sonst nichts. Fast nichts.",
-    "underside": "Unter der Welt ist Morgen.",
-    "digitTake": "Die Ziffer 1 ist kalt und leicht. Sie zittert ein wenig.",
-    "exit": "Die Tür steht mitten im Salz. Dahinter ist das Hotel."
-  },
-  "wake": [
-    "Du wachst auf. In der Lobby. Wie immer.",
-    "Du wachst auf. Die Lobby hat auf dich gewartet.",
-    "Du wachst auf. Jemand hat das Klavier weitergespielt."
+  "nervous": [
+   [
+    "Heute ist alles … normal.",
+    "Das gefällt mir nicht."
+   ],
+   [
+    "Haben Sie bemerkt, dass nichts seltsam ist?",
+    "Ich habe dreimal nachgezählt. Es bleibt bei nichts."
+   ],
+   [
+    "Ein ganz gewöhnlicher Abend.",
+    "Ich habe Angst."
+   ]
+  ],
+  "upgrade": [
+   "Eine gute Wahl. Das Hotel wird es Ihnen nicht danken. Aber es wird sich erinnern."
   ]
+ },
+ "clock": {
+  "look": "Die Uhr steht auf {time}. Wo Ziffern sein sollten, sind nur leere Stellen.",
+  "lookSome": "Die Uhr steht auf {time}. {count} von zwölf Ziffern sind zurück.",
+  "insert": "Die Ziffer {digit} rastet ein. Die Uhr zeigt {time}."
+ },
+ "fundbuero": {
+  "empty": "Das Fundbüro ist leer. Verloren wird hier ständig. Gefunden selten.",
+  "open": "Das Fundbüro. Verlorenes, Gefundenes, Geträumtes."
+ },
+ "schattenmann": {
+  "name": "Der Mann ohne Schatten",
+  "first": [
+   "Haben Sie meinen Schatten gesehen?",
+   "Er ist mir beim Mittagessen weggelaufen. Ich habe bezahlt, er nicht.",
+   "Sie haben auch keinen? Ach. Sie haben ja nicht mal ein Gesicht. Verzeihung.",
+   "Ein Rat unter Schattenlosen: Wer lange genug nach oben schaut, den schaut der Himmel irgendwann zurück."
+  ],
+  "repeat": [
+   [
+    "Falls Sie ihn sehen: Er ist etwa so groß wie ich. Nur flacher."
+   ],
+   [
+    "Schauen Sie nach oben. Lange. Länger, als sich gehört."
+   ],
+   [
+    "Der Turm hat zwei Spitzen. Die zweite erzählt keiner."
+   ]
+  ],
+  "afterDigit": [
+   "Sie waren unten? Dann wissen Sie es ja jetzt.",
+   "Mein Schatten hätte da unten nie gewohnt. Zu hell. Er mag es gemütlich.",
+   "Wenn Sie ihn finden: Sagen Sie ihm, ich bin nicht böse. Nur flach ohne ihn."
+  ]
+ },
+ "room1": {
+  "enter": "Salz bis zum Horizont. Ein Turm. Sonst nichts. Fast nichts.",
+  "underside": "Unter der Welt ist Morgen.",
+  "digitTake": "Die Ziffer 1 ist kalt und leicht. Sie zittert ein wenig.",
+  "exit": "Die Tür steht mitten im Salz. Dahinter ist das Hotel."
+ },
+ "wake": [
+  "Du wachst auf. In der Lobby. Wie immer.",
+  "Du wachst auf. Die Lobby hat auf dich gewartet.",
+  "Du wachst auf. Jemand hat das Klavier weitergespielt."
+ ],
+ "law": {
+  "announce": "Traumgesetz dieser Nacht: {text}",
+  "plaque": "Traumgesetz dieser Nacht",
+  "pauseWarn": "Die Schwerkraft holt tief Luft.",
+  "doorRoom": "E – Zimmer {room} · {name}"
+ },
+ "guestbook": {
+  "title": "Gästebuch",
+  "sub": "Hotel Nachtrand · seit 03:33"
+ },
+ "ability": {
+  "float": "Du kannst jetzt schweben: Leertaste im Fallen gedrückt halten."
+ },
+ "room2": {
+  "enter": "Ein See, glatt wie ein Versprechen. Unter dir steht jemand, der dir sehr ähnlich sieht.",
+  "swapHintReal": "E – mit dem Spiegelbild tauschen",
+  "swapHintMirror": "E – zurück nach oben",
+  "swapToMirror": "Du bist jetzt unten. Oben steht jemand und wartet.",
+  "plateA": "Die Platte oben leuchtet.",
+  "plateB": "Die Platte unten leuchtet.",
+  "gate": "Irgendwo unter dem Wasser öffnet sich ein Tor.",
+  "digitTake": "Dein Spiegelbild reicht dir die Ziffer 2 durch das Wasser. Sie ist kalt und spiegelverkehrt.",
+  "mirrorStays": "Dein Spiegelbild gefällt es auf der Platte. Es bleibt."
+ },
+ "angler": {
+  "name": "Der Angler",
+  "first": [
+   "Pssst. Sie verscheuchen die Wolken.",
+   "Hier unten beißt nichts. Oben beißt manchmal was. Gestern ein Dienstag.",
+   "Ihr Spiegelbild hat eigene Pläne, wissen Sie. Schauen Sie mal nach unten. Lange genug, und es schaut zurück.",
+   "Zwei Platten. Eine oben, eine unten. Man muss gleichzeitig auf beiden stehen. Das ist schwer, wenn man nur einer ist."
+  ],
+  "repeat": [
+   [
+    "Wer oben steht und unten steht, öffnet etwas. Sagt man."
+   ],
+   [
+    "Das Boot da oben ist meins. Ich komme nur nicht ran. Man müsste schweben können."
+   ],
+   [
+    "Die Ziffer liegt hinter dem Tor. Unten. Wo sonst."
+   ]
+  ]
+ },
+ "room3": {
+  "enter": "Ein Wald aus Treppen. Golden, still. Irgendwo raschelt Zeitungspapier.",
+  "endless": "Die Treppe hat dich höflich wieder unten abgesetzt.",
+  "digitTake": "Die Ziffer 3 lag auf einem aufgeschlagenen Buch. Sie hat nicht zu Ende gelesen."
+ },
+ "birds": {
+  "name": "Ein Vogel aus Zeitungspapier",
+  "headlines": [
+   "TREPPE NUMMER VIER GIBT GEHEIMNIS PREIS",
+   "Nur eine Treppe hört auf. Experten ratlos.",
+   "Wer oben ankommt, ist wieder unten. Treppenverband dementiert.",
+   "Ziffer Drei gesichtet. Sie liest. Bei Lampenlicht.",
+   "Wo der Wald am leisesten ist, singt kein Vogel. Wir waren dort nicht.",
+   "Mittwoch fällt dieses Jahr auf einen Donnerstag.",
+   "Kleinanzeige: Suche Ende. Biete Anfang.",
+   "Wetter: morgen gestern, später heiter.",
+   "Eichhörnchen kündigt. Gründe unbekannt.",
+   "Sondermeldung: Hier ist nichts passiert.",
+   "Leser fragen: Wohin führen Treppen? Antwort der Redaktion: meistens nach oben.",
+   "Großer moosiger Stein bleibt liegen. Bewegende Szenen."
+  ]
+ }
 }

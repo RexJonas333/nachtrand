@@ -24,7 +24,8 @@ export class Hud {
   toast(text, dur = 3.6) {
     if (!text) return;
     if (this.queue.some((q) => q.text === text)) return;
-    this.queue.push({ text, dur });
+    this.queue.push({ text, dur, at: performance.now() });
+    if (this.queue.length > 3) this.queue.shift();
   }
   setCarry(d) {
     this.carry.textContent = d ? String(d) : '';
@@ -52,7 +53,9 @@ export class Hud {
       if (this.toastTimer <= 0) this.toastTimer = 0;
       return;
     }
-    const next = this.queue.shift();
+    let next = this.queue.shift();
+    // Veraltete Meldungen verwerfen, damit nichts zur falschen Zeit erscheint
+    while (next && performance.now() - next.at > 7000 && this.queue.length) next = this.queue.shift();
     if (next) {
       this.toastEl.textContent = next.text;
       this.toastEl.classList.add('on');

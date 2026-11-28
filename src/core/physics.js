@@ -8,12 +8,13 @@ import { clamp } from './math.js';
 export function flipColliders(cols) {
   return cols.map((c) => {
     if (c.type === 'box') {
-      return { ...c, min: [-c.max[0], -c.max[1], c.min[2]], max: [-c.min[0], -c.min[1], c.max[2]] };
+      return { ...c, src: c, min: [-c.max[0], -c.max[1], c.min[2]], max: [-c.min[0], -c.min[1], c.max[2]] };
     }
-    return { ...c, x: -c.x, y0: -c.y1, y1: -c.y0 };
+    return { ...c, src: c, x: -c.x, y0: -c.y1, y1: -c.y0 };
   });
 }
 
+const off = (c) => (c.src || c).disabled;
 const top = (c) => (c.type === 'box' ? c.max[1] : c.y1);
 const bottom = (c) => (c.type === 'box' ? c.min[1] : c.y0);
 
@@ -60,6 +61,11 @@ export class Player {
     this.gravityScale = 1;
     this.terminal = PLAYER.terminal;
     this.frozen = false;
+    this.lawGravity = 1;   // Traumgesetz „Die Schwerkraft macht Pause“
+    this.floatUp = 0;      // Traumgesetz „Heute fällt man nach oben“
+    this.canFloat = false; // Fähigkeit Schweben
+    this.floatLeft = 3;
+    this.floating = false;
   }
   toWorld(p) { return this.flipped ? [-p[0], -p[1], p[2]] : [p[0], p[1], p[2]]; }
   feetWorld() { return this.toWorld(this.pos); }
@@ -96,7 +102,7 @@ export class Player {
   }
 }
 
-// inp: { fx, fz (Eingabe -1..1), run, jump }
+// inp: { fx, fz (Eingabe -1..1), run, jump, float, speedMul }
 export function movePlayer(pl, inp, dt, cols) {
   const r = PLAYER.radius, H = PLAYER.height, step = PLAYER.stepHeight;
   const info = { landed: false, landSpeed: 0, moved: 0 };
@@ -106,7 +112,7 @@ export function movePlayer(pl, inp, dt, cols) {
   let ix = inp.fx, iz = inp.fz;
   const il = Math.hypot(ix, iz);
   if (il > 1) { ix /= il; iz /= il; }
-  const speed = inp.run ? PLAYER.run : PLAYER.walk;
+  const speed = (inp.run ? PLAYER.run : PLAYER.walk) * (inp.speedMul || 1);
   const tx = (sy * iz + cy * ix) * speed;
   const tz = (-cy * iz + sy * ix) * speed;
   const accel = pl.onGround ? 12 : 3.5;
@@ -118,8 +124,21 @@ export function movePlayer(pl, inp, dt, cols) {
     pl.vel[1] = PLAYER.jump;
     pl.onGround = false;
   }
-  pl.vel[1] -= PLAYER.gravity * pl.gravityScale * dt;
-  if (pl.vel[1] < -pl.terminal) pl.vel[1] = -pl.terminal;
+  let g = PLAYER.gravity * pl.gravityScale * pl.lawGravity;
+  let term = pl.terminal;
+  if (pl.floatUp > 0) {
+    pl.floatUp -= dt;
+    g = -PLAYER.gravity * 0.22;
+  }
+  pl.floating = false;
+  if (inp.float && pl.canFloat && !pl.onGround && pl.vel[1] < 0 && pl.floatLeft > 0) {
+    g *= 0.12;
+    term = 1.6;
+    pl.floatLeft -= dt;
+    pl.floating = true;
+  }
+  pl.vel[1] -= g * dt;
+  if (pl.vel[1] < -term) pl.vel[1] += (-term - pl.vel[1]) * Math.min(1, dt * 7);
 
   const feet = pl.pos[1];
   const ox = pl.pos[0], oz = pl.pos[2];
@@ -129,6 +148,7 @@ export function movePlayer(pl, inp, dt, cols) {
   // waagerecht
   for (let pass = 0; pass < 2; pass++) {
     for (const c of cols) {
+      if (off(c)) continue;
       if (!(top(c) > feet + step && bottom(c) < feet + H)) continue;
       const p = push(c, x, z, r);
       if (p) { x += p[0]; z += p[1]; }
@@ -139,12 +159,14 @@ export function movePlayer(pl, inp, dt, cols) {
   // senkrecht
   let ground = -Infinity;
   for (const c of cols) {
+    if (off(c)) continue;
     const t = top(c);
     if (t <= feet + step + 0.001 && standsOn(c, x, z, r) && t > ground) ground = t;
   }
   let ny = feet + pl.vel[1] * dt;
   if (pl.vel[1] > 0) {
     for (const c of cols) {
+      if (off(c)) continue;
       const b = bottom(c);
       if (b >= feet + H - 0.05 && ny + H > b && standsOn(c, x, z, r * 0.5)) {
         ny = b - H;
@@ -154,6 +176,8 @@ export function movePlayer(pl, inp, dt, cols) {
   }
   if (ny <= ground) {
     if (!pl.onGround) { info.landed = true; info.landSpeed = -pl.vel[1]; }
+    pl.floatLeft = 3;
+    pl.floatUp = 0;
     ny = ground;
     pl.vel[1] = 0;
     pl.onGround = true;

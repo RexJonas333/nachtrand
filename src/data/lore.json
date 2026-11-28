@@ -1,6 +1,34 @@
 {
-  "fragments": [
-    { "id": "r1_a", "room": 1, "text": "Er hatte jemanden, dem er jeden Abend schrieb. Dann jeden zweiten. Dann las er nur noch die alten Nachrichten." },
-    { "id": "r1_b", "room": 1, "text": "Die Nachrichten kamen nachts. Er antwortete nie sofort. Irgendwann hörten sie auf, und er wartete trotzdem." }
-  ]
+ "fragments": [
+  {
+   "id": "r1_a",
+   "room": 1,
+   "text": "Er hatte jemanden, dem er jeden Abend schrieb. Dann jeden zweiten. Dann las er nur noch die alten Nachrichten."
+  },
+  {
+   "id": "r1_b",
+   "room": 1,
+   "text": "Die Nachrichten kamen nachts. Er antwortete nie sofort. Irgendwann hörten sie auf, und er wartete trotzdem."
+  },
+  {
+   "id": "r2_a",
+   "room": 2,
+   "text": "Sie waren jeden Sommer am See. Im letzten Sommer fuhr nur noch einer hin. Er saß am Steg, bis es dunkel wurde."
+  },
+  {
+   "id": "r2_b",
+   "room": 2,
+   "text": "Der Freund zog weg. Es gab keinen Streit, nur Entfernung. Entfernung ist leiser als Streit und dauert länger."
+  },
+  {
+   "id": "r3_a",
+   "room": 3,
+   "text": "Als Kind wollte er immer nach oben: auf Bäume, auf Dächer, auf den Kleiderschrank. Oben war man sicher, weil niemand hinterherkam."
+  },
+  {
+   "id": "r3_b",
+   "room": 3,
+   "text": "Zu zweit hatten sie ein Baumhaus gebaut, schief und stolz. Als die Familie umzog, blieb es stehen. Vielleicht wohnt jetzt ein Vogel darin."
+  }
+ ]
 }

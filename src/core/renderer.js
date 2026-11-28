@@ -153,6 +153,7 @@ export class Renderer {
     const opaque = [], trans = [];
     for (const d of drawables) {
       if (!d.visible || !d.mesh) continue;
+      if (d.rain) { trans.push(d); continue; }
       (d.transparent || d.additive ? trans : opaque).push(d);
     }
     for (const d of opaque) this.drawOne(w, d, env);
@@ -160,6 +161,7 @@ export class Renderer {
     if (trans.length) {
       for (const d of trans) {
         const m = d.model;
+        if (d.rain) { d._dist = -1; continue; }
         d._dist = Math.hypot(m[12] - cam.pos[0], m[13] - cam.pos[1], m[14] - cam.pos[2]) + (d.sortBias || 0);
       }
       trans.sort((a, b) => b._dist - a._dist);
@@ -201,6 +203,7 @@ export class Renderer {
       w.f1(`uPointRange[${i}]`, pts[i].range);
     }
     w.f1('uTime', env.time);
+    w.v3('uRainOrigin', cam.pos);
     w.i1('uTex', 0);
   }
 
@@ -212,6 +215,8 @@ export class Renderer {
     w.f1('uAlpha', d.alpha ?? 1);
     w.f1('uEmiBoost', d.emiBoost ?? 1);
     w.f1('uPattern', d.pattern || 0);
+    w.f1('uMirror', d.mirror ? 1 : 0);
+    w.f1('uRain', d.rain || 0);
     w.f1('uUnlit', d.unlit ? 1 : 0);
     w.v3('uTint', d.tint || [1, 1, 1]);
     gl.activeTexture(gl.TEXTURE0);

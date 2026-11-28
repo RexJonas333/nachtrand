@@ -19,7 +19,7 @@ export const LOBBY_WAKE = { pos: [0, 0, 5.2], yaw: 0 };
 export function buildLobby(game) {
   const r = game.renderer;
   const scene = new Scene(r, 'lobby');
-  scene.music = 'lobby';
+  scene.music = game.upgrades.has(game.save, 'klavier') ? 'lobbyRich' : 'lobby';
   const rand = mulberry32(1234);
   const g = new Geo(rand);
   const S = 8, H = 7;
@@ -183,6 +183,62 @@ export function buildLobby(game) {
   const fSign = scene.tex(drawSign(['FUNDBÜRO', 'Verlorenes · Gefundenes · Geträumtes'], { w: 512, h: 160, color: '#e6c483', sizes: [62, 22] }));
   scene.add(new Geo().add(QUAD, T(-7.93, 3.75, 2.2, 0, Math.PI / 2, 0, 2.4, 0.75, 1), [1, 1, 1]), { tex: fSign, unlit: true });
 
+  // Pult für den Hotel-Ausbau
+  g.add(BOX, T(-6.3, 0.5, 6.2, 0, 0.6, 0, 0.5, 1.0, 0.5), WOOD_D);
+  g.add(BOX, T(-6.3, 1.08, 6.2, -0.35, 0.6, 0, 0.75, 0.05, 0.6), WOOD);
+  g.add(BOX, T(-6.3, 1.13, 6.2, -0.35, 0.6, 0, 0.6, 0.03, 0.45), [0.9, 0.86, 0.74]);
+  g.add(BOX, T(-6.3, 1.15, 6.2, -0.35, 0.6, 0, 0.02, 0.035, 0.45), [0.5, 0.15, 0.15]);
+  scene.box(-6.65, 0, 5.85, -5.95, 1.15, 6.55);
+  const planSign = scene.tex(drawSign(['Hotel-Ausbau', 'Schlafsand gegen Wunder'], { w: 512, h: 150, color: '#e6c483', sizes: [52, 22] }));
+  scene.add(new Geo().add(QUAD, T(-6.9, 2.2, 6.9, 0, 0.6 + Math.PI, 0, 1.4, 0.42, 1), [1, 1, 1]), { tex: planSign, unlit: true });
+
+  // Ausbauten, die schon gekauft wurden
+  const up = (id) => game.upgrades.has(game.save, id);
+  const dyn = {};
+  if (up('klavier')) {
+    const px = 4.6, pz = 5.0, pr = -0.5;
+    const pm = (dx, dy, dz, sx, sy, sz, rx = 0) => T(px + Math.cos(pr) * dx + Math.sin(pr) * dz, dy, pz - Math.sin(pr) * dx + Math.cos(pr) * dz, rx, pr, 0, sx, sy, sz);
+    g.add(BOX, pm(0, 0.85, 0, 1.5, 0.35, 1.9), [0.04, 0.035, 0.05]);
+    g.add(BOX, pm(0, 1.35, -0.25, 1.45, 0.03, 1.6, -0.6), [0.05, 0.04, 0.06]);
+    g.add(BOX, pm(0, 0.95, 1.0, 1.4, 0.05, 0.2), [0.94, 0.92, 0.86]);
+    for (let i = 0; i < 9; i++) g.add(BOX, pm(-0.6 + i * 0.15, 0.99, 0.96, 0.05, 0.03, 0.12), [0.03, 0.03, 0.03]);
+    for (const [lx, lz] of [[-0.6, 0.7], [0.6, 0.7], [0, -0.8]]) g.add(cyl(6, 0.06, 0.05, 0.68), pm(lx, 0, lz, 1, 1, 1), [0.04, 0.035, 0.05]);
+    g.add(BOX, pm(0, 1.15, 0.95, 0.5, 0.3, 0.02, -0.25), [0.96, 0.94, 0.88], 0.5);
+    scene.box(px - 1.1, 0, pz - 1.1, px + 1.1, 1.1, pz + 1.1);
+  }
+  if (up('kissen')) {
+    g.add(sphere(10, 6), T(0, 0.62, 6.55, 0, 0, 0, 0.55, 0.16, 0.38), [1, 0.92, 0.7], 0.8);
+    g.add(sphere(6, 4), T(0, 0.75, 6.55, 0, 0, 0, 0.05), [1, 0.95, 0.8], 2);
+  }
+  if (up('aquarium')) {
+    g.add(BOX, T(-6.9, 0.45, -6.6, 0, 0, 0, 1.6, 0.9, 0.9), WOOD_D);
+    scene.box(-7.75, 0, -7.1, -6.05, 2.1, -6.1);
+    const tank = scene.add(new Geo().add(BOX, T(-6.9, 1.5, -6.6, 0, 0, 0, 1.5, 1.2, 0.8), [0.6, 0.78, 0.95], 0.2), { transparent: true, alpha: 0.22 });
+    void tank;
+    const cg = new Geo(rand);
+    for (let i = 0; i < 5; i++) {
+      const cx = (rand() - 0.5) * 1.0, cy = (rand() - 0.5) * 0.6, cz = (rand() - 0.5) * 0.4;
+      for (let k = 0; k < 4; k++) cg.add(sphere(7, 5), T(cx + (rand() - 0.5) * 0.2, cy + (rand() - 0.5) * 0.08, cz + (rand() - 0.5) * 0.12, 0, 0, 0, 0.08 + rand() * 0.06), [1, 1, 1], 0.4);
+    }
+    dyn.clouds = scene.add(cg, {});
+  }
+  if (up('gluehwuermchen')) {
+    const fg = new Geo(rand);
+    for (let i = 0; i < 60; i++) {
+      const a = rand() * Math.PI * 2, rr = 1.0 + rand() * 1.5, y = (rand() - 0.5) * 1.6;
+      fg.add(sphere(4, 3), T(Math.cos(a) * rr, y, Math.sin(a) * rr, 0, 0, 0, 0.025 + rand() * 0.02), [0.85, 1, 0.45], 5);
+    }
+    dyn.flies = scene.add(fg, { wobble: 0.25 });
+  }
+  if (up('sanduhr')) {
+    g.add(cyl(10, 0.16, 0.16, 0.04), T(2.5, 1.18, -5.85), [0.6, 0.42, 0.22]);
+    g.add(cyl(10, 0.16, 0.16, 0.04), T(2.5, 1.86, -5.85), [0.6, 0.42, 0.22]);
+    g.add(cone(10, 0.14, 0.31), T(2.5, 1.52, -5.85, Math.PI, 0, 0), [0.85, 0.9, 1], 0.1);
+    g.add(cone(10, 0.14, 0.31), T(2.5, 1.53, -5.85), [0.85, 0.9, 1], 0.1);
+    g.add(cone(10, 0.1, 0.12), T(2.5, 1.22, -5.85), [1, 0.82, 0.45], 1.2);
+    for (const a of [0.5, 2.6, 4.7]) g.add(cyl(4, 0.012, 0.012, 0.66), T(2.5 + Math.cos(a) * 0.15, 1.2, -5.85 + Math.sin(a) * 0.15), [0.6, 0.42, 0.22]);
+  }
+
   // Fenster in die Nacht
   const win = scene.tex(drawNightWindow(256, 512, 3));
   scene.add(new Geo().add(QUAD, T(-7.94, 3.6, -3.2, 0, Math.PI / 2, 0, 1.7, 3.4, 1), [1, 1, 1]), { tex: win, unlit: true });
@@ -218,6 +274,8 @@ export function buildLobby(game) {
   scene.interact({ pos: [1.6, 1.25, -5.75], r: 0.3, range: 2.4, label: 'E – Glocke läuten', use: () => { game.sfx.bell(); game.talk(game.dialogue.get('portier.bell'), game.dialogue.get('portier.name')); } });
   scene.interact({ pos: [0, 4.7, -7.9], r: 1.4, range: 9, label: () => (game.save.carrying ? `E – Ziffer ${game.save.carrying} einsetzen` : 'E – die Uhr ansehen'), use: () => game.useClock() });
   scene.interact({ pos: [-7.3, 1.3, 2.2], r: 1.1, range: 2.6, label: 'E – Fundbüro öffnen', use: () => game.openNotebook(true) });
+  scene.interact({ pos: [-6.3, 1.15, 6.2], r: 0.6, range: 2.6, label: 'E – Hotel ausbauen', use: () => game.openHotel('upgrades') });
+  scene.interact({ pos: [-0.6, 1.25, -5.7], r: 0.32, range: 2.6, label: 'E – Gästebuch lesen', use: () => game.openHotel('guestbook') });
 
   // Licht und Atmosphäre
   scene.env = () => ({
@@ -225,7 +283,7 @@ export function buildLobby(game) {
     light: { dir: [0.18, -0.97, 0.12], color: [0.2, 0.16, 0.2], skyAmb: [0.24, 0.2, 0.27], groundAmb: [0.14, 0.1, 0.1] },
     sky: { zenith: [0.03, 0.02, 0.05], horizon: [0.06, 0.04, 0.08], nadir: [0.02, 0.02, 0.03], sunDir: [0, 1, 0], sunCol: [0, 0, 0], stars: 0 },
     points: [
-      { pos: [0, 5.4, 0], color: [1.6, 1.12, 0.66], range: 15 },
+      game.upgrades.has(game.save, 'gluehwuermchen') ? { pos: [0, 5.4, 0], color: [1.6, 1.4, 0.7], range: 17 } : { pos: [0, 5.4, 0], color: [1.6, 1.12, 0.66], range: 15 },
       { pos: [-2.2, 1.65, -5.6], color: [1.1, 0.75, 0.42], range: 5.5 },
       { pos: [14, 2.9, 0], color: [1.15, 0.85, 0.62], range: 13 },
       { pos: [30, 2.9, 0], color: [1.05, 0.78, 0.66], range: 15 },
@@ -236,7 +294,10 @@ export function buildLobby(game) {
   scene.update = (dt, t) => {
     const rm = game.save.settings.reduceMotion;
     portier.update(t, game.player.feetWorld(), rm);
-    compose(revolving.model, 0, 0, 7.2, 0, t * 0.25, 0);
+    const calm = game.laws.is('nothingStrange');
+    compose(revolving.model, 0, 0, 7.2, 0, calm ? 0 : t * 0.25, 0);
+    if (dyn.clouds) compose(dyn.clouds.model, -6.9, 1.5 + Math.sin(t * 0.5) * 0.05, -6.6, 0, t * 0.15, 0);
+    if (dyn.flies) compose(dyn.flies.model, 0, 5.6, 0, 0, t * 0.2, 0);
     scene.clock.pulse = Math.max(0, scene.clock.pulse - dt * 0.4);
     clockHalo.alpha = 0.1 + scene.clock.pulse * 0.5 + (game.save.carrying ? 0.12 + Math.sin(t * 2) * 0.05 : 0);
     for (const d of scene.doors) {

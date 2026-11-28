@@ -48,6 +48,7 @@ export class Scene {
     return it;
   }
   dispose() {
+    if (this.onDispose) this.onDispose();
     for (const m of this.meshes) this.r.disposeMesh(m);
     for (const t of this.textures) this.r.disposeTex(t);
     this.meshes = []; this.textures = []; this.drawables = [];

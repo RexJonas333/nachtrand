@@ -184,6 +184,17 @@ export function buildRoom01(game) {
     if (hmax > 0.5) scene.cyl(x, z, 0.45, 0, hmax);
   }
 
+  // Schwebende Insel – nur im Gleitflug von der Galerie erreichbar
+  {
+    const ix = TX, iz = TZ - 17, it = 13;
+    top.add(cone(12, 2.6, 4.5), T(ix, it - 0.1, iz, Math.PI, 0, 0), [0.62, 0.55, 0.68], 0, { jitter: 0.08 });
+    top.add(cyl(14, 2.7, 2.6, 0.12), T(ix, it - 0.12, iz), [0.45, 0.62, 0.42], 0, { jitter: 0.08 });
+    top.add(cyl(6, 0.07, 0.1, 1.6), T(ix + 0.8, it, iz - 0.6), [0.32, 0.22, 0.2]);
+    top.add(sphere(8, 6), T(ix + 0.8, it + 1.9, iz - 0.6, 0, 0, 0, 0.8), [0.95, 0.66, 0.78], 0.25);
+    scene.cyl(ix, iz, 2.6, it - 0.6, it);
+    blobs.add(disc(16), T(ix, 0.012, iz, 0, 0, 0, 2.4), [0, 0, 0]);
+  }
+
   // ---------- Requisiten unten (lokal aufrecht) ----------
   // Tisch für zwei
   {
@@ -268,6 +279,7 @@ export function buildRoom01(game) {
     r1_hausschuh: U(6, 0.3, -12),
     r1_kompass: (() => { const p = stepPos(17); return U(p[0], p[1] + 0.85, p[2]); })(),
     r1_bildschirm: U(TX + 0.9, 17.2, TZ + 0.6),
+    r1_insel: [TX, 13.65, TZ - 17],
   };
   const coreMeshes = {
     'gewöhnlich': scene.mesh(new Geo().add(OCTA, null, [1, 0.88, 0.6], 1.4)),
@@ -289,6 +301,8 @@ export function buildRoom01(game) {
       use: () => game.collectItem(it.id),
     });
   }
+
+  scene.whisperTargets = () => items.filter((e) => !game.save.items[e.it.id]).map((e) => e.pos);
 
   // ---------- Schlafsand ----------
   const sandGeo = new Geo(rand);
@@ -316,6 +330,7 @@ export function buildRoom01(game) {
     spot(U(p[0], p[1] + 0.8, p[2]));
   }
   for (let i = 1; i < 5; i += 2) spot([-7.5 - i * 1.0, 0.5 * (i + 1) + 0.8, -9 - i * 0.5]);
+  spot([TX - 1.2, 13.9, TZ - 17.8]);
   const sand = sandSpots.map((p, i) => ({ pos: p, d: scene.add(sandMesh, {}), taken: false, phase: i * 0.7 }));
 
   // ---------- Atmosphäre ----------
@@ -349,6 +364,7 @@ export function buildRoom01(game) {
   // ---------- Schwerkraft-Regel ----------
   let lookTimer = 0, charging = false, falling = false, firstUnder = !game.save.flags.r1Under;
   const pl = game.player;
+  void pl;
 
   scene.onEnter = () => {
     game.toastOnce('r1enter', game.dialogue.get('room1.enter'));

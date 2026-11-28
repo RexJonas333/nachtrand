@@ -21,13 +21,15 @@ function showError(err) {
 (async () => {
   try {
     const base = new URL('./data/', import.meta.url);
-    const [items, lore, rooms, dialogues] = await Promise.all([
+    const [items, lore, rooms, dialogues, dreamLaws, upgrades] = await Promise.all([
       loadJSON(new URL('items.json', base)),
       loadJSON(new URL('lore.json', base)),
       loadJSON(new URL('rooms.json', base)),
       loadJSON(new URL('dialogues.json', base)),
+      loadJSON(new URL('dreamLaws.json', base)),
+      loadJSON(new URL('upgrades.json', base)),
     ]);
-    const game = new Game({ items, lore, rooms, dialogues });
+    const game = new Game({ items, lore, rooms, dialogues, dreamLaws, upgrades });
     game.start();
   } catch (e) {
     showError(e);
