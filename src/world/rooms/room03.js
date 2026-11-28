@@ -6,7 +6,7 @@ import { T, compose } from '../../core/math.js';
 import { mulberry32 } from '../../core/rng.js';
 import { drawSign } from '../../core/textures.js';
 import { Scene } from '../scene.js';
-import { kitTextures, addItems, addSand, addDigit, exitDoorGeo, faceBillboards, wrapPlayer } from '../roomKit.js';
+import { kitTextures, addItems, addSand, addDigit, exitDoorGeo, faceBillboards, wrapPlayer, addReturnSpot, addCapsule } from '../roomKit.js';
 
 const WRAP = 150;
 const RISE = 0.38, DA = 0.5, STEP_R = 1.25, ENDLESS_H = 44, LOOP_AT = 36;
@@ -119,6 +119,7 @@ export function buildRoom03(game) {
   }
   exitDoorGeo(g, (x, y, z, rx, ry, rz, sx, sy, sz) => T(x, y, 11 + z, rx, ry, rz, sx, sy, sz));
   for (const sx of [-0.7, 0.7]) scene.cyl(sx, 11, 0.14, 0, 2.6);
+  const capsule = addCapsule(scene, game, g, [6, 0, -2], 'capsule_r3');
   scene.add(g, {});
 
   // Lichtstrahlen aus dem Blätterdach
@@ -150,7 +151,8 @@ export function buildRoom03(game) {
       pos: b.pos, r: 0.8, range: 4.2, label: 'E – zuhören',
       use: () => {
         const list = game.dialogue.get('birds.headlines');
-        game.talk([list[headlineIdx++ % list.length]], game.dialogue.get('birds.name'));
+        const line = game.isFaded(3) ? game.dialogue.get('faded.birds') : list[headlineIdx++ % list.length];
+        game.talk([line], game.dialogue.get('birds.name'));
       },
     });
     void i;
@@ -183,7 +185,9 @@ export function buildRoom03(game) {
     r3_innen: [-15.6, 0.9, -21.6],
     r3_lesezeichen: [plat[0] - 0.6, plat[1] + 0.9, plat[2] - 0.5],
     r3_schluessel: [SPECIAL[0] - 2.6, 0.6, SPECIAL[1] + 0.8],
-  }, kit, rand);
+    r3_kapsel: [6, 0.95, -2],
+  }, kit, rand, () => true, { r3_kapsel: () => !game.save.flags.capsule_r3 });
+  addReturnSpot(scene, game, 3, digitPos);
 
   // Schlafsand am Boden und auf den Treppen
   const nightRand = game.nightRand();
@@ -227,6 +231,7 @@ export function buildRoom03(game) {
     }
     digit.visible = digitAvailable();
     digit.update(t);
+    capsule.update();
     items.update(t);
     const p = game.player;
     sand.update(t, p.toWorld([p.pos[0], p.pos[1] + 0.9, p.pos[2]]));

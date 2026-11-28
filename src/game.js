@@ -32,10 +32,19 @@ import { buildRoom03 } from './world/rooms/room03.js';
 import { buildRoom04 } from './world/rooms/room04.js';
 import { buildRoom05 } from './world/rooms/room05.js';
 import { blinkPlayer } from './core/physics.js';
+import { buildRoom06 } from './world/rooms/room06.js';
+import { buildRoom07 } from './world/rooms/room07.js';
+import { buildRoom08 } from './world/rooms/room08.js';
+import { buildRoom09 } from './world/rooms/room09.js';
+import { takeFromClock } from './systems/clock.js';
 import { buildHeldGeo } from './world/heldItem.js';
 
-const SCENES = { lobby: buildLobby, room1: buildRoom01, room2: buildRoom02, room3: buildRoom03, room4: buildRoom04, room5: buildRoom05 };
-const BUILDABLE = new Set([1, 2, 3, 4, 5]);
+const SCENES = {
+  lobby: buildLobby, room1: buildRoom01, room2: buildRoom02, room3: buildRoom03, room4: buildRoom04, room5: buildRoom05,
+  room6: buildRoom06, room7: buildRoom07, room8: buildRoom08, room9: buildRoom09,
+};
+const BUILDABLE = new Set([1, 2, 3, 4, 5, 6, 7, 8, 9]);
+const REWIND = { seconds: 5, hz: 20, cooldown: 20, cost: 8, playback: 0.6 };
 const BLINK = { dist: 8, cooldown: 5, cost: 4 };
 
 export class Game {
@@ -198,8 +207,52 @@ export class Game {
   loadScene(name) {
     if (this.scene) this.scene.dispose();
     this.scene = SCENES[name](this);
+    this.scene.roomNo = name.startsWith('room') ? Number(name.slice(4)) : null;
     this.sceneName = name;
+    this.rewindBuf = [];
     if (this.mode === 'play') this.music.play(this.scene.music);
+  }
+
+  // ---------- Akt II: Verblassen, Rückgabe, Fliehen ----------
+  isFaded(room) { return !!this.save.flags.act2 && this.save.clockDigits.includes(room); }
+  fleeing() { return !!this.save.flags.act2 && !!this.save.carrying; }
+
+  fadeEnv(env) {
+    const grey = (c, k) => { const l = c[0] * 0.3 + c[1] * 0.59 + c[2] * 0.11; return [c[0] + (l - c[0]) * k, c[1] + (l - c[1]) * k, c[2] + (l - c[2]) * k]; };
+    env.sat = 0.3;
+    env.fog.color = grey(env.fog.color, 0.75);
+    const s = env.sky;
+    if (s) for (const k of ['zenith', 'horizon', 'nadir', 'zenith2', 'horizon2', 'nadir2', 'sunCol', 'sunCol2']) if (s[k]) s[k] = grey(s[k], 0.75);
+    return env;
+  }
+
+  takeFromClock(d) {
+    if (!takeFromClock(this.save, d)) { this.sfx.deny(); return; }
+    this.refreshNight();
+    this.persist();
+    this.hotel.close();
+    this.hud.setCarry(d);
+    this.sfx.clockTick();
+    this.sfx.digit();
+    this.post.params.flash = 0.3;
+    this.loadScene('lobby');
+    this.hud.toast(this.dialogue.fill(this.dialogue.get('act2.taken'), { digit: d, time: this.clockText() }), 5);
+  }
+
+  returnDigit(n) {
+    const s = this.save;
+    if (s.carrying !== n || s.returnDigit !== n) return;
+    s.carrying = null;
+    s.returnDigit = null;
+    s.returns = (s.returns || 0) + 1;
+    s.returned[n] = (s.returned[n] || 0) + 1;
+    const thanks = this.items.collect(s, `r${n}_dank`);
+    this.persist();
+    this.hud.setCarry(null);
+    this.sfx.gate();
+    this.post.params.flash = 0.5;
+    this.hud.toast(this.dialogue.fill(this.dialogue.get('act2.returned'), { digit: n }), 5);
+    if (thanks) setTimeout(() => this.hud.toast(`Gefunden: ${thanks.name}`, 3.5), 5200);
   }
 
   placeAt(spawn, flipped = false) {
@@ -216,7 +269,45 @@ export class Game {
   clockText() { return formatClock(this.clockMinutes()); }
   nightRand() { return nightRandom(this.save); }
   roomAvailable(i) { return roomAvailable(this.save, this.roomsData, i); }
-  uiBlocking() { return this.mode !== 'play' || this.dlg.active || this.notebook.active || this.hotel.active || this.menus.pauseOpen || this.transition.busy; }
+  uiBlocking() { return this.mode !== 'play' || this.dlg.active || this.notebook.active || this.hotel.active || this.menus.pauseOpen || this.transition.busy || !!this.rewinding || !!this.cutscene; }
+
+  // ---------- Zurückspulen ----------
+  recordRewind(dt) {
+    this.rewindT = (this.rewindT || 0) + dt;
+    if (this.rewindT < 1 / REWIND.hz) return;
+    this.rewindT = 0;
+    const p = this.player;
+    this.rewindBuf.push({ pos: p.pos.slice(), yaw: p.yaw, pitch: p.pitch, flipped: p.flipped, obj: p });
+    if (this.rewindBuf.length > REWIND.seconds * REWIND.hz) this.rewindBuf.shift();
+  }
+  startRewind() {
+    if ((this.rewindCd || 0) > 0 || this.rewindBuf.length < 10) { this.sfx.deny(); return; }
+    const drains = this.scene.drainsClarity;
+    if (drains && this.clarity.value < REWIND.cost) { this.sfx.deny(); return; }
+    if (drains) this.clarity.value -= REWIND.cost;
+    this.rewinding = { i: this.rewindBuf.length - 1, step: this.rewindBuf.length / (REWIND.playback * 60) };
+    this.sfx.rewind();
+  }
+  updateRewind() {
+    const r = this.rewinding;
+    if (!r) return;
+    const e = this.rewindBuf[Math.max(0, Math.floor(r.i))];
+    const p = this.player;
+    if (e && e.obj === p) {
+      if (p.flipped !== e.flipped) p.flipped = e.flipped;
+      p.pos = e.pos.slice(); p.yaw = e.yaw; p.pitch = e.pitch; p.vel = [0, 0, 0];
+    }
+    this.post.params.desat = Math.max(this.post.params.desat, 0.65);
+    this.post.params.aberration = 0.02;
+    r.i -= r.step;
+    if (r.i <= 0) {
+      this.rewinding = null;
+      this.rewindBuf = [];
+      this.rewindCd = REWIND.cooldown;
+      this.eyeSmooth = null;
+      if (this.scene.onRewind) this.scene.onRewind();
+    }
+  }
   afterUi() { if (this.mode === 'play') this.input.requestLock(); }
 
   toast(text) { this.hud.toast(text); }
@@ -227,10 +318,10 @@ export class Game {
     this.hud.toast(text, 4.5);
   }
 
-  talk(lines, speaker) {
+  talk(lines, speaker, onDone = null) {
     if (!lines || !lines.length) return;
     this.persist();
-    this.dlg.open(lines, speaker);
+    this.dlg.open(lines, speaker, onDone);
   }
 
   // slot = Tür im Flur (1–10); wohin sie führt, bestimmt die Nacht
@@ -255,6 +346,7 @@ export class Game {
       this.placeAt(this.scene.spawn);
       this.resetClarity();
       if (this.scene.onEnter) this.scene.onEnter();
+      if (this.isFaded(i)) this.hud.toast(this.dialogue.get('act2.fadedToast'), 4.5);
     });
   }
 
@@ -304,7 +396,8 @@ export class Game {
   takeDigit(n, text = null, ability = null) {
     if (this.save.carrying) return;
     if (ability && unlockAbility(this.save, ability)) {
-      setTimeout(() => this.hud.toast(this.dialogue.get(`ability.${ability}`), 5), 4200);
+      const key = ability === 'rewind' ? 'rewind.unlock' : ability === 'talk' ? 'talk.unlock' : `ability.${ability}`;
+      setTimeout(() => this.hud.toast(this.dialogue.get(key), 5), 4200);
     }
     this.save.carrying = n;
     this.persist();
@@ -422,6 +515,13 @@ export class Game {
     else this.placeAt(this.scene.spawn);
     this.resetClarity();
   }
+  debugAct2() {
+    this.save.flags.act2 = true;
+    this.save.abilities.rewind = Date.now();
+    this.save.abilities.talk = Date.now();
+    this.persist();
+    this.hud.toast('Akt II aktiv, Zurückspulen und Mit Dingen reden freigeschaltet.');
+  }
   debugNextNight() {
     this.save.nights++;
     this.refreshNight();
@@ -502,7 +602,7 @@ export class Game {
 
     // Klarheit
     if (this.mode === 'play' && this.scene.drainsClarity && !this.uiBlocking()) {
-      if (this.clarity.update(dt)) this.wake('clarity');
+      if (this.clarity.update(dt * (this.scene.clarityScale ?? 1))) this.wake('clarity');
     }
     const P = this.post.params;
     const c = this.scene.drainsClarity ? this.clarity.ratio : 1;
@@ -512,6 +612,9 @@ export class Game {
     P.clarityPulse = c < 0.25 ? 0.4 * (0.5 + 0.5 * Math.sin(t * 2.2)) : 0;
     P.flash = Math.max(0, P.flash - dt * 1.1);
     P.blink = Math.max(0, P.blink - dt * 3.2);
+    this.rewindCd = Math.max(0, (this.rewindCd || 0) - dt);
+    if (this.mode === 'play' && !this.uiBlocking()) this.recordRewind(dt);
+    this.updateRewind();
     this.blinkCd = Math.max(0, (this.blinkCd || 0) - dt);
     P.grain = 0.035;
     P.vignette = this.mode === 'title' ? 0.75 : 0.55;
@@ -551,6 +654,7 @@ export class Game {
       return;
     }
     if (this.menus.pauseOpen) return;
+    if (inp.hit('KeyR') && !this.uiBlocking() && hasAbility(this.save, 'rewind')) this.startRewind();
     if (inp.hit('KeyQ') && !this.uiBlocking()) {
       if (this.scene.onBlink) this.scene.onBlink();
       else if (hasAbility(this.save, 'blink')) this.doBlink();
@@ -628,6 +732,8 @@ export class Game {
     env.time = t;
     env.wobbleScale = this.save.settings.reduceMotion ? 0 : 1;
     if (this.mode === 'play') this.laws.modifyEnv(env, this.player);
+    if (this.scene.roomNo && this.isFaded(this.scene.roomNo) && !this.scene.noFade) this.fadeEnv(env);
+    if (this.scene.envOverride) this.scene.envOverride(env);
     let held = null;
     if (this.mode === 'play' && this.heldDraw && !this.notebook.active && !this.hotel.active) {
       const rm = this.save.settings.reduceMotion;

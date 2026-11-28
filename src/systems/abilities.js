@@ -2,6 +2,8 @@
 export const ABILITIES = {
   float: { name: 'Schweben', cost: 1 }, // Klarheit pro Sekunde
   blink: { name: 'Blinzeln', cost: 4 },  // Klarheit pro Sprung
+  rewind: { name: 'Zurückspulen', cost: 8 },
+  talk: { name: 'Mit Dingen reden', cost: 0 },
 };
 
 export function hasAbility(save, id) {

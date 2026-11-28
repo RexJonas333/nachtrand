@@ -25,7 +25,20 @@ export class Resident {
     this.yaw = faceYaw;
     this.d = scene.add(geo, {});
   }
-  update(t, playerWorld, reduceMotion, turn = true) {
+  update(t, playerWorld, reduceMotion, turn = true, flee = false) {
+    if (!this.home) this.home = this.pos.slice();
+    const dx0 = this.pos[0] - playerWorld[0], dz0 = this.pos[2] - playerWorld[2];
+    const d0 = Math.hypot(dx0, dz0);
+    if (flee && d0 < 5 && d0 > 0.01) {
+      // weicht vor dem Spieler zurück, solange er eine Ziffer trägt
+      this.pos[0] += (dx0 / d0) * 0.03;
+      this.pos[2] += (dz0 / d0) * 0.03;
+      const hx = this.pos[0] - this.home[0], hz = this.pos[2] - this.home[2], hd = Math.hypot(hx, hz);
+      if (hd > 7) { this.pos[0] = this.home[0] + hx / hd * 7; this.pos[2] = this.home[2] + hz / hd * 7; }
+    } else if (!flee && this.home) {
+      this.pos[0] += (this.home[0] - this.pos[0]) * 0.01;
+      this.pos[2] += (this.home[2] - this.pos[2]) * 0.01;
+    }
     if (turn) {
       const target = Math.atan2(playerWorld[0] - this.pos[0], playerWorld[2] - this.pos[2]);
       let diff = target - this.yaw;
@@ -39,6 +52,7 @@ export class Resident {
 
 export function schattenmannLines(game) {
   const s = game.save, book = game.dialogue;
+  if (game.isFaded(1)) return [book.get('faded.schattenmann')];
   const q = s.quests.schatten || 0;
   if (q === 0) {
     s.quests.schatten = 1;

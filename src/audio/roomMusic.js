@@ -268,7 +268,69 @@ const room5 = (A, dest) => {
   return tr;
 };
 
-const TRACKS = { room4, room5, lobby: lobbyPiano, lobbyRich: (A, d) => lobbyPiano(A, d, true), room1: room1Pad, room2, room3, hush };
+// Zimmer 6: Uhrwerk. Ticken und Fläche laufen nur, wenn die Zeit läuft (setFlow).
+function room6(A, dest) {
+  const ctx = A.ctx;
+  const bus = ctx.createGain(); bus.gain.value = 1; bus.connect(dest);
+  const pad = padTrack(A, bus, {
+    chords: [[38, 45, 50, 53, 57], [36, 43, 50, 55, 58], [41, 48, 53, 57, 60], [43, 50, 55, 58, 62]],
+    wave: 'triangle', voiceGain: 0.03, cutoff: 800, chordMs: 13000,
+    notes: [74, 77, 81, 84], pluckWave: 'sine', pluckGain: 0.025, pluckDecay: 1.6, pluckEcho: false, pluckMin: 2500, pluckRange: 3000,
+  });
+  let flow = 1, alive = true, timer = null, k = 0;
+  const tick = () => {
+    if (!alive) return;
+    if (flow > 0.3) {
+      const t = ctx.currentTime + 0.02;
+      const o = ctx.createOscillator(); o.type = 'square'; o.frequency.value = k++ % 2 ? 1900 : 1400;
+      const g = ctx.createGain(); g.gain.setValueAtTime(0.02 * flow, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.05);
+      o.connect(g).connect(bus); o.start(t); o.stop(t + 0.06);
+    }
+    timer = setTimeout(tick, 500);
+  };
+  tick();
+  return {
+    setFlow(f) { flow = f; bus.gain.setTargetAtTime(0.15 + 0.85 * f, ctx.currentTime, 0.2); },
+    stop() { alive = false; clearTimeout(timer); pad.stop(); setTimeout(() => bus.disconnect(), 2500); },
+  };
+}
+
+// Zimmer 7: weite Quinten, warm; der Wal singt dazwischen
+const room7 = (A, dest) => padTrack(A, dest, {
+  chords: [[45, 52, 57, 64, 69], [43, 50, 55, 62, 67], [41, 48, 53, 60, 65], [40, 47, 52, 59, 64]],
+  wave: 'sawtooth', voiceGain: 0.02, cutoff: 650, chordMs: 15000,
+  notes: [69, 72, 74, 76, 79], pluckWave: 'triangle', pluckGain: 0.035, pluckDecay: 2.5, pluckEcho: true, pluckMin: 2000, pluckRange: 3500,
+});
+
+// Zimmer 8: dieselbe Figur, immer wieder (Gewohnheit), dazu Motorbrummen
+function room8(A, dest) {
+  const ctx = A.ctx;
+  const seq = [57, 60, 64, 67, 64, 60, 57, 55];
+  let alive = true, i = 0, timer = null;
+  const step = () => {
+    if (!alive) return;
+    const t = ctx.currentTime + 0.02;
+    const o = ctx.createOscillator(); o.type = 'triangle'; o.frequency.value = midi(seq[i++ % seq.length]);
+    const g = ctx.createGain(); g.gain.setValueAtTime(0.04, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.5);
+    o.connect(g).connect(dest); o.start(t); o.stop(t + 0.55);
+    timer = setTimeout(step, 330);
+  };
+  step();
+  const hum = ctx.createOscillator(); hum.type = 'sawtooth'; hum.frequency.value = 46;
+  const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 160;
+  const hg = ctx.createGain(); hg.gain.value = 0.05;
+  hum.connect(lp).connect(hg).connect(dest); hum.start();
+  return { stop() { alive = false; clearTimeout(timer); hg.gain.setTargetAtTime(0, ctx.currentTime, 0.4); setTimeout(() => hum.stop(), 1500); } };
+}
+
+// Zimmer 9: leiser Chor, Seitenrascheln
+const room9 = (A, dest) => padTrack(A, dest, {
+  chords: [[50, 57, 62, 65, 69], [48, 55, 60, 64, 67], [46, 53, 58, 62, 65], [45, 52, 57, 61, 64]],
+  wave: 'sine', voiceGain: 0.05, cutoff: 1400, chordMs: 17000,
+  notes: [86, 89, 91, 93], pluckWave: 'sine', pluckGain: 0.02, pluckDecay: 3, pluckEcho: true, pluckMin: 3000, pluckRange: 5000,
+});
+
+const TRACKS = { room6, room7, room8, room9, room4, room5, lobby: lobbyPiano, lobbyRich: (A, d) => lobbyPiano(A, d, true), room1: room1Pad, room2, room3, hush };
 
 export class MusicDirector {
   constructor(audio) {

@@ -10,7 +10,7 @@ import { Player, movePlayer } from '../../core/physics.js';
 import { Scene } from '../scene.js';
 import { Resident } from '../../npc/residents.js';
 import { buildDreamerGeo, bodyModel } from '../dreamer.js';
-import { kitTextures, addItems, addSand, addDigit, exitDoorGeo, faceBillboards, wrapPlayer, scatter } from '../roomKit.js';
+import { kitTextures, addItems, addSand, addDigit, exitDoorGeo, faceBillboards, wrapPlayer, scatter, addReturnSpot } from '../roomKit.js';
 import { unlockAbility } from '../../systems/abilities.js';
 
 const WRAP = 150;
@@ -201,6 +201,7 @@ export function buildRoom02(game) {
     pos: [JETTY_X, 1.6, -7.3], r: 0.6, range: 2.8, label: 'E – ansprechen',
     enabled: () => !game.player.flipped,
     use: () => {
+      if (game.isFaded(2)) { game.talk([game.dialogue.get('faded.angler')], game.dialogue.get('angler.name')); return; }
       const q = game.save.quests.angler || 0;
       game.save.quests.angler = 1;
       game.talk(q ? game.dialogue.pickVariant('angler.repeat') : game.dialogue.get('angler.first'), game.dialogue.get('angler.name'));
@@ -222,6 +223,8 @@ export function buildRoom02(game) {
       }
     },
   });
+
+  addReturnSpot(scene, game, 2, digitPos, () => game.player.flipped);
 
   // Fundstücke
   const sideOk = (pos) => (pos[1] < -0.05) === game.player.flipped;

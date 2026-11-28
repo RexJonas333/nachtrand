@@ -27,6 +27,9 @@ export function defaultSave() {
     abilities: {},
     stats: { sandTotal: 0, visits: {} },
     lastLaw: null,
+    clockOffset: 0,
+    returnDigit: null,
+    returned: {},
     settings: { sens: 1, fov: 80, music: 0.7, sfx: 0.8, reduceMotion: false, quality: 'mittel' },
   };
 }

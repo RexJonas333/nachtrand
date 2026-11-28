@@ -30,6 +30,11 @@ export class Notebook {
       html += `<h3>Zimmer ${room}${rd ? ' – ' + rd.name : ''}</h3><div class="grid">`;
       for (const it of items.byRoom(room)) {
         const got = !!save.items[it.id];
+        if (got && game.isFaded(room)) {
+          const washed = it.description.split(' ').map((w, k) => (k % 3 === 1 ? '…' : w)).join(' ');
+          html += `<div class="card faded ${rarityClass(it.rarity)}"><div class="rar">verwaschen</div><div class="name">${esc(it.name)}</div><div class="desc">${esc(washed)}</div></div>`;
+          continue;
+        }
         if (got) {
           const lore = it.loreId && save.lore[it.loreId] ? items.lore.get(it.loreId) : null;
           html += `<div class="card ${rarityClass(it.rarity)}">

@@ -11,7 +11,12 @@ uniform float uTime;
 uniform float uWobble;
 uniform float uRain;
 uniform vec3 uRainOrigin;
+uniform float uTerrain;
 out vec3 vWPos;
+// Dünen (gleiche Formel wie dune() in room06.js)
+float dune(vec2 p) {
+  return 1.4 * sin(p.x * 0.08 + p.y * 0.03) + 0.9 * sin(p.y * 0.11 - p.x * 0.05 + 1.3) + 0.5 * sin((p.x + p.y) * 0.17);
+}
 out vec3 vNrm;
 out vec4 vCol;
 out vec2 vUv;
@@ -28,6 +33,14 @@ void main() {
     nrm = vec3(0.0, 1.0, 0.0);
   } else {
     wp = uModel * vec4(aPos, 1.0);
+    if (uTerrain > 0.0) {
+      float h = dune(wp.xz) * uTerrain;
+      float e = 0.5;
+      float hx = dune(wp.xz + vec2(e, 0.0)) * uTerrain - h;
+      float hz = dune(wp.xz + vec2(0.0, e)) * uTerrain - h;
+      wp.y += h;
+      nrm = normalize(vec3(-hx / e, 1.0, -hz / e));
+    }
     if (uWobble > 0.0) {
       wp.y += sin(uTime * 0.7 + wp.x * 0.35 + wp.z * 0.21) * uWobble;
       wp.x += sin(uTime * 0.5 + wp.y * 0.4) * uWobble * 0.5;

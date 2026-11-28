@@ -14,8 +14,9 @@ export function kitTextures(scene) {
   };
 }
 
-// Fundstücke eines Zimmers. side(pos) entscheidet optional, ob es gerade erreichbar ist.
-export function addItems(scene, game, room, positions, kit, rand, reachable = () => true) {
+// Fundstücke eines Zimmers. reachable(pos, it) entscheidet, ob es gerade erreichbar ist;
+// hidden[id]() kann ein Fundstück ganz verbergen (z. B. bis ein Ding gesprochen hat).
+export function addItems(scene, game, room, positions, kit, rand, reachable = () => true, hidden = {}) {
   const cores = {
     'gewöhnlich': scene.mesh(new Geo().add(OCTA, null, [1, 0.88, 0.6], 1.4)),
     'selten': scene.mesh(new Geo().add(OCTA, null, [0.55, 0.95, 0.9], 1.6)),
@@ -31,7 +32,7 @@ export function addItems(scene, game, room, positions, kit, rand, reachable = ()
     list.push({ it, pos, core, halo, phase: rand() * 6 });
     scene.interact({
       pos, r: 0.45, range: 2.7, label: 'E – aufheben',
-      enabled: () => !game.save.items[it.id] && reachable(pos),
+      enabled: () => !game.save.items[it.id] && reachable(pos, it) && !(hidden[it.id] && hidden[it.id]()),
       use: () => game.collectItem(it.id),
     });
   }
@@ -40,7 +41,7 @@ export function addItems(scene, game, room, positions, kit, rand, reachable = ()
     list,
     update(t) {
       for (const e of list) {
-        const got = !!game.save.items[e.it.id];
+        const got = !!game.save.items[e.it.id] || !!(hidden[e.it.id] && hidden[e.it.id]());
         e.core.visible = e.halo.visible = !got;
         if (got) continue;
         const by = Math.sin(t * 1.4 + e.phase) * 0.07;
@@ -125,4 +126,58 @@ export function scatter(rand, n, cx, cz, rMin, rMax, avoid, mapY) {
     out.push(mapY ? mapY(x, z) : [x, 0, z]);
   }
   return out;
+}
+
+// Rückgabe-Stelle: Wer die Ziffer n aus der Uhr genommen hat, legt sie hier zurück.
+export function addReturnSpot(scene, game, n, pos, extraEnabled = () => true) {
+  scene.interact({
+    pos, r: 0.7, range: 3.0,
+    label: () => game.dialogue.fill(game.dialogue.get('act2.returnLabel'), { digit: n }),
+    enabled: () => game.save.returnDigit === n && game.save.carrying === n && extraEnabled(),
+    use: () => game.returnDigit(n),
+  });
+}
+
+// Sprechende Dinge (Fähigkeit „Mit Dingen reden“)
+export function addThing(scene, game, pos, key, onDone = null, r = 0.8) {
+  scene.interact({
+    pos, r, range: 3.2,
+    label: () => game.dialogue.get('talk.label'),
+    enabled: () => !!(game.save.abilities && game.save.abilities.talk),
+    use: () => game.talk(game.dialogue.get(`things.${key}`), game.dialogue.get('talk.name'), () => {
+      game.save.flags['talk_' + key] = true;
+      game.persist();
+      if (onDone) onDone();
+    }),
+  });
+}
+
+// Zeitkapsel (Fähigkeit „Zurückspulen“): öffnet sich, wenn man in der Nähe zurückspult.
+export function addCapsule(scene, game, g, pos, flag) {
+  g.add(BOX, T(pos[0], 0.3, pos[2], 0, 0.4, 0, 0.7, 0.6, 0.5), [0.55, 0.42, 0.22]);
+  g.add(BOX, T(pos[0], 0.62, pos[2], 0, 0.4, 0, 0.74, 0.04, 0.54), [0.78, 0.6, 0.28], 0.3);
+  const lid = scene.add(new Geo().add(BOX, T(0, 0.04, -0.27, 0, 0, 0, 0.74, 0.08, 0.54), [0.7, 0.52, 0.25], 0.2), {});
+  scene.cyl(pos[0], pos[2], 0.45, 0, 0.64);
+  scene.interact({
+    pos: [pos[0], 0.7, pos[2]], r: 0.6, range: 2.6, label: 'E – Kapsel ansehen',
+    enabled: () => !game.save.flags[flag],
+    use: () => game.hud.toast(game.dialogue.get('rewind.capsule')),
+  });
+  const prev = scene.onRewind;
+  scene.onRewind = () => {
+    if (prev) prev();
+    const f = game.player.feetWorld();
+    if (!game.save.flags[flag] && Math.hypot(f[0] - pos[0], f[2] - pos[2]) < 7) {
+      game.save.flags[flag] = true;
+      game.persist();
+      game.sfx.chime();
+      game.hud.toast(game.dialogue.get('rewind.capsuleOpen'), 4);
+    }
+  };
+  return {
+    update() {
+      const open = !!game.save.flags[flag];
+      compose(lid.model, pos[0], 0.64, pos[2] + 0.27, open ? -1.6 : 0, 0.4, 0);
+    },
+  };
 }

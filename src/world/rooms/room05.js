@@ -8,7 +8,7 @@ import { T, compose } from '../../core/math.js';
 import { mulberry32 } from '../../core/rng.js';
 import { drawSign } from '../../core/textures.js';
 import { Scene } from '../scene.js';
-import { kitTextures, addItems, addSand, addDigit, exitDoorGeo, faceBillboards, wrapPlayer } from '../roomKit.js';
+import { kitTextures, addItems, addSand, addDigit, exitDoorGeo, faceBillboards, wrapPlayer, addReturnSpot, addThing } from '../roomKit.js';
 import { buildSchattenmannGeo } from '../../npc/residents.js';
 import { UmbrellaWoman } from '../../npc/umbrellaWoman.js';
 
@@ -173,6 +173,7 @@ export function buildRoom05(game) {
     use: () => {
       const s = game.save, book = game.dialogue;
       const q = s.quests.schatten || 0;
+      if (game.isFaded(5)) { game.talk([book.get('faded.schatten')], book.get('schatten.name')); return; }
       if (q >= 1 && q < 3) {
         s.quests.schatten = 3;
         game.talk(book.get('schatten.met'), book.get('schatten.name'));
@@ -190,6 +191,9 @@ export function buildRoom05(game) {
     pos: digitPos, r: 0.6, range: 2.8, label: 'E – Ziffer 5 nehmen', enabled: digitAvailable,
     use: () => game.takeDigit(5, game.dialogue.get('room5.digitTake'), 'blink'),
   });
+
+  addReturnSpot(scene, game, 5, digitPos);
+  addThing(scene, game, [lamps[3].x, 3.3, lamps[3].z], 'laterne5');
 
   // Fundstücke
   const items = addItems(scene, game, 5, {
@@ -271,7 +275,7 @@ export function buildRoom05(game) {
     shadow.pos[0] = shadow.x;
     compose(shadow.d.model, shadow.x, 0, -1.3, 0, shadow.dir > 0 ? Math.PI / 2 : -Math.PI / 2, 0, 0.06, 1, 1);
     for (const l of lamps) {
-      if (!l.lit && Math.abs(l.x - shadow.x) < 0.8) { l.lit = true; if (Math.hypot(l.x - cam.pos[0], l.z - cam.pos[2]) < 20) game.sfx.tone(880, 0.6, 0.02, 'sine', 0.6); }
+      if (!l.lit && !game.isFaded(5) && Math.abs(l.x - shadow.x) < 0.8) { l.lit = true; if (Math.hypot(l.x - cam.pos[0], l.z - cam.pos[2]) < 20) game.sfx.tone(880, 0.6, 0.02, 'sine', 0.6); }
       l.d.emiBoost = l.lit ? 2.4 + (rm ? 0 : Math.sin(t * 7 + l.x) * 0.15) : 0;
     }
     digit.visible = digitAvailable();

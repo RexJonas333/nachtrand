@@ -272,7 +272,12 @@ export function buildLobby(game) {
   // Interaktionen
   scene.interact({ pos: [0, 2.2, -7.0], r: 0.9, range: 3.8, label: 'E – mit dem Portier sprechen', use: () => game.talk(portierLines(game), game.dialogue.get('portier.name')) });
   scene.interact({ pos: [1.6, 1.25, -5.75], r: 0.3, range: 2.4, label: 'E – Glocke läuten', use: () => { game.sfx.bell(); game.talk(game.dialogue.get('portier.bell'), game.dialogue.get('portier.name')); } });
-  scene.interact({ pos: [0, 4.7, -7.9], r: 1.4, range: 9, label: () => (game.save.carrying ? `E – Ziffer ${game.save.carrying} einsetzen` : 'E – die Uhr ansehen'), use: () => game.useClock() });
+  scene.interact({
+    pos: [0, 4.7, -7.9], r: 1.4, range: 9,
+    label: () => (game.save.carrying ? `E – Ziffer ${game.save.carrying} einsetzen`
+      : game.save.flags.act2 && game.save.clockDigits.length ? game.dialogue.get('act2.clockTake') : 'E – die Uhr ansehen'),
+    use: () => (!game.save.carrying && game.save.flags.act2 && game.save.clockDigits.length ? game.openHotel('clock') : game.useClock()),
+  });
   scene.interact({ pos: [-7.3, 1.3, 2.2], r: 1.1, range: 2.6, label: 'E – Fundbüro öffnen', use: () => game.openNotebook(true) });
   scene.interact({ pos: [-6.3, 1.15, 6.2], r: 0.6, range: 2.6, label: 'E – Hotel ausbauen', use: () => game.openHotel('upgrades') });
   scene.interact({ pos: [-0.6, 1.25, -5.7], r: 0.32, range: 2.6, label: 'E – Gästebuch lesen', use: () => game.openHotel('guestbook') });

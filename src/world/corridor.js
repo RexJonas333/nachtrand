@@ -65,17 +65,18 @@ export function buildCorridor(scene, g, game) {
     const pg = new Geo().add(QUAD, T(x, 2.0, zi + face * 0.09, 0, face > 0 ? 0 : Math.PI, 0, 0.26, 0.26, 1), [1, 1, 1]);
     scene.add(pg, { tex: plate, unlit: true, emiBoost: 1 });
     let glow = null;
+    const golden = night.golden === i;
     if (awake) {
       // Licht unter der Tür und weicher Schein
       g.add(BOX, T(x, 0.02, zi + face * 0.12, 0, 0, 0, 0.9, 0.03, 0.04), [0.85, 0.75, 1], 3);
-      const hg = new Geo().add(QUAD, T(x, 1.2, z + face * 0.035, 0, face > 0 ? 0 : Math.PI, 0, 2.2, 3.1, 1), [0.85, 0.75, 1]);
-      glow = scene.add(hg, { tex: halo, additive: true, unlit: true, alpha: 0.5 });
+      const hg = new Geo().add(QUAD, T(x, 1.2, z + face * 0.035, 0, face > 0 ? 0 : Math.PI, 0, golden ? 2.8 : 2.2, golden ? 3.6 : 3.1, 1), golden ? [1.4, 1.0, 0.35] : [0.85, 0.75, 1]);
+      glow = scene.add(hg, { tex: halo, additive: true, unlit: true, alpha: golden ? 0.9 : 0.5 });
     }
     doors.push({ i, x, z, face, glow, room });
     const rd = room ? game.roomsData.rooms[String(room)] : null;
     scene.interact({
       pos: [x, 1.25, z + face * 0.3], r: 0.75, range: 2.6,
-      label: () => (room ? game.dialogue.fill(game.dialogue.get('law.doorRoom'), { room, name: rd.name }) : 'E – klopfen'),
+      label: () => (!room ? 'E – klopfen' : night.golden === i ? game.dialogue.fill(game.dialogue.get('act2.goldenDoor'), { room }) : game.dialogue.fill(game.dialogue.get('law.doorRoom'), { room, name: rd.name })),
       use: () => game.tryDoor(i),
     });
   }

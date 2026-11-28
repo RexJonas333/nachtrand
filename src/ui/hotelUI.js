@@ -14,6 +14,8 @@ export class HotelUI {
       if (e.target.closest('.close')) { this.close(); return; }
       const b = e.target.closest('button[data-buy]');
       if (b && this.game) this.game.buyUpgrade(b.dataset.buy);
+      const tk = e.target.closest('button[data-take]');
+      if (tk && this.game) this.game.takeFromClock(Number(tk.dataset.take));
     });
   }
 
@@ -27,7 +29,7 @@ export class HotelUI {
 
   render() {
     const g = this.game;
-    this.el.innerHTML = this.mode === 'guestbook' ? this.guestbook(g) : this.upgrades(g);
+    this.el.innerHTML = this.mode === 'guestbook' ? this.guestbook(g) : this.mode === 'clock' ? this.clock(g) : this.upgrades(g);
   }
 
   upgrades(g) {
@@ -50,6 +52,19 @@ export class HotelUI {
       <p class="foot">Gebautes steht sofort in der Lobby. E oder Esc zum Schließen</p></div>`;
   }
 
+  clock(g) {
+    const s = g.save, d = g.dialogue;
+    const cards = s.clockDigits.map((n) => {
+      const room = g.roomsData.rooms[String(n)];
+      return `<div class="card up"><div class="rar">Zimmer ${n}</div><div class="name">${esc(room ? room.name : '')}</div>
+        <div class="desc">${g.isFaded(n) ? 'verblasst' : 'still'}</div><button data-take="${n}">Ziffer ${n} herausnehmen</button></div>`;
+    }).join('');
+    return `<div class="book">
+      <div class="head"><div><h2>${esc(d.get('act2.clockTitle'))}</h2><p class="sub">${esc(d.get('act2.clockSub'))}</p></div>
+        <div class="stats"><span>Uhr <b>${g.clockText()}</b></span><button class="close" title="Schließen">×</button></div></div>
+      <div class="grid">${cards}</div><p class="foot">E oder Esc zum Schließen</p></div>`;
+  }
+
   guestbook(g) {
     const s = g.save;
     const hours = Math.floor(s.playTime / 3600), mins = Math.floor((s.playTime % 3600) / 60);
@@ -61,7 +76,8 @@ export class HotelUI {
       ['Lore-Fragmente', `${Object.keys(s.lore).length}`],
       ['Schlafsand gesammelt', s.stats.sandTotal],
       ['Ausbauten', `${Object.keys(s.upgrades).length} von ${g.upgrades.list.length}`],
-      ['Fähigkeiten', [s.abilities.float && 'Schweben', s.abilities.blink && 'Blinzeln'].filter(Boolean).join(', ') || '–'],
+      ['Fähigkeiten', [s.abilities.float && 'Schweben', s.abilities.blink && 'Blinzeln', s.abilities.rewind && 'Zurückspulen', s.abilities.talk && 'Mit Dingen reden'].filter(Boolean).join(', ') || '–'],
+      ['Zurückgegeben', s.returns || 0],
       ['Zeit im Hotel', hours ? `${hours} h ${mins} min` : `${mins} min`],
     ];
     const visits = Object.entries(s.stats.visits || {}).sort((a, b) => a[0] - b[0])

@@ -57,5 +57,6 @@ export function portierLines(game) {
   }
   if (s.carrying) return book.get('portier.carrying');
   if (game.laws.is('nothingStrange')) return book.pickVariant('portier.nervous');
+  if (s.flags.act2) return book.pickVariant('portier.proverbs2');
   return book.pickVariant('portier.proverbs');
 }

@@ -8,7 +8,7 @@ import { T, compose } from '../../core/math.js';
 import { mulberry32 } from '../../core/rng.js';
 import { drawSign } from '../../core/textures.js';
 import { Scene } from '../scene.js';
-import { kitTextures, addItems, addSand, addDigit, exitDoorGeo, faceBillboards, wrapPlayer } from '../roomKit.js';
+import { kitTextures, addItems, addSand, addDigit, exitDoorGeo, faceBillboards, wrapPlayer, addReturnSpot, addThing } from '../roomKit.js';
 import { UmbrellaWoman } from '../../npc/umbrellaWoman.js';
 
 const WRAP = 150;
@@ -191,8 +191,13 @@ export function buildRoom04(game) {
     r4_murmel: [-12, FLOOR_Y + 0.4, -24],
     r4_spieluhr: [COMMODE[0] + 1.3, FLOOR_Y + 0.4, COMMODE[1] + 0.6],
     r4_kalender: [-2.85, 1.7, 6.75],
+    r4_uhrgeheimnis: [bx - 1.6, 1.3, bz - 1.0],
   };
-  const items = addItems(scene, game, 4, itemPos, kit, rand, (pos) => pos[1] > -1 || ebb > 0.9);
+  const items = addItems(scene, game, 4, itemPos, kit, rand, (pos) => pos[1] > -1 || ebb > 0.9, { r4_uhrgeheimnis: () => !game.save.flags.talk_standuhr });
+  addReturnSpot(scene, game, 4, digitTarget.pos, () => ebb > 0.9);
+  addThing(scene, game, [bx - 1.6, 1.9, bz - 1.6], 'standuhr');
+  addThing(scene, game, [COMMODE[0], 0.4, COMMODE[1]], 'kommode');
+  addThing(scene, game, [wx - 0.47, 1.6, wz - 0.7], 'spiegel');
 
   // Schlafsand: auf Inseln, auf Sesseln, auf dem Grund
   const nightRand = game.nightRand();

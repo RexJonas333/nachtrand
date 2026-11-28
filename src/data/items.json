@@ -498,6 +498,496 @@
    "description": "Beschriftet mit „Wichtig“. Er ist leer. Das Wichtige ist beim Tragen herausgefallen.",
    "hint": "Auf dem Dach des Hauses, das nicht atmet.",
    "loreId": "r5_b"
+  },
+  {
+   "id": "r6_zahnrad",
+   "name": "Ein Zahnrad ohne Zähne",
+   "room": 6,
+   "rarity": "gewöhnlich",
+   "description": "Dreht sich trotzdem. Es hat beschlossen, dass Greifen überbewertet ist.",
+   "hint": "Gleich bei der Tür, im Sand.",
+   "loreId": null
+  },
+  {
+   "id": "r6_sanduhr",
+   "name": "Sanduhr, die nach oben rieselt",
+   "room": 6,
+   "rarity": "gewöhnlich",
+   "description": "Die Zeit läuft zurück, aber nur, wenn keiner hinsieht. Du siehst hin. Sie wartet.",
+   "hint": "Bei den Sanduhr-Kakteen.",
+   "loreId": null
+  },
+  {
+   "id": "r6_feder",
+   "name": "Uhrfeder, gespannt",
+   "room": 6,
+   "rarity": "gewöhnlich",
+   "description": "Hält eine ganze Minute zurück. Lässt man sie los, ist es plötzlich später.",
+   "hint": "Zwischen den Armen, die sich nur drehen, wenn du gehst.",
+   "loreId": null
+  },
+  {
+   "id": "r6_wecker",
+   "name": "Wecker ohne Glocke",
+   "room": 6,
+   "rarity": "selten",
+   "description": "Er klingelt nicht. Er räuspert sich nur, sehr höflich, jeden Morgen.",
+   "hint": "Auf dem großen, halb versunkenen Rad.",
+   "loreId": "r6_a"
+  },
+  {
+   "id": "r6_minute",
+   "name": "Eine verlorene Minute",
+   "room": 6,
+   "rarity": "selten",
+   "description": "Sie fehlt seit einem Abend vor einem Bildschirm. Niemand hat sie vermisst. Das ist das Traurige.",
+   "hint": "In der Gondel ganz oben.",
+   "loreId": null
+  },
+  {
+   "id": "r6_schraube",
+   "name": "Schraube, die sich selbst festzieht",
+   "room": 6,
+   "rarity": "gewöhnlich",
+   "description": "Fester. Noch fester. Sie kennt keine Pause.",
+   "hint": "Am Fuß des großen Rades.",
+   "loreId": null
+  },
+  {
+   "id": "r6_kompass",
+   "name": "Kompass, der auf jetzt zeigt",
+   "room": 6,
+   "rarity": "gewöhnlich",
+   "description": "Egal, wohin du gehst. Er zeigt auf jetzt.",
+   "hint": "Oben auf einer Düne.",
+   "loreId": null
+  },
+  {
+   "id": "r6_sand",
+   "name": "Ein Glas Wüstensand",
+   "room": 6,
+   "rarity": "gewöhnlich",
+   "description": "Jedes Korn ist eine Sekunde. Es sind sehr viele. Und doch zu wenige.",
+   "hint": "Wo die Zahnräder im Sand liegen.",
+   "loreId": null
+  },
+  {
+   "id": "r6_ticket",
+   "name": "Fahrkarte für eine Gondel",
+   "room": 6,
+   "rarity": "selten",
+   "description": "Gültig für eine Umdrehung. Wer stehen bleibt, kommt nicht an.",
+   "hint": "Auf dem Steg, der sich nicht mitdreht.",
+   "loreId": null
+  },
+  {
+   "id": "r6_herz",
+   "name": "Ein Uhrwerk in Herzform",
+   "room": 6,
+   "rarity": "traumhaft",
+   "description": "Es tickt, wenn man an jemanden denkt. Gerade tickt es sehr schnell.",
+   "hint": "Bei der Ziffer, in der Mitte des Rades.",
+   "loreId": "r6_b"
+  },
+  {
+   "id": "r7_ähre",
+   "name": "Goldene Ähre",
+   "room": 7,
+   "rarity": "gewöhnlich",
+   "description": "Sie wiegt nichts und alles. Wie ein Sommerabend.",
+   "hint": "Im Weizen, nah bei der Tür.",
+   "loreId": null
+  },
+  {
+   "id": "r7_walschuppe",
+   "name": "Eine Walschuppe",
+   "room": 7,
+   "rarity": "gewöhnlich",
+   "description": "Wale haben keine Schuppen. Dieser schon. Er wollte dir etwas dalassen.",
+   "hint": "Unter dem Wal, im Licht.",
+   "loreId": null
+  },
+  {
+   "id": "r7_fahrplan",
+   "name": "Fahrplan nach überall",
+   "room": 7,
+   "rarity": "selten",
+   "description": "Alle Züge fahren um 03:33. Einer kommt nie zurück. Er ist unterstrichen.",
+   "hint": "Am Bahnsteig, an der Säule.",
+   "loreId": "r7_a"
+  },
+  {
+   "id": "r7_koffer",
+   "name": "Kleiner Koffer",
+   "room": 7,
+   "rarity": "gewöhnlich",
+   "description": "Leicht. Darin: ein Hemd, das nach jemandem riecht, und ein Ticket ohne Rückfahrt.",
+   "hint": "Auf der Bank am Bahnsteig.",
+   "loreId": null
+  },
+  {
+   "id": "r7_salzkorn",
+   "name": "Ein Salzkorn aus dem Fenster",
+   "room": 7,
+   "rarity": "gewöhnlich",
+   "description": "Gegriffen aus dem Fenster eines fahrenden Traums. Es schmeckt nach Turm.",
+   "hint": "Bei der ersten Erinnerung der Rundfahrt.",
+   "loreId": null
+  },
+  {
+   "id": "r7_birkenblatt",
+   "name": "Ein Birkenblatt aus dem Fenster",
+   "room": 7,
+   "rarity": "gewöhnlich",
+   "description": "Es hängt verkehrt herum, auch in deiner Hand.",
+   "hint": "Bei der zweiten Erinnerung der Rundfahrt.",
+   "loreId": null
+  },
+  {
+   "id": "r7_stufe",
+   "name": "Eine Treppenstufe aus dem Fenster",
+   "room": 7,
+   "rarity": "selten",
+   "description": "Sie führt nirgendwohin. Aber sie führt.",
+   "hint": "Bei der dritten Erinnerung der Rundfahrt.",
+   "loreId": null
+  },
+  {
+   "id": "r7_winken",
+   "name": "Ein eingefrorenes Winken",
+   "room": 7,
+   "rarity": "selten",
+   "description": "Jemand hat auf dem Bahnsteig gewinkt, und es ist hiergeblieben. Es winkt noch.",
+   "hint": "Auf der Fahrt ohne Rückkehr.",
+   "loreId": null
+  },
+  {
+   "id": "r7_lampe",
+   "name": "Laterne vom Endbahnhof",
+   "room": 7,
+   "rarity": "gewöhnlich",
+   "description": "Sie brennt für Züge, die nicht mehr kommen.",
+   "hint": "Am Ende der Strecke.",
+   "loreId": null
+  },
+  {
+   "id": "r7_brief",
+   "name": "Abschiedsbrief, nie abgeschickt",
+   "room": 7,
+   "rarity": "traumhaft",
+   "description": "Drei Seiten. Auf jeder steht nur: „Bis bald.“ Beim dritten Mal glaubt man es nicht mehr.",
+   "hint": "Neben der Ziffer, am Ende der Strecke.",
+   "loreId": "r7_b"
+  },
+  {
+   "id": "r8_schluessel",
+   "name": "Autoschlüssel ohne Auto",
+   "room": 8,
+   "rarity": "gewöhnlich",
+   "description": "Passt in jedes Auto hier. Keins fährt weg.",
+   "hint": "Auf der Fahrbahn, gleich am Anfang.",
+   "loreId": null
+  },
+  {
+   "id": "r8_kassette",
+   "name": "Kassette im Endlos-Modus",
+   "room": 8,
+   "rarity": "gewöhnlich",
+   "description": "Spielt dasselbe Lied. Seite A, Seite B, Seite A. Es wird nicht schlechter. Nur vertrauter.",
+   "hint": "Auf einem Autodach.",
+   "loreId": null
+  },
+  {
+   "id": "r8_pylon",
+   "name": "Kleiner Verkehrskegel",
+   "room": 8,
+   "rarity": "gewöhnlich",
+   "description": "Er markiert eine Stelle, an der nichts passiert ist. Immer wieder.",
+   "hint": "Am Rand, auf halber Strecke.",
+   "loreId": null
+  },
+  {
+   "id": "r8_strafzettel",
+   "name": "Strafzettel: zu oft hier",
+   "room": 8,
+   "rarity": "selten",
+   "description": "Vergehen: Wiederholung. Strafe: noch eine Runde.",
+   "hint": "Erst ab der zweiten Runde, beim Schild.",
+   "loreId": "r8_a"
+  },
+  {
+   "id": "r8_scheinwerfer",
+   "name": "Scheinwerfer im Glas",
+   "room": 8,
+   "rarity": "gewöhnlich",
+   "description": "Er leuchtet nach vorne, egal wie man das Glas hält.",
+   "hint": "Vor dem Auto mit dem lautesten Motor.",
+   "loreId": null
+  },
+  {
+   "id": "r8_postkarte",
+   "name": "Postkarte: „Gleich da!“",
+   "room": 8,
+   "rarity": "selten",
+   "description": "Abgestempelt vor drei Jahren. Gleich ist ein dehnbarer Ort.",
+   "hint": "Im Tunnel.",
+   "loreId": null
+  },
+  {
+   "id": "r8_tacho",
+   "name": "Tacho, der auf Null steht",
+   "room": 8,
+   "rarity": "gewöhnlich",
+   "description": "Die Nadel zittert. Sie würde gern. Sie traut sich nicht.",
+   "hint": "Auf dem zweiten Autodach.",
+   "loreId": null
+  },
+  {
+   "id": "r8_fernlicht",
+   "name": "Ein Strahl Fernlicht",
+   "room": 8,
+   "rarity": "gewöhnlich",
+   "description": "Hell genug, um bis morgen zu sehen. Leider nur bis zur nächsten Kurve.",
+   "hint": "Erst ab der zweiten Runde, am Ende der Fahrbahn.",
+   "loreId": null
+  },
+  {
+   "id": "r8_ausfahrt",
+   "name": "Ausfahrtsschild, klein",
+   "room": 8,
+   "rarity": "selten",
+   "description": "„Ausfahrt“. Darunter, ganz klein: „Wenn du willst.“",
+   "hint": "Hinter der Ausfahrt.",
+   "loreId": null
+  },
+  {
+   "id": "r8_wiederholung",
+   "name": "Taste ‚Wiederholen‘",
+   "room": 8,
+   "rarity": "traumhaft",
+   "description": "Man kann sie nicht nicht drücken. Man kann nur aufhören, auf sie zu schauen.",
+   "hint": "Bei der Ziffer, hinter der Ausfahrt.",
+   "loreId": "r8_b"
+  },
+  {
+   "id": "r9_lesezeichen",
+   "name": "Lesezeichen mit Fingerabdruck",
+   "room": 9,
+   "rarity": "gewöhnlich",
+   "description": "Der Abdruck ist deiner. Du warst schon einmal hier, mitten in einem Satz.",
+   "hint": "Am Eingang des Archivs.",
+   "loreId": null
+  },
+  {
+   "id": "r9_tinte",
+   "name": "Tintenfass, halb voll",
+   "room": 9,
+   "rarity": "gewöhnlich",
+   "description": "Halb leer, sagen die anderen. Es hört nicht auf sie.",
+   "hint": "Auf dem großen Pult.",
+   "loreId": null
+  },
+  {
+   "id": "r9_karteikarte",
+   "name": "Karteikarte: ‚Unbekannt‘",
+   "room": 9,
+   "rarity": "gewöhnlich",
+   "description": "Der Name ist ausradiert. Die Rubrik ‚Vermisst von‘ ist sehr lang.",
+   "hint": "Im Gang mit den Bilderbüchern.",
+   "loreId": null
+  },
+  {
+   "id": "r9_brille",
+   "name": "Lesebrille ohne Gläser",
+   "room": 9,
+   "rarity": "gewöhnlich",
+   "description": "Man sieht damit genauso viel. Aber man sieht aus, als würde man lesen.",
+   "hint": "Im Regal nach Farben.",
+   "loreId": null
+  },
+  {
+   "id": "r9_seite",
+   "name": "Die letzte Seite",
+   "room": 9,
+   "rarity": "selten",
+   "description": "Darauf steht: „Ende.“ Darunter, mit Bleistift: „Noch nicht.“",
+   "hint": "Im Gang der Enden.",
+   "loreId": "r9_a"
+  },
+  {
+   "id": "r9_stempel",
+   "name": "Stempel: ‚Zurück‘",
+   "room": 9,
+   "rarity": "gewöhnlich",
+   "description": "Er druckt nur ein Wort. Es ist das schwerste.",
+   "hint": "Auf dem Rückgabe-Wagen.",
+   "loreId": null
+  },
+  {
+   "id": "r9_flügel",
+   "name": "Ein Buchflügel",
+   "room": 9,
+   "rarity": "gewöhnlich",
+   "description": "Abgefallen von einem Buch, das fliegen gelernt hat. Es kommt auch ohne aus.",
+   "hint": "Wo die Bücher am tiefsten fliegen.",
+   "loreId": null
+  },
+  {
+   "id": "r9_mahnung",
+   "name": "Mahnung, dritte",
+   "room": 9,
+   "rarity": "selten",
+   "description": "„Sie haben etwas zu lange behalten.“ Was, steht nicht da. Du weißt es trotzdem.",
+   "hint": "Hinter dem Pult des Archivars.",
+   "loreId": null
+  },
+  {
+   "id": "r9_namensschild",
+   "name": "Leeres Namensschild",
+   "room": 9,
+   "rarity": "gewöhnlich",
+   "description": "„Hallo, ich heiße …“ Der Rest ist Hoffnung.",
+   "hint": "Bei den Lesetischen.",
+   "loreId": null
+  },
+  {
+   "id": "r9_verzeihung",
+   "name": "Ein Buch, das ‚Verzeihung‘ heißt",
+   "room": 9,
+   "rarity": "traumhaft",
+   "description": "Es hat nur eine Seite. Man liest sie immer wieder, bis sie stimmt.",
+   "hint": "Ganz oben auf dem höchsten Regal.",
+   "loreId": "r9_b"
+  },
+  {
+   "id": "r1_kapsel",
+   "name": "Zeitkapsel, eben noch offen",
+   "room": 1,
+   "rarity": "selten",
+   "description": "Darin: ein Nachmittag, der nicht aufhören wollte. Er hat es dann doch getan.",
+   "hint": "Nur für die, die zurückspulen können.",
+   "loreId": null,
+   "secret": true
+  },
+  {
+   "id": "r3_kapsel",
+   "name": "Eine Sekunde, aufbewahrt",
+   "room": 3,
+   "rarity": "selten",
+   "description": "Die Sekunde, bevor jemand „Komm runter!“ rief. Es war eine sehr gute Sekunde.",
+   "hint": "Nur für die, die zurückspulen können.",
+   "loreId": null,
+   "secret": true
+  },
+  {
+   "id": "r1_stuhlgeheimnis",
+   "name": "Was der Stuhl versteckt hat",
+   "room": 1,
+   "rarity": "selten",
+   "description": "Ein Zettel: „Ich warte hier, bis jemand wiederkommt.“ Der Stuhl wartet immer noch. Jetzt mit dir.",
+   "hint": "Nur für die, die mit Dingen reden.",
+   "loreId": null,
+   "secret": true
+  },
+  {
+   "id": "r4_uhrgeheimnis",
+   "name": "Was die Standuhr weiß",
+   "room": 4,
+   "rarity": "selten",
+   "description": "Eine kleine Feder. Die Uhr sagt, sie habe sie nie gebraucht, sie sei aus Gewohnheit gegangen.",
+   "hint": "Nur für die, die mit Dingen reden.",
+   "loreId": null,
+   "secret": true
+  },
+  {
+   "id": "r1_dank",
+   "name": "Ein Leuchtturmlicht, geliehen",
+   "room": 1,
+   "rarity": "selten",
+   "description": "Der Turm leuchtet dir kurz nach. Das macht er sonst für niemanden.",
+   "hint": "Bring diesem Zimmer seine Ziffer zurück.",
+   "loreId": null,
+   "thanks": true
+  },
+  {
+   "id": "r2_dank",
+   "name": "Ein trockener Kuss auf die Stirn",
+   "room": 2,
+   "rarity": "selten",
+   "description": "Vom Spiegelbild. Es hat lange überlegt, ob es das darf.",
+   "hint": "Bring diesem Zimmer seine Ziffer zurück.",
+   "loreId": null,
+   "thanks": true
+  },
+  {
+   "id": "r3_dank",
+   "name": "Ein Vogelruf aus Papier",
+   "room": 3,
+   "rarity": "selten",
+   "description": "Die Zeitungsvögel haben eine Sonderausgabe gedruckt. Einzige Meldung: „Danke.“",
+   "hint": "Bring diesem Zimmer seine Ziffer zurück.",
+   "loreId": null,
+   "thanks": true
+  },
+  {
+   "id": "r4_dank",
+   "name": "Ein warmer Sonntag",
+   "room": 4,
+   "rarity": "selten",
+   "description": "Das Wohnzimmermeer hat ihn für dich zusammengefaltet. Er passt in die Hosentasche.",
+   "hint": "Bring diesem Zimmer seine Ziffer zurück.",
+   "loreId": null,
+   "thanks": true
+  },
+  {
+   "id": "r5_dank",
+   "name": "Ein offenes Fenster",
+   "room": 5,
+   "rarity": "selten",
+   "description": "Die Stadt atmet ein. Ein Fenster bleibt für dich offen.",
+   "hint": "Bring diesem Zimmer seine Ziffer zurück.",
+   "loreId": null,
+   "thanks": true
+  },
+  {
+   "id": "r6_dank",
+   "name": "Eine Minute Geduld",
+   "room": 6,
+   "rarity": "selten",
+   "description": "Die Wüste schenkt dir eine Minute, die nicht verrinnt, solange du stillstehst.",
+   "hint": "Bring diesem Zimmer seine Ziffer zurück.",
+   "loreId": null,
+   "thanks": true
+  },
+  {
+   "id": "r7_dank",
+   "name": "Ein Platz am Fenster",
+   "room": 7,
+   "rarity": "selten",
+   "description": "Für die nächste Reise. Er ist immer frei.",
+   "hint": "Bring diesem Zimmer seine Ziffer zurück.",
+   "loreId": null,
+   "thanks": true
+  },
+  {
+   "id": "r8_dank",
+   "name": "Eine Ausfahrt zum Mitnehmen",
+   "room": 8,
+   "rarity": "selten",
+   "description": "Falls du irgendwo festhängst. Sie ist faltbar.",
+   "hint": "Bring diesem Zimmer seine Ziffer zurück.",
+   "loreId": null,
+   "thanks": true
+  },
+  {
+   "id": "r9_dank",
+   "name": "Dein eigener Name, sorgfältig",
+   "room": 9,
+   "rarity": "selten",
+   "description": "Das Archiv hat ihn für dich aufbewahrt. Er war nie weg. Nur leise.",
+   "hint": "Bring diesem Zimmer seine Ziffer zurück.",
+   "loreId": null,
+   "thanks": true
   }
  ]
 }

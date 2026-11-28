@@ -146,6 +146,7 @@ button { font-family: var(--serif); }
 .card .desc { font-size: 14px; line-height: 1.45; color: #4a3826; }
 .card .lore { margin-top: 8px; padding-top: 8px; border-top: 1px dashed rgba(80, 55, 30, 0.3); font-size: 13.5px; font-style: italic; color: #6a3550; }
 .card.missing { background: rgba(80, 55, 30, 0.05); border-style: dashed; }
+.card.faded { filter: grayscale(1); opacity: 0.6; }
 .card.missing .name { color: #9b8466; letter-spacing: 0.3em; }
 .card.missing .desc { font-style: italic; color: #8a7458; }
 .book .foot { text-align: center; font-size: 13px; color: #8a7458; margin: 20px 0 0; }

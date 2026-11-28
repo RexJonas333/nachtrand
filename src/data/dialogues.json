@@ -75,6 +75,19 @@
    "5": [
     "Fünf. Die Uhr atmet schon fast.",
     "Ruhen Sie sich aus. Das Hotel wird morgen etwas … anders sein. Das sagt man so."
+   ],
+   "6": [
+    "Sechs. Sie sehen blass aus. Das liegt am Licht. Sicher am Licht.",
+    "Wer auch immer Ihnen etwas erzählt hat: Die Uhr will nur Ihr Bestes. Und Ihre Ziffern."
+   ],
+   "7": [
+    "Sieben. Sie haben einen Zug gehört, nicht wahr? Die fahren hier oft. Selten zurück."
+   ],
+   "8": [
+    "Acht. Schon wieder eine. Man gewöhnt sich daran. Das ist das Schöne."
+   ],
+   "9": [
+    "Neun. Das Archiv hat Sie gehen lassen? Dann haben Sie dort etwas zurückgelassen. Gut."
    ]
   },
   "nervous": [
@@ -93,6 +106,30 @@
   ],
   "upgrade": [
    "Eine gute Wahl. Das Hotel wird es Ihnen nicht danken. Aber es wird sich erinnern."
+  ],
+  "proverbs2": [
+   [
+    "Wer bleibt, der bleibt."
+   ],
+   [
+    "Ruhe ist die erste Gästepflicht."
+   ],
+   [
+    "Man kehrt immer wieder. Darum heißt es Kehrwoche."
+   ],
+   [
+    "Bleiben Sie doch noch. Morgen ist auch nur ein Wort."
+   ],
+   [
+    "Wer zurückgibt, muss wiederkommen. Gut so."
+   ],
+   [
+    "Es gibt kein Zuspät. Es gibt nur Noch-Nicht."
+   ]
+  ],
+  "returned": [
+   "Sie geben zurück? Ungewöhnlich. Nicht verboten. Nur ungewöhnlich.",
+   "Das Zimmer wird sich freuen. Die Uhr weniger. Aber die Uhr freut sich ohnehin selten."
   ]
  },
  "clock": {
@@ -246,7 +283,18 @@
  },
  "umbrella": {
   "seen": "In der Ferne steht eine Frau mit Regenschirm. Unter dem Schirm regnet es. Nur dort.",
-  "gone": "Sie ist fort. Wo sie stand, ist es nass."
+  "gone": "Sie ist fort. Wo sie stand, ist es nass.",
+  "name": "Die Regenschirmfrau",
+  "twist": [
+   "Nicht erschrecken. Ich bin nur die, unter der es regnet.",
+   "Sie haben sich nicht verlaufen, weißt du. Die Ziffern. Sie sind weggelaufen. Vor der Uhr.",
+   "Schau dich um. So sieht ein Zimmer aus, wenn die Uhr es hat.",
+   "Alle Zimmer, deren Ziffer an der Wand hängt, werden so. Grau. Leise. Ihre Leute sagen nur noch einen Satz.",
+   "Wenn die Uhr voll ist, wacht er auf. Und dann sind wir nie gewesen.",
+   "Noch hast du sie in der Hand. Noch blüht es hier.",
+   "Sie nennen dich jetzt den Wecker. Ich nenne dich gar nicht. Aber ich sehe dich.",
+   "Ziffern kann man zurückbringen. Die Uhr lässt los, wenn man sie bittet. Denk daran."
+  ]
  },
  "room4": {
   "enter": "Ein Meer aus Teppichen. Es riecht nach Sonntag. Irgendwo tickt eine Standuhr.",
@@ -262,5 +310,139 @@
   "blink": "Du blinzelst. Die Stadt ist umgezogen.",
   "digitTake": "Im Umzugskarton liegt nur eine Sache: die Ziffer 5. Beschriftet mit „Wichtig“.",
   "sign": "Q – blinzeln · Die Straßen ziehen um"
- }
+ },
+ "act2": {
+  "title": "Akt II · Der Wecker",
+  "fadedToast": "Dieses Zimmer ist verblasst. Seine Ziffer hängt an der Uhr.",
+  "clockTake": "E – eine Ziffer herausnehmen",
+  "clockTitle": "Welche Ziffer gibst du zurück?",
+  "clockSub": "Die Uhr geht zwölf Minuten zurück. Im Flur leuchtet die Tür des Zimmers golden.",
+  "taken": "Die Ziffer {digit} löst sich von der Uhr. Die Uhr zeigt {time}. Irgendwo leuchtet eine Tür golden.",
+  "returnLabel": "E – Ziffer {digit} zurücklegen",
+  "returned": "Die Ziffer {digit} liegt wieder an ihrem Ort. Das Zimmer atmet auf. Die Farben kommen zurück.",
+  "goldenDoor": "E – Zimmer {room} · Ziffer zurückbringen"
+ },
+ "faded": {
+  "schattenmann": "Bitte. Bringen Sie sie zurück. Es ist so grau hier.",
+  "angler": "Nichts beißt mehr. Nicht einmal der Himmel.",
+  "schatten": "Die Laternen gehen nicht mehr an. Es lohnt nicht.",
+  "birds": "SONDERAUSGABE: Farbe verloren. Finder bitte melden.",
+  "generic": "Wir waren einmal bunter."
+ },
+ "fleeing": "Er weicht vor dir zurück. Du trägst eine Ziffer.",
+ "rewind": {
+  "unlock": "Du kannst jetzt zurückspulen: R holt die letzten fünf Sekunden zurück.",
+  "capsule": "Hier war eben noch etwas offen. Wenn man nur zurückkönnte.",
+  "capsuleOpen": "Für einen Augenblick ist es wieder eben. Die Kapsel steht offen."
+ },
+ "talk": {
+  "unlock": "Du kannst jetzt mit Dingen reden. Halt das Ohr an die Welt: E an Dingen, die etwas zu sagen haben.",
+  "label": "E – zuhören",
+  "name": "Ein Ding"
+ },
+ "things": {
+  "stuhl": [
+   "Ich starre den Turm an. Seit Jahren. Er starrt nie zurück.",
+   "Unter mir liegt etwas. Ich sitze ja nicht drauf. Ich bin der Stuhl. Nimm es ruhig."
+  ],
+  "standuhr": [
+   "Tick. Entschuldigung, Gewohnheit.",
+   "Ich habe eine Feder übrig. In mir. Ich brauche sie nicht, ich gehe aus Gewohnheit. Nimm sie."
+  ],
+  "turmtuer": [
+   "Ich bin eine Tür, die nie aufgeht. Es ist ein ruhiges Leben.",
+   "Oben hat jemand gestanden und in den Himmel geschaut. Zu lange. Das tun hier alle."
+  ],
+  "kommode": [
+   "Meine Schublade ist kitzlig. Bei Flut lache ich nur unter Wasser."
+  ],
+  "laterne5": [
+   "Ich leuchte, wenn er vorbeigeht. Danach erinnere ich mich noch eine Weile an ihn."
+  ],
+  "spiegel": [
+   "Ich zeige nie, was da ist. Nur was hätte sein können. Heute: du mit einem Schirm."
+  ],
+  "zahnrad": [
+   "Ich drehe mich nur, wenn du gehst. Glaubst du, ich mache das gern? Ja. Ja, ich mache das gern."
+  ],
+  "bahnhofsuhr": [
+   "Alle Züge um 03:33. Wenn alle gleichzeitig fahren, ist keiner zu spät. Clever, oder?"
+  ],
+  "auto": [
+   "Brumm. Ich laufe seit Jahren. Nirgendwohin. Es ist sehr bequem."
+  ],
+  "regal": [
+   "Ich halte Namen. Manche sind entwischt. Die goldenen fliegen. Fang sie behutsam."
+  ]
+ },
+ "room6": {
+  "enter": "Dünen aus Zahnrädern. Die Zeit läuft nur, wenn du dich bewegst. Stehst du still, steht alles still.",
+  "frozen": "Alles steht. Du auch.",
+  "digitTake": "Die Ziffer 6 sitzt in der Nabe des Rades. Als du sie nimmst, hört das Ticken auf."
+ },
+ "room7": {
+  "enter": "Ein Weizenfeld bei tiefer Sonne. Darüber ein Wal, der singt.",
+  "beam": "Das Licht unter dem Wal hebt dich sanft an.",
+  "station": "Ein alter Bahnhof im Bauch des Wals. Gleis 1: Rundfahrt. Gleis 2: Abschied.",
+  "board": "Der Zug fährt an, sobald du einsteigst und stillstehst.",
+  "depart": "Abfahrt.",
+  "arrive": "Endstation. Weiter geht es nicht.",
+  "down": "E – zurück ins Weizenfeld",
+  "digitTake": "Die Ziffer 7 lag auf dem Prellbock. Sie war schon eingestiegen, bevor du kamst."
+ },
+ "room8": {
+  "enter": "Eine Autobahn im All. Die Motoren laufen. Niemand fährt. Ein Schild: „Ausfahrt: gleich“.",
+  "round2": "Sie sind hier schon einmal gewesen.",
+  "round3": "Schon wieder. Wie gestern. Wie morgen.",
+  "exit": "Das Schild sagt jetzt: Ausfahrt. Jetzt.",
+  "hint": "Ausfahrt nur für Gäste, die heute etwas Neues tun.",
+  "honk": "Du hupst. Ein anderes Auto hupt zurück, ein bisschen zu spät.",
+  "sign": "Auf dem Schild steht: „Wer immer dasselbe tut, kommt immer hier an.“",
+  "digitTake": "Die Ziffer 8 lag auf dem Standstreifen. Sie hat sich gewundert, dass du anhältst."
+ },
+ "room9": {
+  "enter": "Ein Archiv ohne Ende. Bücher fliegen wie Vögel. Leute ohne Namen sitzen zwischen den Regalen.",
+  "caught": "Du hältst einen Namen: {name}. {clue}",
+  "given": "„{name}.“ Die Farbe kehrt in sie zurück. Die Uhr in der Lobby geht zwölf Minuten zurück.",
+  "wrong": "Nein. Das ist nicht meiner. Aber er ist schön.",
+  "nameless": [
+   [
+    "Ich hieß … Es fängt mit einem Gefühl an. Mehr weiß ich nicht."
+   ],
+   [
+    "Früher wusste ich, wie man mich ruft. Dann hat es jemand vergessen."
+   ],
+   [
+    "Ich warte auf meinen Namen. Er fliegt hier irgendwo."
+   ]
+  ],
+  "thanks": "Danke. Ich hatte vergessen, wie gut er klingt.",
+  "archivist": "Der Archivar",
+  "archivistBefore": [
+   "Ich verwahre hier etwas. Für jemanden, der zurückgibt, statt zu nehmen.",
+   "Gib einem von ihnen seinen Namen. Dann reden wir."
+  ],
+  "archivistAfter": [
+   "Du hast jemandem seinen Namen gegeben. Das kostet Zeit. Gut investiert.",
+   "Hier. Sie hat sich hinter den Büchern versteckt. Vor dir, vermute ich."
+  ],
+  "digitTake": "Die Ziffer 9 war zwischen zwei Büchern versteckt. Ganz flach, als wollte sie nicht gefunden werden."
+ },
+ "names": [
+  {
+   "id": "marta",
+   "name": "Marta",
+   "clue": "Sie sortierte die Bücher nach Farben."
+  },
+  {
+   "id": "josef",
+   "name": "Josef",
+   "clue": "Er las immer nur die letzte Seite."
+  },
+  {
+   "id": "lio",
+   "name": "Lio",
+   "clue": "Er kam nur wegen der Bilder."
+  }
+ ]
 }

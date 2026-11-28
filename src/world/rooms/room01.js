@@ -9,6 +9,7 @@ import { drawGlyph, drawHalo } from '../../core/textures.js';
 import { Scene, billboard } from '../scene.js';
 import { Resident, buildSchattenmannGeo, schattenmannLines } from '../../npc/residents.js';
 import { PLAYER } from '../../config.js';
+import { addReturnSpot, addThing, addCapsule } from '../roomKit.js';
 
 const TX = 0, TZ = -26;             // Turm
 const RISE = 0.465, STEPS = 35, STEP_R = 4.3, STEP_DA = 0.33, STEP_A0 = Math.PI / 2;
@@ -171,7 +172,7 @@ export function buildRoom01(game) {
   blobs.add(disc(16), T(-13, 0.012, -12, 0, 0, 0, 1.0, 1, 0.55), [0, 0, 0]);
 
   // Salzkristalle oben
-  const avoid = (x, z) => Math.hypot(x - TX, z - TZ) < 7 || Math.hypot(x, z - 9) < 3 || Math.hypot(x - 15, z + 20) < 3 || Math.hypot(x + 10, z + 10.5) < 4.5 || Math.hypot(x - 7, z + 10) < 2 || Math.hypot(x + 6, z - 3) < 2 || Math.hypot(x - 4.5, z + 15) < 2;
+  const avoid = (x, z) => Math.hypot(x - TX, z - TZ) < 7 || Math.hypot(x + 9, z + 4) < 2.5 || Math.hypot(x, z - 9) < 3 || Math.hypot(x - 15, z + 20) < 3 || Math.hypot(x + 10, z + 10.5) < 4.5 || Math.hypot(x - 7, z + 10) < 2 || Math.hypot(x + 6, z - 3) < 2 || Math.hypot(x - 4.5, z + 15) < 2;
   for (let i = 0; i < 26; i++) {
     let x, z;
     do { const a = rand() * Math.PI * 2, d = 10 + rand() * 50; x = Math.cos(a) * d; z = -10 + Math.sin(a) * d; } while (avoid(x, z));
@@ -280,6 +281,12 @@ export function buildRoom01(game) {
     r1_kompass: (() => { const p = stepPos(17); return U(p[0], p[1] + 0.85, p[2]); })(),
     r1_bildschirm: U(TX + 0.9, 17.2, TZ + 0.6),
     r1_insel: [TX, 13.65, TZ - 17],
+    r1_kapsel: [-9, 0.9, -4],
+    r1_stuhlgeheimnis: [7, 0.25, -10],
+  };
+  const hiddenUntil = {
+    r1_kapsel: () => !game.save.flags.capsule_r1,
+    r1_stuhlgeheimnis: () => !game.save.flags.talk_stuhl,
   };
   const coreMeshes = {
     'gewöhnlich': scene.mesh(new Geo().add(OCTA, null, [1, 0.88, 0.6], 1.4)),
@@ -297,12 +304,19 @@ export function buildRoom01(game) {
     items.push(entry);
     scene.interact({
       pos, r: 0.45, range: 2.7, label: 'E – aufheben',
-      enabled: () => !game.save.items[it.id],
+      enabled: () => !game.save.items[it.id] && !(hiddenUntil[it.id] && hiddenUntil[it.id]()),
       use: () => game.collectItem(it.id),
     });
   }
+  // Akt II: Rückgabe, sprechende Dinge, Zeitkapsel
+  addReturnSpot(scene, game, 1, digitPos, () => game.player.flipped);
+  addThing(scene, game, [7, 0.7, -10], 'stuhl');
+  addThing(scene, game, [TX, 1.2, TZ + 3.0], 'turmtuer');
+  const capGeo = new Geo(rand);
+  const capsule = addCapsule(scene, game, capGeo, [-9, 0, -4], 'capsule_r1');
+  scene.add(capGeo, {});
 
-  scene.whisperTargets = () => items.filter((e) => !game.save.items[e.it.id]).map((e) => e.pos);
+  scene.whisperTargets = () => items.filter((e) => !game.save.items[e.it.id] && !(hiddenUntil[e.it.id] && hiddenUntil[e.it.id]())).map((e) => e.pos);
 
   // ---------- Schlafsand ----------
   const sandGeo = new Geo(rand);
@@ -389,7 +403,7 @@ export function buildRoom01(game) {
     compose(tub.model, -13, 2.2 + bob, -12, rm ? 0 : Math.sin(t * 0.5) * 0.03, 0.3, rm ? 0 : Math.cos(t * 0.6) * 0.03);
     lanterns.wobble = rm ? 0 : 0.35;
 
-    shadowMan.update(t, pl.feetWorld(), rm);
+    shadowMan.update(t, pl.feetWorld(), rm, true, game.fleeing());
 
     // Ziffer
     const showDigit = digitAvailable();
@@ -400,8 +414,9 @@ export function buildRoom01(game) {
     }
 
     // Fundstücke
+    capsule.update();
     for (const e of items) {
-      const got = !!game.save.items[e.it.id];
+      const got = !!game.save.items[e.it.id] || !!(hiddenUntil[e.it.id] && hiddenUntil[e.it.id]());
       e.core.visible = e.halo.visible = !got;
       if (got) continue;
       const by = Math.sin(t * 1.4 + e.phase) * 0.07;

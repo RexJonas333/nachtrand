@@ -163,6 +163,10 @@ export function movePlayer(pl, inp, dt, cols) {
     const t = top(c);
     if (t <= feet + step + 0.001 && standsOn(c, x, z, r) && t > ground) { ground = t; groundC = c.src || c; }
   }
+  if (cols.terrain) {
+    const th = cols.terrain(x, z);
+    if (th > ground && th <= feet + 1.2) { ground = th; groundC = null; }
+  }
   let ny = feet + pl.vel[1] * dt;
   if (pl.vel[1] > 0) {
     for (const c of cols) {

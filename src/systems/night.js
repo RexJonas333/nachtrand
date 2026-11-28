@@ -7,7 +7,11 @@ export function roomAvailable(save, roomsData, i, buildable = null) {
   const room = roomsData.rooms[String(i)];
   if (!room || !room.available) return false;
   if (buildable && !buildable.has(i)) return false;
-  return i === 1 || save.clockDigits.includes(i - 1);
+  // Ein Zimmer bleibt offen, sobald es einmal freigeschaltet war (wichtig nach Rückgaben)
+  if (save.unlocked && save.unlocked[i]) return true;
+  const ok = i === 1 || save.clockDigits.includes(i - 1);
+  if (ok) { save.unlocked = save.unlocked || {}; save.unlocked[i] = true; }
+  return ok;
 }
 
 export function nightRandom(save) {
@@ -38,11 +42,18 @@ export function computeNight(save, roomsData, lawsData, buildable, doorSlots = 3
   const slots = shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9, 10], rand);
   const doors = {};
   chosen.forEach((room, k) => { doors[slots[k]] = room; });
+  // Rückgabe: das Zimmer der getragenen Ziffer bekommt immer eine goldene Tür
+  let golden = null;
+  if (save.returnDigit) {
+    const existing = Object.keys(doors).find((s) => doors[s] === save.returnDigit);
+    golden = existing ? Number(existing) : slots.find((s) => !doors[s]);
+    doors[golden] = save.returnDigit;
+  }
   const absurd = shuffle(roomsData.absurdPlates || ['?'], rand);
   const plates = {};
   for (let s = 1, a = 0; s <= 10; s++) plates[s] = doors[s] ? String(doors[s]) : absurd[a++ % absurd.length];
   // Traumgesetz: nicht zweimal hintereinander, „nichts seltsam“ erst ab der vierten Nacht
   let pool = lawsData.laws.filter((l) => l.id !== save.lastLaw && (save.nights >= 3 || l.id !== 'nothingStrange'));
   const law = pool[Math.floor(rand() * pool.length)];
-  return { law, doors, plates };
+  return { law, doors, plates, golden };
 }

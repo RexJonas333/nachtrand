@@ -33,22 +33,26 @@
   "6": {
    "name": "Uhrwerkwüste",
    "digit": 6,
-   "available": false
+   "available": true,
+   "music": "room6"
   },
   "7": {
    "name": "Wal über dem Weizen",
    "digit": 7,
-   "available": false
+   "available": true,
+   "music": "room7"
   },
   "8": {
    "name": "Möbius-Autobahn",
    "digit": 8,
-   "available": false
+   "available": true,
+   "music": "room8"
   },
   "9": {
    "name": "Archiv der vergessenen Namen",
    "digit": 9,
-   "available": false
+   "available": true,
+   "music": "room9"
   },
   "10": {
    "name": "Mondgarten",
