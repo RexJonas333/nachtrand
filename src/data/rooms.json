@@ -57,7 +57,20 @@
   "10": {
    "name": "Mondgarten",
    "digit": 10,
-   "available": false
+   "available": true,
+   "music": "room10"
+  },
+  "11": {
+   "name": "Nachtschule",
+   "digit": 11,
+   "available": true,
+   "music": "room11"
+  },
+  "12": {
+   "name": "Lobby-Himmel",
+   "digit": 12,
+   "available": true,
+   "music": "room12"
   }
  },
  "lockedDoorLines": [

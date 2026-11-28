@@ -6,7 +6,7 @@ import { T, compose } from '../../core/math.js';
 import { mulberry32 } from '../../core/rng.js';
 import { drawSign } from '../../core/textures.js';
 import { Scene } from '../scene.js';
-import { kitTextures, addItems, addSand, addDigit, exitDoorGeo, faceBillboards, wrapPlayer, addReturnSpot, addCapsule } from '../roomKit.js';
+import { kitTextures, addItems, addSand, addDigit, exitDoorGeo, faceBillboards, wrapPlayer, addReturnSpot, addCapsule, digitText } from '../roomKit.js';
 
 const WRAP = 150;
 const RISE = 0.38, DA = 0.5, STEP_R = 1.25, ENDLESS_H = 44, LOOP_AT = 36;
@@ -164,7 +164,7 @@ export function buildRoom03(game) {
   const digit = addDigit(scene, kit, 3, digitPos, ['#5a2a0c', '#fff3c8'], 'warm', 0.3);
   const digitAvailable = () => !game.save.carrying && !game.save.clockDigits.includes(3);
   scene.interact({
-    pos: digitPos, r: 0.6, range: 2.8, label: 'E – Ziffer 3 nehmen', enabled: digitAvailable,
+    pos: digitPos, r: 0.6, range: 2.8, label: `E – Ziffer ${digitText(3)} nehmen`, enabled: digitAvailable,
     use: () => game.takeDigit(3, game.dialogue.get('room3.digitTake')),
   });
 

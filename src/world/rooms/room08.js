@@ -7,7 +7,7 @@ import { T, compose } from '../../core/math.js';
 import { mulberry32 } from '../../core/rng.js';
 import { drawSign } from '../../core/textures.js';
 import { Scene } from '../scene.js';
-import { kitTextures, addItems, addSand, addDigit, exitDoorGeo, faceBillboards, addReturnSpot, addThing } from '../roomKit.js';
+import { kitTextures, addItems, addSand, addDigit, exitDoorGeo, faceBillboards, addReturnSpot, addThing, addFallSpot, digitText } from '../roomKit.js';
 
 const LEN = 200, W = 8, TUNNEL = 12;
 const ASPHALT = [0.16, 0.16, 0.19];
@@ -117,6 +117,15 @@ export function buildRoom08(game) {
     scene.colliders.push(roof);
     return { x, z, d, roof };
   });
+  // Rastplatz im All, kopfüber über der Fahrbahn (Nach oben fallen)
+  const REST = [0, 9, -118];
+  g.add(BOX, T(REST[0], REST[1] + 0.2, REST[2], 0, 0, 0, 10, 0.4, 7), [0.3, 0.3, 0.34]);
+  g.add(BOX, T(REST[0] - 3, REST[1] - 0.6, REST[2] + 1.5, 0, 0, 0, 1.6, 1.2, 0.8), [0.85, 0.2, 0.2], 0.2);
+  g.add(BOX, T(REST[0] + 2.5, REST[1] - 0.4, REST[2] - 1.2, 0, 0, 0, 2.2, 0.08, 0.9), [0.5, 0.35, 0.2]);
+  for (const x of [-3.5, 3.5]) g.add(BOX, T(REST[0] + x, REST[1] - 1.4, REST[2], 0, 0, 0, 0.12, 2.8, 0.12), [0.5, 0.5, 0.55]);
+  g.add(BOX, T(REST[0], REST[1] - 2.8, REST[2], 0, 0, 0, 7.4, 0.3, 0.3), [0.6, 0.5, 0.15], 0.6);
+  scene.box(REST[0] - 5, REST[1], REST[2] - 3.5, REST[0] + 5, REST[1] + 0.4, REST[2] + 3.5);
+  const fallSpot = addFallSpot(scene, game, g, [REST[0] + 2, 0, REST[2] + 2]);
   scene.add(g, {});
 
   // ---------- Runden-Gedächtnis ----------
@@ -135,7 +144,7 @@ export function buildRoom08(game) {
   const digitPos = [PX, 1.4, PZ];
   const digit = addDigit(scene, kit, 8, digitPos, ['#173a2a', '#ffffff'], 'cool', 0.3);
   const digitAvailable = () => !game.save.carrying && !game.save.clockDigits.includes(8);
-  scene.interact({ pos: digitPos, r: 0.6, range: 2.8, label: 'E – Ziffer 8 nehmen', enabled: () => digitAvailable() && exitOpen, use: () => game.takeDigit(8, game.dialogue.get('room8.digitTake'), 'talk') });
+  scene.interact({ pos: digitPos, r: 0.6, range: 2.8, label: `E – Ziffer ${digitText(8)} nehmen`, enabled: () => digitAvailable() && exitOpen, use: () => game.takeDigit(8, game.dialogue.get('room8.digitTake'), 'talk') });
   addReturnSpot(scene, game, 8, digitPos, () => exitOpen);
   scene.interact({ pos: [PX + 4, 1.3, PZ], r: 0.8, range: 2.6, label: 'E – aufwachen', use: () => game.wake('door') });
   const items = addItems(scene, game, 8, {
@@ -149,7 +158,8 @@ export function buildRoom08(game) {
     r8_fernlicht: [3, 0.9, -190],
     r8_ausfahrt: [6, 0.8, EZ - 20],
     r8_wiederholung: [PX - 1.5, 0.9, PZ + 1],
-  }, kit, rand, (pos, it) => (it.id === 'r8_strafzettel' || it.id === 'r8_fernlicht' ? round >= 2 : pos[2] > EZ || exitOpen),
+    r8_rastplatz: [REST[0] - 2.5, REST[1] - 0.8, REST[2] - 1],
+  }, kit, rand, (pos, it) => (it.id === 'r8_rastplatz' ? game.player.flipped : it.id === 'r8_strafzettel' || it.id === 'r8_fernlicht' ? round >= 2 : pos[2] > EZ || exitOpen),
   { r8_strafzettel: () => round < 2, r8_fernlicht: () => round < 2, r8_ausfahrt: () => !exitOpen, r8_wiederholung: () => !exitOpen });
 
   const nightRand = game.nightRand();
@@ -207,6 +217,7 @@ export function buildRoom08(game) {
 
     digit.visible = digitAvailable() && exitOpen;
     digit.update(t);
+    fallSpot.update(t);
     items.update(t);
     sand.update(t, pl.toWorld([pl.pos[0], pl.pos[1] + 0.9, pl.pos[2]]));
     faceBillboards(scene, cam);

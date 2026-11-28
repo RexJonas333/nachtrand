@@ -78,9 +78,14 @@ export function addSand(scene, game, spots, rand) {
   };
 }
 
+// Anzeige-Ziffer eines Zimmers (in Neuem Spiel+ gemischt); setzt das Spiel beim Start
+let digitLabel = (n) => n;
+export function setDigitLabel(fn) { digitLabel = fn; }
+export const digitText = (n) => String(digitLabel(n));
+
 // Leuchtende Ziffer als Billboard mit Halo
 export function addDigit(scene, kit, n, pos, colors = ['#28346f', '#ffffff'], halo = 'cool', haloAlpha = 0.2) {
-  const tex = scene.tex(drawGlyph(String(n), colors[0], colors[1]));
+  const tex = scene.tex(drawGlyph(digitText(n), colors[0], colors[1]));
   const h = scene.add(kit.quad, { tex: kit[halo], additive: true, unlit: true, alpha: haloAlpha, sortBias: 1, bb: { pos, s: 3.2 } });
   const d = scene.add(kit.quad, { tex, transparent: true, unlit: true, bb: { pos, s: 1.25 } });
   return {
@@ -132,7 +137,7 @@ export function scatter(rand, n, cx, cz, rMin, rMax, avoid, mapY) {
 export function addReturnSpot(scene, game, n, pos, extraEnabled = () => true) {
   scene.interact({
     pos, r: 0.7, range: 3.0,
-    label: () => game.dialogue.fill(game.dialogue.get('act2.returnLabel'), { digit: n }),
+    label: () => game.dialogue.fill(game.dialogue.get('act2.returnLabel'), { digit: digitText(n) }),
     enabled: () => game.save.returnDigit === n && game.save.carrying === n && extraEnabled(),
     use: () => game.returnDigit(n),
   });
@@ -178,6 +183,28 @@ export function addCapsule(scene, game, g, pos, flag) {
     update() {
       const open = !!game.save.flags[flag];
       compose(lid.model, pos[0], 0.64, pos[2] + 0.27, open ? -1.6 : 0, 0.4, 0);
+    },
+  };
+}
+
+// Fallstelle (Fähigkeit „Nach oben fallen“, Taste F): ein Ring aus aufsteigenden Lichtern
+export function addFallSpot(scene, game, g, pos) {
+  (scene.fallSpots = scene.fallSpots || []).push(pos);
+  for (let i = 0; i < 12; i++) {
+    const a = (i / 12) * Math.PI * 2;
+    g.add(BOX, T(pos[0] + Math.cos(a) * 1.1, pos[1] + 0.03, pos[2] + Math.sin(a) * 1.1, 0, -a, 0, 0.08, 0.04, 0.32), [0.7, 0.8, 1], 1.6);
+  }
+  const pg = new Geo();
+  for (let i = 0; i < 14; i++) {
+    const a = i * 2.4, rr = 0.3 + (i % 4) * 0.22;
+    pg.add(OCTA, T(Math.cos(a) * rr, (i * 0.37) % 3, Math.sin(a) * rr, 0, 0, 0, 0.05), [0.75, 0.85, 1], 2.5);
+  }
+  const d = scene.add(pg, { additive: true, unlit: true, alpha: 0.7 });
+  return {
+    update(t) {
+      const on = !!(game.save.abilities && game.save.abilities.fallUp);
+      d.visible = on;
+      compose(d.model, pos[0], pos[1] + (t * 0.8) % 1.2, pos[2], 0, t * 0.5, 0);
     },
   };
 }

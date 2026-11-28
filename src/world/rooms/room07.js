@@ -7,7 +7,7 @@ import { T, compose } from '../../core/math.js';
 import { mulberry32 } from '../../core/rng.js';
 import { drawSign, drawClock } from '../../core/textures.js';
 import { Scene } from '../scene.js';
-import { kitTextures, addItems, addSand, addDigit, exitDoorGeo, faceBillboards, wrapPlayer, addReturnSpot, addThing } from '../roomKit.js';
+import { kitTextures, addItems, addSand, addDigit, exitDoorGeo, faceBillboards, wrapPlayer, addReturnSpot, addThing, addFallSpot, digitText } from '../roomKit.js';
 
 const WRAP = 150;
 const WHALE = [0, 26, -32], BEAM_R = 2.4;
@@ -133,6 +133,12 @@ export function buildRoom07(game) {
   { const [x, y, z] = mem(120); g.add(cyl(20, 5, 5, 0.2), T(x, y, z), [0.6, 0.5, 0.25]); for (let k = 0; k < 20; k++) { const a = k * 0.5; g.add(BOX, T(x + Math.cos(a) * 0.5, y + 0.2 + k * 0.25, z + Math.sin(a) * 0.5, 0, -a, 0, 0.8, 0.08, 0.3), [0.62, 0.42, 0.24]); } }
   // Laternen entlang der Abschiedsstrecke
   for (let x = -20; x > END_X; x -= 14) g.add(BOX, T(x, SY + 3.5, TRACK_B - 4, 0, x, 0, 0.3, 0.45, 0.3), [1, 0.8, 0.5], 2.2);
+  // Schwebende Heuinsel: an ihrer Unterseite liegt etwas (Nach oben fallen)
+  const HAY = [34, 9, 14];
+  g.add(cyl(14, 4, 3.6, 0.8), T(HAY[0], HAY[1] - 0.8, HAY[2]), [0.8, 0.62, 0.3], 0, { jitter: 0.1 });
+  for (let i = 0; i < 10; i++) { const a = i * 0.63; g.add(cone(5, 0.8, 1.4), T(HAY[0] + Math.cos(a) * 2.4, HAY[1], HAY[2] + Math.sin(a) * 2.4), WHEAT, 0, { jitter: 0.1 }); }
+  scene.cyl(HAY[0], HAY[2], 4, HAY[1] - 0.8, HAY[1]);
+  const fallSpot = addFallSpot(scene, game, g, [HAY[0], 0, HAY[2]]);
   scene.add(g, {});
 
   // ---------- Züge ----------
@@ -168,7 +174,7 @@ export function buildRoom07(game) {
   const digitPos = [END_X, FLOOR + 1.3, 0];
   const digit = addDigit(scene, kit, 7, digitPos, ['#243a6a', '#ffffff'], 'cool', 0.3);
   const digitAvailable = () => !game.save.carrying && !game.save.clockDigits.includes(7);
-  scene.interact({ pos: digitPos, r: 0.6, range: 2.8, label: 'E – Ziffer 7 nehmen', enabled: digitAvailable, use: () => game.takeDigit(7, game.dialogue.get('room7.digitTake')) });
+  scene.interact({ pos: digitPos, r: 0.6, range: 2.8, label: `E – Ziffer ${digitText(7)} nehmen`, enabled: digitAvailable, use: () => game.takeDigit(7, game.dialogue.get('room7.digitTake')) });
   addReturnSpot(scene, game, 7, digitPos);
   addThing(scene, game, [0, FLOOR + 3.4, 0], 'bahnhofsuhr');
   const win = (x) => [x, FLOOR + 1.5, TRACK_A + WW + 0.45];
@@ -183,7 +189,8 @@ export function buildRoom07(game) {
     r7_winken: [-100, FLOOR + 1.5, TRACK_B - WW - 0.45],
     r7_lampe: [END_X + 2, FLOOR + 0.8, 0.4],
     r7_brief: [END_X - 1.5, FLOOR + 0.8, 0.6],
-  }, kit, rand);
+    r7_heuboden: [HAY[0] + 1, HAY[1] - 1.7, HAY[2]],
+  }, kit, rand, (pos, it) => it.id !== 'r7_heuboden' || game.player.flipped);
   scene.interact({ pos: [-14, FLOOR + 1, 0], r: 1, range: 3, label: () => game.dialogue.get('room7.down'), use: () => toField() });
   scene.interact({ pos: [14, FLOOR + 1.3, 0], r: 0.8, range: 2.6, label: 'E – aufwachen', use: () => game.wake('door') });
   scene.interact({ pos: [END_X + 5, FLOOR + 1.3, 0], r: 0.8, range: 2.6, label: 'E – aufwachen', use: () => game.wake('door') });
@@ -261,6 +268,7 @@ export function buildRoom07(game) {
 
     digit.visible = digitAvailable();
     digit.update(t);
+    fallSpot.update(t);
     items.update(t);
     sand.update(t, pl.toWorld([pl.pos[0], pl.pos[1] + 0.9, pl.pos[2]]));
     faceBillboards(scene, cam);

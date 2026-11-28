@@ -33,7 +33,7 @@ function shuffle(arr, rand) {
 }
 
 // Ergebnis: { law, doors: {slot: room}, plates: {slot: text} }
-export function computeNight(save, roomsData, lawsData, buildable, doorSlots = 3) {
+export function computeNight(save, roomsData, lawsData, buildable, doorSlots = 3, extras = {}) {
   const rand = mulberry32(nightSeed(save.seed, save.nights) ^ 0x5bd1e995);
   const unlocked = Object.keys(roomsData.rooms).map(Number).filter((i) => roomAvailable(save, roomsData, i, buildable));
   const missing = unlocked.filter((i) => !save.clockDigits.includes(i) && save.carrying !== i);
@@ -53,7 +53,19 @@ export function computeNight(save, roomsData, lawsData, buildable, doorSlots = 3
   const plates = {};
   for (let s = 1, a = 0; s <= 10; s++) plates[s] = doors[s] ? String(doors[s]) : absurd[a++ % absurd.length];
   // Traumgesetz: nicht zweimal hintereinander, „nichts seltsam“ erst ab der vierten Nacht
-  let pool = lawsData.laws.filter((l) => l.id !== save.lastLaw && (save.nights >= 3 || l.id !== 'nothingStrange'));
+  const pool = lawsData.laws.filter((l) => l.id !== save.lastLaw && (save.nights >= 3 || l.id !== 'nothingStrange'));
   const law = pool[Math.floor(rand() * pool.length)];
-  return { law, doors, plates, golden };
+  // Ab Neuem Spiel+: zwei Gesetze pro Nacht („nichts seltsam“ verträgt keine Gesellschaft)
+  let law2 = null;
+  if ((save.run || 1) >= 2 && law.id !== 'nothingStrange') {
+    const p2 = pool.filter((l) => l.id !== law.id && l.id !== 'nothingStrange');
+    law2 = p2[Math.floor(rand() * p2.length)];
+  }
+  const laws = law2 ? [law, law2] : [law];
+  // Traumwetter und der wandernde Händler
+  const weatherChance = extras.weatherChance ?? 0.15;
+  const wr = rand(), wt = rand();
+  const weather = wr < weatherChance ? ['pianoRain', 'snowUp', 'lanterns'][Math.floor(wt * 3)] : null;
+  const merchant = rand() < 0.1;
+  return { law, laws, doors, plates, golden, weather, merchant };
 }

@@ -7,6 +7,7 @@ import { Scene } from './scene.js';
 import { Portier, portierLines } from '../npc/portier.js';
 import { buildCorridor } from './corridor.js';
 import { formatClock } from '../core/time.js';
+import { addItems, addFallSpot, kitTextures, faceBillboards } from './roomKit.js';
 
 const WOOD = [0.27, 0.15, 0.09];
 const WOOD_D = [0.17, 0.09, 0.06];
@@ -103,7 +104,9 @@ export function buildLobby(game) {
   }
 
   // Die Uhr
-  const clockCanvas = drawClock(game.save.clockDigits, game.clockMinutes());
+  const faceDigits = () => game.save.clockDigits.map((d) => game.digitOf(d));
+  const burn = { v: game.save.flags.act3 ? 1 : 0 };
+  const clockCanvas = drawClock(faceDigits(), game.clockMinutes(), null, burn.v);
   const clockTex = scene.tex(clockCanvas);
   scene.add(new Geo().add(QUAD, T(0, 4.7, -7.84, 0, 0, 0, 2.8, 2.8, 1), [1, 1, 1]), { tex: clockTex, transparent: true, emiBoost: 0 });
   g.add(torus(1.42, 0.08, 32, 6), T(0, 4.7, -7.84, Math.PI / 2, 0, 0), BRASS, 0.2);
@@ -112,7 +115,7 @@ export function buildLobby(game) {
     { tex: scene.tex(drawHalo(128, 'rgba(255,220,160,1)')), additive: true, unlit: true, alpha: 0.12 });
   scene.clock = { canvas: clockCanvas, tex: clockTex, halo: clockHalo, pulse: 0 };
   scene.updateClock = () => {
-    drawClock(game.save.clockDigits, game.clockMinutes(), clockCanvas);
+    drawClock(faceDigits(), game.clockMinutes(), clockCanvas, burn.v);
     r.texFromCanvas(clockCanvas, clockTex);
     scene.clock.pulse = 1;
   };
@@ -239,8 +242,63 @@ export function buildLobby(game) {
     for (const a of [0.5, 2.6, 4.7]) g.add(cyl(4, 0.012, 0.012, 0.66), T(2.5 + Math.cos(a) * 0.15, 1.2, -5.85 + Math.sin(a) * 0.15), [0.6, 0.42, 0.22]);
   }
 
-  // Fenster in die Nacht
-  const win = scene.tex(drawNightWindow(256, 512, 3));
+  if (up('fluegel')) {
+    const t = scene.tex(drawSign(['NEUER FLÜGEL', 'vier Türen pro Nacht'], { w: 512, h: 150, bg: '#2a1a0f', border: '#d8b56c', color: '#f2d79c', sizes: [56, 26] }));
+    scene.add(new Geo().add(QUAD, T(7.92, 3.7, 2.4, 0, -Math.PI / 2, 0, 1.3, 0.38, 1), [1, 1, 1]), { tex: t, unlit: true });
+  }
+  if (up('kompass')) {
+    g.add(cyl(14, 0.16, 0.17, 0.04), T(-1.5, 1.18, -5.7), BRASS, 0.2);
+    g.add(cyl(14, 0.14, 0.14, 0.01), T(-1.5, 1.215, -5.7), [0.95, 0.92, 0.84]);
+    dyn.needle = scene.add(new Geo().add(BOX, T(0, 0, 0.05, 0, 0, 0, 0.02, 0.01, 0.2), [0.7, 0.1, 0.1], 0.6).add(BOX, T(0, 0, -0.05, 0, 0, 0, 0.02, 0.01, 0.1), [0.2, 0.2, 0.25]), {});
+  }
+  if (up('teppich')) {
+    const laws = (game.night.laws || [game.night.law]).filter(Boolean);
+    const t = scene.tex(drawSign(laws.map((l) => l.text), { w: 1024, h: 512, bg: '#4a0b14', border: '#c99a45', sizes: [54, 54], color: '#e8b766', spacing: '2px' }));
+    scene.add(new Geo().add(QUAD, T(0, 0.03, 1.5, -Math.PI / 2, 0, 0, 5.6, 2.8, 1), [1, 1, 1]), { tex: t, unlit: true, alpha: 0.85, transparent: true });
+  }
+  if (up('sandsieb')) {
+    g.add(torus(0.32, 0.03, 18, 5), T(-7.9, 1.95, -0.6, 0, 0, Math.PI / 2), [0.6, 0.45, 0.25]);
+    g.add(cyl(18, 0.31, 0.31, 0.01), T(-7.9, 1.95, -0.6, 0, 0, Math.PI / 2), [0.75, 0.68, 0.5], 0.3);
+  }
+  if (up('nachtlicht')) {
+    g.add(BOX, T(7.93, 0.35, -2.2, 0, 0, 0, 0.04, 0.16, 0.11), [0.9, 0.9, 0.86]);
+    g.add(sphere(8, 6), T(7.86, 0.35, -2.2, 0, 0, 0, 0.07), [1, 0.8, 0.45], 4);
+  }
+  if (up('spieluhr')) {
+    g.add(BOX, T(-0.35, 0.47, 2.6, 0, 0.3, 0, 0.3, 0.12, 0.22), [0.45, 0.2, 0.1]);
+    g.add(BOX, T(-0.35, 0.535, 2.6, 0, 0.3, 0, 0.32, 0.01, 0.24), BRASS, 0.3);
+    dyn.dancer = scene.add(new Geo().add(cyl(6, 0.002, 0.03, 0.08), T(0, 0, 0), [0.95, 0.85, 0.9], 0.4).add(sphere(5, 3), T(0, 0.1, 0, 0, 0, 0, 0.02), [0.95, 0.85, 0.75]), {});
+  }
+  if (up('haengematte')) {
+    g.add(sphere(10, 8), T(4.6, 5.3, 7.3, 0, 0, 0, 0.32), [0.95, 0.93, 0.8], 2.2);
+    g.add(sphere(10, 8), T(7.3, 5.3, 4.6, 0, 0, 0, 0.32), [0.9, 0.9, 1.0], 2.2);
+    for (let k = 0; k <= 10; k++) {
+      const u = k / 10, x = 4.6 + (7.3 - 4.6) * u, z = 7.3 + (4.6 - 7.3) * u, y = 5.0 - Math.sin(u * Math.PI) * 0.8;
+      g.add(BOX, T(x, y, z, 0, Math.PI / 4, 0, 0.3, 0.03, 0.8), [0.85, 0.75, 0.55]);
+    }
+  }
+  if (up('briefkasten')) {
+    g.add(BOX, T(-3.6, 1.4, 7.86, 0, 0, 0, 0.5, 0.6, 0.18), [0.6, 0.12, 0.1]);
+    g.add(BOX, T(-3.6, 1.55, 7.76, 0, 0, 0, 0.36, 0.04, 0.02), [0.1, 0.05, 0.04]);
+    scene.interact({ pos: [-3.6, 1.4, 7.7], r: 0.4, range: 2.4, label: 'E – Briefkasten öffnen', use: () => game.openLetter() });
+  }
+  if (up('barometer')) {
+    g.add(cyl(16, 0.3, 0.3, 0.06), T(3.6, 2.6, 7.9, Math.PI / 2, 0, 0), BRASS, 0.2);
+    g.add(cyl(16, 0.26, 0.26, 0.02), T(3.6, 2.6, 7.86, Math.PI / 2, 0, 0), [0.93, 0.9, 0.8]);
+    const w = game.night.weather;
+    const ang = w ? [-0.9, 0.0, 0.9][['pianoRain', 'snowUp', 'lanterns'].indexOf(w)] : 2.4;
+    g.add(BOX, T(3.6, 2.6, 7.84, 0, 0, ang, 0.02, 0.36, 0.01), [0.15, 0.1, 0.1]);
+    scene.interact({ pos: [3.6, 2.6, 7.8], r: 0.4, range: 3.2, label: 'E – Barometer ablesen', use: () => game.hud.toast(game.dialogue.get(w ? `weather.forecast.${w}` : 'weather.forecast.none'), 4) });
+  }
+  if (up('sessel')) {
+    const m = (tx, ty, tz, sx, sy, sz) => T(-6.9 + tz, ty, -3.2 - tx, 0, -Math.PI / 2, 0, sx, sy, sz);
+    g.add(BOX, m(0, 0.25, 0, 0.9, 0.3, 0.85), [0.2, 0.3, 0.45]);
+    g.add(BOX, m(0, 0.75, 0.38, 0.9, 0.8, 0.18), [0.2, 0.3, 0.45]);
+    scene.box(-7.4, 0, -3.7, -6.4, 0.9, -2.7);
+  }
+
+  // Fenster in die Nacht (mit dem Sessel: ein Himmel, der den Fortschritt zeigt)
+  const win = scene.tex(up('sessel') ? drawProgressWindow(game.save) : drawNightWindow(256, 512, 3));
   scene.add(new Geo().add(QUAD, T(-7.94, 3.6, -3.2, 0, Math.PI / 2, 0, 1.7, 3.4, 1), [1, 1, 1]), { tex: win, unlit: true });
   g.add(BOX, T(-7.9, 3.6, -3.2, 0, 0, 0, 0.1, 3.6, 0.12), [0.15, 0.08, 0.05]);
   for (const z of [-4.1, -2.3]) g.add(BOX, T(-7.9, 3.6, z, 0, 0, 0, 0.12, 3.6, 0.12), [0.15, 0.08, 0.05]);
@@ -268,6 +326,35 @@ export function buildLobby(game) {
   // Portier
   const portier = new Portier(scene, [0, 0, -7.0]);
   scene.box(-0.4, 0, -7.4, 0.4, 2.6, -6.6);
+  // Sein Lächeln (nur in Akt III, nur der Mund im Licht)
+  const smileGeo = new Geo();
+  for (let k = -4; k <= 4; k++) smileGeo.add(BOX, T(k * 0.022, 2.32 + (k * k) * 0.0022, 0.185 - Math.abs(k) * 0.006, 0, k * 0.12, 0, 0.024, 0.012, 0.01), [1, 0.92, 0.85], 2.5);
+  const smile = scene.add(smileGeo, { visible: false });
+
+  // Fallstelle unter der Decke (Fähigkeit „Nach oben fallen“) und das Geheimnis an der Decke
+  const fx = new Geo();
+  const fallSpot = addFallSpot(scene, game, fx, [-4.6, 0, -1.0]);
+  scene.add(fx, {});
+  scene.box(S, 3.2, -1.6, S + 0.3, H + 0.5, 1.6);
+  const kit = kitTextures(scene);
+  const items = addItems(scene, game, 0, { h_decke: [-4.6, 6.1, -3.9] }, kit, rand, () => game.player.flipped);
+
+  // Der wandernde Händler: eine Schnecke mit einem Hotel als Haus
+  let snail = null;
+  if (game.night.merchant) {
+    const sg = new Geo(rand);
+    sg.add(sphere(10, 6), T(0, 0.12, 0.25, 0, 0, 0, 0.16, 0.12, 0.45), [0.62, 0.6, 0.45]);
+    sg.add(sphere(8, 5), T(0, 0.26, 0.62, 0, 0, 0, 0.1), [0.62, 0.6, 0.45]);
+    for (const sx of [-0.05, 0.05]) { sg.add(cyl(4, 0.008, 0.01, 0.18), T(sx, 0.3, 0.66, -0.4, 0, sx * 4), [0.5, 0.48, 0.36]); sg.add(sphere(4, 3), T(sx * 1.6, 0.47, 0.73, 0, 0, 0, 0.022), [0.1, 0.1, 0.1]); }
+    sg.add(BOX, T(0, 0.42, 0, 0, 0, 0, 0.42, 0.46, 0.42), [0.35, 0.2, 0.25]);
+    sg.add(BOX, T(0, 0.7, 0, 0, Math.PI / 4, 0, 0.36, 0.12, 0.36), [0.2, 0.1, 0.12]);
+    for (const y of [0.32, 0.5]) for (const x of [-0.12, 0, 0.12]) sg.add(BOX, T(x, y, 0.212, 0, 0, 0, 0.05, 0.07, 0.01), [1, 0.82, 0.5], 2.2);
+    sg.add(BOX, T(0, 0.24, 0.215, 0, 0, 0, 0.08, 0.13, 0.01), [0.25, 0.12, 0.08]);
+    sg.add(cyl(5, 0.012, 0.014, 0.07), T(0.07, 0.2, 0.24), [0.07, 0.08, 0.17]);
+    sg.add(sphere(4, 3), T(0.07, 0.29, 0.24, 0, 0, 0, 0.014), [0.01, 0.01, 0.01]);
+    snail = { d: scene.add(sg, {}), pos: [2.4, 0, 5.0] };
+    scene.interact({ pos: snail.pos, r: 0.7, range: 2.6, label: 'E – mit der Schnecke handeln', use: () => { game.sfx.tinyBell(); game.openHotel('merchant'); } });
+  }
 
   // Interaktionen
   scene.interact({ pos: [0, 2.2, -7.0], r: 0.9, range: 3.8, label: 'E – mit dem Portier sprechen', use: () => game.talk(portierLines(game), game.dialogue.get('portier.name')) });
@@ -295,10 +382,75 @@ export function buildLobby(game) {
     ],
   });
 
+  // ---------- Akt III: Die Uhr schlägt zwölf ----------
+  let act3 = null;
+  scene.playAct3 = () => {
+    act3 = { t: 0, strikes: 0, talked: false };
+    game.cutscene = true;
+    game.music.stop();
+    game.sfx.strike(12, 0.85);
+  };
+  const lookAt = (p, k) => {
+    const pl = game.player, e = game.cam.pos;
+    const dx = p[0] - e[0], dy = p[1] - e[1], dz = p[2] - e[2];
+    const yaw = Math.atan2(dx, -dz), pitch = Math.atan2(dy, Math.hypot(dx, dz));
+    let dyaw = Math.atan2(Math.sin(yaw - pl.yaw), Math.cos(yaw - pl.yaw));
+    pl.yaw += dyaw * k; pl.pitch += (pitch - pl.pitch) * k;
+  };
+  const runAct3 = (dt) => {
+    const a = act3;
+    a.t += dt;
+    const P = game.post.params;
+    if (a.t < 10.5) {
+      lookAt([0, 4.7, -7.8], 0.04);
+      const n = Math.floor(a.t / 0.85) + 1;
+      if (n > a.strikes && n <= 12) { a.strikes = n; scene.clock.pulse = 1; P.flash = Math.max(P.flash, 0.12); }
+    } else if (a.t < 11) {
+      P.flash = 1.2;
+    } else if (a.t < 14) {
+      // Dann passiert nichts.
+    } else if (a.t < 19) {
+      const v = Math.min(1, (a.t - 14) / 4.5);
+      if (Math.abs(v - burn.v) > 0.04) { burn.v = v; scene.updateClock(); scene.clock.pulse = 0.4; }
+      if (!a.hum) { a.hum = true; game.sfx.tone(55, 6, 0.08, 'sine', 0.9, 0, 1.5); }
+    } else if (a.t < 21.5) {
+      burn.v = 1;
+      smile.visible = true;
+      lookAt([0, 2.35, -6.8], 0.05);
+    } else if (!a.talked) {
+      a.talked = true;
+      game.talk(game.dialogue.get('act3.portier'), game.dialogue.get('portier.name'), () => {
+        const sv = game.save;
+        sv.flags.act3 = true;
+        sv.flags.door13 = true;
+        game.persist();
+        game.cutscene = false;
+        act3 = null;
+        game.music.play(scene.music);
+        game.hud.toast(game.dialogue.get('act3.title'), 5);
+        setTimeout(() => game.hud.toast(game.dialogue.get('act3.door'), 5), 5500);
+        setTimeout(() => { if (game.sceneName === 'lobby' && !game.uiBlocking()) game.loadScene('lobby'); }, 4000);
+      });
+    }
+  };
+
   const tmp = m4();
   scene.update = (dt, t) => {
     const rm = game.save.settings.reduceMotion;
     portier.update(t, game.player.feetWorld(), rm);
+    if (act3) runAct3(dt);
+    if (scene.corridorUpdate) scene.corridorUpdate(t);
+    if (smile.visible) smile.model.set(portier.d.model);
+    fallSpot.update(t);
+    items.update(t);
+    faceBillboards(scene, game.cam);
+    if (snail) {
+      const x = 2.4 + Math.sin(t * 0.05) * 1.2;
+      snail.pos[0] = x;
+      compose(snail.d.model, x, 0, 5.0, 0, Math.PI / 2 * Math.sign(Math.cos(t * 0.05)) , 0);
+    }
+    if (dyn.needle) compose(dyn.needle.model, -1.5, 1.225, -5.7, 0, t * 0.3 + Math.sin(t * 9) * 0.15, 0);
+    if (dyn.dancer) compose(dyn.dancer.model, -0.35, 0.55, 2.6, 0, t * 2, 0);
     const calm = game.laws.is('nothingStrange');
     compose(revolving.model, 0, 0, 7.2, 0, calm ? 0 : t * 0.25, 0);
     if (dyn.clouds) compose(dyn.clouds.model, -6.9, 1.5 + Math.sin(t * 0.5) * 0.05, -6.6, 0, t * 0.15, 0);
@@ -314,7 +466,32 @@ export function buildLobby(game) {
     return { pos: [Math.sin(a) * 3.2, 2.3, 1.5 + Math.cos(a) * 2.4], target: [0, 3.2, -6] };
   };
   scene.spawn = LOBBY_SPAWN;
+  scene.noWeather = true;
   scene.formatClock = () => formatClock(game.clockMinutes());
   void tmp;
   return scene;
+}
+
+// Fensterhimmel für den Sessel am Fenster: zeigt, wie weit die Nacht ist
+function drawProgressWindow(save) {
+  const c = document.createElement('canvas');
+  c.width = 256; c.height = 512;
+  const g = c.getContext('2d');
+  const n = save.clockDigits.length;
+  const act3 = !!save.flags.act3, act2 = !!save.flags.act2;
+  const top = act3 ? '#05030a' : act2 ? '#2a2f3e' : '#0b1030';
+  const bot = act3 ? '#3a0c14' : act2 ? '#7d7a86' : '#2a2148';
+  const gr = g.createLinearGradient(0, 0, 0, 512);
+  gr.addColorStop(0, top); gr.addColorStop(1, bot);
+  g.fillStyle = gr; g.fillRect(0, 0, 256, 512);
+  // Sterne: einer pro Ziffer, die in der Uhr steckt
+  for (let i = 0; i < 12; i++) {
+    const on = i < n;
+    g.fillStyle = on ? (act3 ? '#ff9a6a' : '#fff4d0') : 'rgba(255,255,255,0.12)';
+    const a = (i / 12) * Math.PI * 2;
+    g.beginPath(); g.arc(128 + Math.cos(a) * 70, 200 + Math.sin(a) * 70, on ? 5 : 2, 0, Math.PI * 2); g.fill();
+  }
+  if (act3) { g.fillStyle = '#ff6a3a'; g.beginPath(); g.arc(128, 200, 9, 0, Math.PI * 2); g.fill(); }
+  g.fillStyle = '#05050a'; g.fillRect(0, 430, 256, 82);
+  return c;
 }

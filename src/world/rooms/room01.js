@@ -9,7 +9,7 @@ import { drawGlyph, drawHalo } from '../../core/textures.js';
 import { Scene, billboard } from '../scene.js';
 import { Resident, buildSchattenmannGeo, schattenmannLines } from '../../npc/residents.js';
 import { PLAYER } from '../../config.js';
-import { addReturnSpot, addThing, addCapsule } from '../roomKit.js';
+import { addReturnSpot, addThing, addCapsule, digitText } from '../roomKit.js';
 
 const TX = 0, TZ = -26;             // Turm
 const RISE = 0.465, STEPS = 35, STEP_R = 4.3, STEP_DA = 0.33, STEP_A0 = Math.PI / 2;
@@ -257,13 +257,13 @@ export function buildRoom01(game) {
   scene.interact({ pos: U(0, 1.3, 9), r: 0.8, range: 2.6, label: 'E – aufwachen', use: () => game.wake('door') });
 
   // ---------- Ziffer 1 ----------
-  const digitTex = scene.tex(drawGlyph('1', '#28346f', '#ffffff'));
+  const digitTex = scene.tex(drawGlyph(digitText(1), '#28346f', '#ffffff'));
   const digitPos = U(TX, 17.45, TZ);
   const digitHalo = scene.add(quadMesh, { tex: haloCool, additive: true, unlit: true, alpha: 0.2, sortBias: 1, bb: { pos: digitPos, s: 3.2 } });
   const digit = scene.add(quadMesh, { tex: digitTex, transparent: true, unlit: true, emiBoost: 1, tint: [1, 1, 1], bb: { pos: digitPos, s: 1.25 } });
   const digitAvailable = () => !game.save.carrying && !game.save.clockDigits.includes(1);
   scene.interact({
-    pos: digitPos, r: 0.6, range: 2.8, label: 'E – Ziffer 1 nehmen',
+    pos: digitPos, r: 0.6, range: 2.8, label: `E – Ziffer ${digitText(1)} nehmen`,
     enabled: digitAvailable,
     use: () => game.takeDigit(1),
   });

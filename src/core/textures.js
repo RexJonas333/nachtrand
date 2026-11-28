@@ -62,10 +62,13 @@ export function drawClock(digits, minutes, c = null, extra13 = 0) {
     }
   }
   if (extra13 > 0) {
+    // eingebrannt: dunkelrot mit glühendem Rand
     g.globalAlpha = extra13;
+    g.shadowColor = '#ff6a2a'; g.shadowBlur = 22 * extra13;
     g.fillStyle = '#5a0f14';
-    g.font = `bold 46px ${SERIF}`;
-    g.fillText('13', 0, R * 0.38);
+    g.font = `bold 58px ${SERIF}`;
+    g.fillText('13', 0, R * 0.36);
+    g.shadowBlur = 0;
     g.globalAlpha = 1;
   }
   // Zeiger

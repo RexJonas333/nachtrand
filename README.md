@@ -2,7 +2,7 @@
 
 Ein surrealistisches Traum-Spiel im Browser. Du checkst in das Hotel Nachtrand ein, dessen Zimmer Traumlandschaften sind. Die Uhr in der Lobby steht auf 03:33, ihre Ziffern sind in die Zimmer geflohen. Bring sie zurück, dann kommt der Morgen.
 
-Stand: **Phase 4 – Akt II komplett** (Zimmer 1–9, Wendepunkt mit der Regenschirmfrau, Verblassen und Zurückgeben, Schweben, Blinzeln, Zurückspulen, Mit Dingen reden, 108 Fundstücke, 18 Lore-Fragmente).
+Stand: **Phase 5 – Akt III komplett** (Zimmer 1–12, die Uhr schlägt zwölf, Tür 13, Neues Spiel+, 20 Traumgesetze, Traumwetter, Händler-Schnecke, 03:33-Ereignis, 15 Ausbauten, 5 Fähigkeiten, 150 Fundstücke, 24 Lore-Fragmente). Zimmer 13 und die beiden Enden folgen in Phase 6.
 
 ## Starten (Windows)
 
@@ -29,6 +29,7 @@ Der Spielstand liegt im Browser (localStorage) und bleibt beim Neuladen erhalten
 | Leertaste | springen; im Fallen gedrückt halten: schweben (sobald freigeschaltet) |
 | Q | blinzeln (in Zimmer 5: die Straßen ziehen um; sonst kurzer Sprung, sobald freigeschaltet) |
 | R | zurückspulen (5 Sekunden, sobald freigeschaltet) |
+| F | nach oben fallen (an Stellen mit aufsteigenden Lichtern, sobald freigeschaltet); noch einmal F: zurückfallen |
 | E | benutzen, sprechen, Dialog weiter; mit Dingen reden (sobald freigeschaltet) |
 | Tab | Notizbuch |
 | Esc | Menü und Einstellungen |
@@ -51,7 +52,7 @@ src/
   core/      Mathe, Renderer, Eingabe, Physik, Spielstand, Zeit, Zufall, Texturen
   render/    Nachbearbeitung und Shader
   audio/     generative Musik und Klangeffekte
-  systems/   Klarheit, Fundbüro, Uhr, Nacht-Ablauf
+  systems/   Klarheit, Fundbüro, Uhr, Nacht-Ablauf, Traumgesetze, Traumwetter, Fähigkeiten
   world/     Lobby, Flur, Zimmer, gehaltene Gegenstände
   npc/       Portier, Bewohner, Dialoge
   ui/        HUD, Dialog, Notizbuch, Menüs, Debug, CSS
@@ -61,6 +62,7 @@ tools/
   smoke_test2.py  automatischer Durchlauf Phase 2
   smoke_test3.py  automatischer Durchlauf Phase 3
   smoke_test4.py  automatischer Durchlauf Phase 4 (Zimmer 6–9, Wendepunkt, Zurückgeben)
+  smoke_test5.py  automatischer Durchlauf Phase 5 (Zimmer 10–12, Akt III, Neues Spiel+, Gesetze, Wetter)
 ```
 
 ## Lizenz

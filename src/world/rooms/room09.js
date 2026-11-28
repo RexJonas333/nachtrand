@@ -9,7 +9,7 @@ import { mulberry32 } from '../../core/rng.js';
 import { drawSign } from '../../core/textures.js';
 import { Scene } from '../scene.js';
 import { Resident } from '../../npc/residents.js';
-import { kitTextures, addItems, addSand, addDigit, exitDoorGeo, faceBillboards, addReturnSpot, addThing } from '../roomKit.js';
+import { kitTextures, addItems, addSand, addDigit, exitDoorGeo, faceBillboards, addReturnSpot, addThing, digitText } from '../roomKit.js';
 
 const X0 = -32, X1 = 32, Z0 = 12, Z1 = -52;
 const WOOD = [0.32, 0.2, 0.12], WOOD_D = [0.22, 0.13, 0.08];
@@ -216,7 +216,7 @@ export function buildRoom09(game) {
   const digitPos = [1.6, 1.75, -22];
   const digit = addDigit(scene, kit, 9, digitPos, ['#3a2410', '#ffe9b8'], 'warm', 0.25);
   const digitAvailable = () => !S.carrying && !S.clockDigits.includes(9) && !!S.flags.r9_archiv;
-  scene.interact({ pos: digitPos, r: 0.6, range: 2.8, label: 'E – Ziffer 9 nehmen', enabled: digitAvailable, use: () => game.takeDigit(9, game.dialogue.get('room9.digitTake')) });
+  scene.interact({ pos: digitPos, r: 0.6, range: 2.8, label: `E – Ziffer ${digitText(9)} nehmen`, enabled: digitAvailable, use: () => game.takeDigit(9, game.dialogue.get('room9.digitTake')) });
   addReturnSpot(scene, game, 9, digitPos);
 
   // ---------- Fliegende Bücher ----------

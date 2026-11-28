@@ -8,7 +8,7 @@ import { T, compose } from '../../core/math.js';
 import { mulberry32 } from '../../core/rng.js';
 import { drawSign } from '../../core/textures.js';
 import { Scene } from '../scene.js';
-import { kitTextures, addItems, addSand, addDigit, exitDoorGeo, faceBillboards, wrapPlayer, addReturnSpot, addThing } from '../roomKit.js';
+import { kitTextures, addItems, addSand, addDigit, exitDoorGeo, faceBillboards, wrapPlayer, addReturnSpot, addThing, digitText } from '../roomKit.js';
 import { UmbrellaWoman } from '../../npc/umbrellaWoman.js';
 
 const WRAP = 150;
@@ -173,7 +173,7 @@ export function buildRoom04(game) {
     },
   });
   scene.interact({
-    pos: digitTarget.pos, r: 0.6, range: 2.8, label: 'E – Ziffer 4 nehmen',
+    pos: digitTarget.pos, r: 0.6, range: 2.8, label: `E – Ziffer ${digitText(4)} nehmen`,
     enabled: () => digitShown && digitAvailable(),
     use: () => game.takeDigit(4, game.dialogue.get('room4.digitTake')),
   });

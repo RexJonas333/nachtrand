@@ -330,7 +330,36 @@ const room9 = (A, dest) => padTrack(A, dest, {
   notes: [86, 89, 91, 93], pluckWave: 'sine', pluckGain: 0.02, pluckDecay: 3, pluckEcho: true, pluckMin: 3000, pluckRange: 5000,
 });
 
-const TRACKS = { room6, room7, room8, room9, room4, room5, lobby: lobbyPiano, lobbyRich: (A, d) => lobbyPiano(A, d, true), room1: room1Pad, room2, room3, hush };
+// Zimmer 10: Es-Dur, schwebend, Blumen summen mit
+const room10 = (A, dest) => padTrack(A, dest, {
+  chords: [[51, 58, 63, 67, 70], [48, 55, 60, 63, 67], [44, 51, 56, 60, 63], [46, 53, 58, 62, 65]],
+  wave: 'sine', voiceGain: 0.05, cutoff: 1200, chordMs: 14000,
+  notes: [75, 77, 79, 82, 84], pluckWave: 'sine', pluckGain: 0.025, pluckDecay: 2.6, pluckEcho: true, pluckMin: 2500, pluckRange: 4000,
+});
+
+// Zimmer 11: Neonsummen, eine Uhr tickt zu schnell
+function room11(A, dest) {
+  const ctx = A.ctx;
+  const hum = ctx.createOscillator(); hum.type = 'sawtooth'; hum.frequency.value = 100;
+  const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 400; bp.Q.value = 6;
+  const hg = ctx.createGain(); hg.gain.value = 0.018;
+  hum.connect(bp).connect(hg).connect(dest); hum.start();
+  const pad = padTrack(A, dest, {
+    chords: [[45, 52, 55, 60], [44, 51, 55, 59], [43, 50, 53, 58], [44, 51, 55, 59]],
+    wave: 'triangle', voiceGain: 0.025, cutoff: 700, chordMs: 9000,
+    notes: [81], pluckWave: 'square', pluckGain: 0.006, pluckDecay: 0.05, pluckEcho: false, pluckMin: 430, pluckRange: 0,
+  });
+  return { stop() { pad.stop(); hg.gain.setTargetAtTime(0, ctx.currentTime, 0.4); setTimeout(() => hum.stop(), 1500); } };
+}
+
+// Zimmer 12: alle Tonarten nacheinander, weit und hell
+const room12 = (A, dest) => padTrack(A, dest, {
+  chords: [[50, 57, 62, 66, 69], [51, 58, 63, 67, 70], [47, 54, 59, 63, 66], [45, 52, 57, 61, 64], [43, 50, 55, 59, 62]],
+  wave: 'triangle', voiceGain: 0.035, cutoff: 1500, chordMs: 11000,
+  notes: [74, 78, 81, 83, 86], pluckWave: 'sine', pluckGain: 0.03, pluckDecay: 2.2, pluckEcho: true, pluckMin: 1800, pluckRange: 3000,
+});
+
+const TRACKS = { room10, room11, room12, room6, room7, room8, room9, room4, room5, lobby: lobbyPiano, lobbyRich: (A, d) => lobbyPiano(A, d, true), room1: room1Pad, room2, room3, hush };
 
 export class MusicDirector {
   constructor(audio) {

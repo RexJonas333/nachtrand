@@ -180,7 +180,7 @@ export function movePlayer(pl, inp, dt, cols) {
   }
   if (ny <= ground) {
     if (!pl.onGround) { info.landed = true; info.landSpeed = -pl.vel[1]; }
-    pl.floatLeft = 3;
+    pl.floatLeft = pl.floatMax || 3;
     pl.floatUp = 0;
     ny = ground;
     pl.vel[1] = 0;

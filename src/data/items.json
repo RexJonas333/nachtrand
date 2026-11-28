@@ -988,6 +988,409 @@
    "hint": "Bring diesem Zimmer seine Ziffer zurück.",
    "loreId": null,
    "thanks": true
+  },
+  {
+   "id": "r10_tau",
+   "name": "Ein Tropfen Nachttau",
+   "room": 10,
+   "rarity": "gewöhnlich",
+   "description": "Er glänzt, als hätte er etwas gesehen. Er sagt nicht, was.",
+   "hint": "Gleich beim Eingang, im Gras.",
+   "loreId": null
+  },
+  {
+   "id": "r10_gießkanne",
+   "name": "Gießkanne ohne Boden",
+   "room": 10,
+   "rarity": "gewöhnlich",
+   "description": "Man gießt trotzdem. Es geht um die Geste.",
+   "hint": "Zwischen Teich und Weg.",
+   "loreId": null
+  },
+  {
+   "id": "r10_krawatte",
+   "name": "Ersatzkrawatte von Herrn Karpf",
+   "room": 10,
+   "rarity": "selten",
+   "description": "Wasserfest. Für den Fall, dass er doch einmal zu Abend isst.",
+   "hint": "Am Ufer des Teichs.",
+   "loreId": null
+  },
+  {
+   "id": "r10_notenblatt",
+   "name": "Notenblatt mit drei Tönen",
+   "room": 10,
+   "rarity": "gewöhnlich",
+   "description": "Die Noten sind Blüten. Man muss sie summen, nicht lesen.",
+   "hint": "Am Summstein auf der unteren Terrasse.",
+   "loreId": null
+  },
+  {
+   "id": "r10_schaukel",
+   "name": "Eine Schaukel ohne Baum",
+   "room": 10,
+   "rarity": "selten",
+   "description": "Sie schwingt von allein. Immer ein bisschen höher, als man sich traut.",
+   "hint": "Weit draußen zwischen den Hecken.",
+   "loreId": null
+  },
+  {
+   "id": "r10_blüte",
+   "name": "Blüte, die mitsummt",
+   "room": 10,
+   "rarity": "gewöhnlich",
+   "description": "Sie kennt nur ein Lied. Sie findet, eins reicht.",
+   "hint": "Auf der mittleren Terrasse.",
+   "loreId": null
+  },
+  {
+   "id": "r10_summen",
+   "name": "Ein eingefangenes Summen",
+   "room": 10,
+   "rarity": "selten",
+   "description": "In einem Glas. Wenn man den Deckel öffnet, ist es kurz Sommer.",
+   "hint": "Auf der obersten Terrasse.",
+   "loreId": null
+  },
+  {
+   "id": "r10_mondsplitter",
+   "name": "Ein Splitter Mondlicht",
+   "room": 10,
+   "rarity": "selten",
+   "description": "Kühl in der Hand. Er leuchtet nur, wenn niemand hinsieht. Also immer ein bisschen.",
+   "hint": "Im Mond.",
+   "loreId": null
+  },
+  {
+   "id": "r10_sehnsucht",
+   "name": "Ein Fernrohr, falsch herum",
+   "room": 10,
+   "rarity": "traumhaft",
+   "description": "Alles, was man vermisst, sieht dadurch noch weiter weg aus. Man schaut trotzdem.",
+   "hint": "Im Mond, am Rand.",
+   "loreId": "r10_a"
+  },
+  {
+   "id": "r10_unterseite",
+   "name": "Ein Schuh, der unter der Terrasse wohnt",
+   "room": 10,
+   "rarity": "traumhaft",
+   "description": "Er geht kopfüber. Er findet, alle anderen tun das.",
+   "hint": "Unter der mittleren Terrasse. Von unten nicht zu erreichen.",
+   "loreId": "r10_b"
+  },
+  {
+   "id": "r11_zettel",
+   "name": "Zettel: „Bitte nicht rennen“",
+   "room": 11,
+   "rarity": "gewöhnlich",
+   "description": "Jemand hat „nicht“ durchgestrichen und wieder hingeschrieben. Mehrmals.",
+   "hint": "Gleich am Anfang des Flurs.",
+   "loreId": null
+  },
+  {
+   "id": "r11_spindschluessel",
+   "name": "Spindschlüssel Nr. 0",
+   "room": 11,
+   "rarity": "gewöhnlich",
+   "description": "Es gibt keinen Spind Nummer null. Der Schlüssel ist trotzdem abgenutzt.",
+   "hint": "Auf einem Spind, nicht weit vom Eingang.",
+   "loreId": null
+  },
+  {
+   "id": "r11_turnbeutel",
+   "name": "Turnbeutel von vor Jahren",
+   "room": 11,
+   "rarity": "gewöhnlich",
+   "description": "Er riecht nach Mittwoch und Hallenboden.",
+   "hint": "Auf einem Spind, weiter hinten.",
+   "loreId": null
+  },
+  {
+   "id": "r11_lineal",
+   "name": "Lineal, das nur bis 29 geht",
+   "room": 11,
+   "rarity": "gewöhnlich",
+   "description": "Für Dinge, die nicht ganz reichen.",
+   "hint": "Mitten im Flur, auf dem Boden.",
+   "loreId": null
+  },
+  {
+   "id": "r11_entschuldigung",
+   "name": "Entschuldigungszettel",
+   "room": 11,
+   "rarity": "selten",
+   "description": "„Mein Kind konnte gestern nicht kommen, weil es nicht konnte.“ Unterschrift: unleserlich, aber liebevoll.",
+   "hint": "Tief im Flur, wenn man nicht rennt.",
+   "loreId": null
+  },
+  {
+   "id": "r11_handschrift",
+   "name": "Ein Heft in deiner Handschrift",
+   "room": 11,
+   "rarity": "selten",
+   "description": "Alle Seiten leer bis auf die letzte. Darauf: „Morgen.“",
+   "hint": "Ganz hinten, auf einem Spind.",
+   "loreId": "r11_a"
+  },
+  {
+   "id": "r11_stundenplan",
+   "name": "Stundenplan ohne Stunden",
+   "room": 11,
+   "rarity": "selten",
+   "description": "Montag bis Freitag: frei. Darunter, klein: „Trotzdem hingehen?“",
+   "hint": "Sehr tief im Flur.",
+   "loreId": null
+  },
+  {
+   "id": "r11_kreide",
+   "name": "Ein Stück vom Lehrer",
+   "room": 11,
+   "rarity": "gewöhnlich",
+   "description": "Er hat es dir geschenkt. Er ist jetzt ein bisschen kleiner.",
+   "hint": "Im Prüfungsraum, an der Tafel.",
+   "loreId": null
+  },
+  {
+   "id": "r11_note",
+   "name": "Eine Note ohne Fach",
+   "room": 11,
+   "rarity": "gewöhnlich",
+   "description": "Eine Drei. Wofür, weiß niemand. Sie fühlt sich verdient an.",
+   "hint": "Im Prüfungsraum, auf einem Tisch.",
+   "loreId": null
+  },
+  {
+   "id": "r11_pausenbrot",
+   "name": "Pausenbrot, liebevoll",
+   "room": 11,
+   "rarity": "traumhaft",
+   "description": "Jemand hat es dir eingepackt. Es ist nicht mehr frisch. Es ist trotzdem das Beste hier.",
+   "hint": "Im Prüfungsraum.",
+   "loreId": "r11_b"
+  },
+  {
+   "id": "r12_knopf",
+   "name": "Liftknopf „−∞“",
+   "room": 12,
+   "rarity": "gewöhnlich",
+   "description": "Er war nie verbunden. Man drückt ihn trotzdem gern.",
+   "hint": "Gleich am Anfang des Wegs.",
+   "loreId": null
+  },
+  {
+   "id": "r12_kissen",
+   "name": "Ein Sofakissen, nass von Wolken",
+   "room": 12,
+   "rarity": "gewöhnlich",
+   "description": "Es hat Ebbe und Flut erlebt. Es erzählt nicht gern davon.",
+   "hint": "Auf der Insel in der Ebbe.",
+   "loreId": null
+  },
+  {
+   "id": "r12_glühbirne",
+   "name": "Glühbirne, die blinzelt",
+   "room": 12,
+   "rarity": "gewöhnlich",
+   "description": "Sie geht nur an, wenn du die Augen zu hast.",
+   "hint": "Auf der Insel zwischen den Planken.",
+   "loreId": null
+  },
+  {
+   "id": "r12_sofafeder",
+   "name": "Feder aus dem Decken-Sofa",
+   "room": 12,
+   "rarity": "selten",
+   "description": "Sie springt nach oben, wenn man sie loslässt.",
+   "hint": "An der Decke, über der Wand. Von unten nicht zu erreichen.",
+   "loreId": null
+  },
+  {
+   "id": "r12_schild",
+   "name": "Schild „Bitte nicht rennen“, umgedreht",
+   "room": 12,
+   "rarity": "gewöhnlich",
+   "description": "Von hinten steht darauf: „Bitte auch nicht stehen bleiben.“",
+   "hint": "Auf der langen Brücke.",
+   "loreId": null
+  },
+  {
+   "id": "r12_schleife",
+   "name": "Eine Schleife zum Umbinden",
+   "room": 12,
+   "rarity": "selten",
+   "description": "Wer sie trägt, macht etwas zum ersten Mal. Oder zum ersten Mal wieder.",
+   "hint": "Hinter dem Bogen.",
+   "loreId": null
+  },
+  {
+   "id": "r12_wolke",
+   "name": "Ein Stück Wolkenmeer",
+   "room": 12,
+   "rarity": "gewöhnlich",
+   "description": "Es wiegt nichts. Es trägt trotzdem.",
+   "hint": "Vor dem großen Kronleuchter.",
+   "loreId": null
+  },
+  {
+   "id": "r12_glocke",
+   "name": "Die Glocke mit Klöppel",
+   "room": 12,
+   "rarity": "traumhaft",
+   "description": "Der Portier hat sie hier versteckt. Sie klingt nach Morgen.",
+   "hint": "Hinter dem umgedrehten Tresen.",
+   "loreId": "r12_b"
+  },
+  {
+   "id": "r12_schlüssel",
+   "name": "Zimmerschlüssel 13",
+   "room": 12,
+   "rarity": "selten",
+   "description": "Der Anhänger ist warm. Der Schlüssel passt noch nicht.",
+   "hint": "Oben, vor dem Tresen.",
+   "loreId": null
+  },
+  {
+   "id": "r12_alles",
+   "name": "Alles auf einmal",
+   "room": 12,
+   "rarity": "selten",
+   "description": "Ein Kronleuchter-Tropfen, in dem sich jedes Zimmer spiegelt. Kurz. Dann nur noch du.",
+   "hint": "Oben auf dem großen Kronleuchter.",
+   "loreId": "r12_a"
+  },
+  {
+   "id": "r10_dank",
+   "name": "Ein Mond zum Mitnehmen",
+   "room": 10,
+   "rarity": "selten",
+   "description": "Er passt in die Hosentasche. Nachts wird die Tasche hell.",
+   "hint": "Bring diesem Zimmer seine Ziffer zurück.",
+   "loreId": null,
+   "thanks": true
+  },
+  {
+   "id": "r11_dank",
+   "name": "Ein Zeugnis ohne Noten",
+   "room": 11,
+   "rarity": "selten",
+   "description": "Darauf steht nur: „War da.“ Es ist das beste, das du je bekommen hast.",
+   "hint": "Bring diesem Zimmer seine Ziffer zurück.",
+   "loreId": null,
+   "thanks": true
+  },
+  {
+   "id": "r12_dank",
+   "name": "Die Aussicht nach unten",
+   "room": 12,
+   "rarity": "selten",
+   "description": "Aus dem Lobby-Himmel, gefaltet wie eine Postkarte.",
+   "hint": "Bring diesem Zimmer seine Ziffer zurück.",
+   "loreId": null,
+   "thanks": true
+  },
+  {
+   "id": "h_decke",
+   "name": "Was an der Lobby-Decke wohnt",
+   "room": 0,
+   "rarity": "traumhaft",
+   "description": "Eine Topfpflanze, die richtig herum wächst. Von dort oben aus gesehen.",
+   "hint": "An der Decke der Lobby. Man muss nach oben fallen.",
+   "loreId": null
+  },
+  {
+   "id": "ev_0333",
+   "name": "Drei Minuten nach drei, dreiunddreißig",
+   "room": 0,
+   "rarity": "traumhaft",
+   "description": "Eine Minute, die es nur einmal gab. Sie gehört jetzt dir. Schlaf trotzdem.",
+   "hint": "Nur um 03:33 echter Uhrzeit: eine Tür ohne Nummer im Flur.",
+   "loreId": null
+  },
+  {
+   "id": "m_hotel",
+   "name": "Ein Hotel zum Aufziehen",
+   "room": 0,
+   "rarity": "selten",
+   "description": "Es ist so groß wie eine Faust. Innen brennt in einem Fenster Licht.",
+   "hint": "Beim wandernden Händler.",
+   "loreId": null
+  },
+  {
+   "id": "m_langsam",
+   "name": "Ein Pfund Langsamkeit",
+   "room": 0,
+   "rarity": "selten",
+   "description": "Streut man es auf Tage, werden sie länger. Vorsicht bei Montagen.",
+   "hint": "Beim wandernden Händler.",
+   "loreId": null
+  },
+  {
+   "id": "m_schneckenhaus",
+   "name": "Ein leeres Schneckenhaus mit Hausnummer",
+   "room": 0,
+   "rarity": "gewöhnlich",
+   "description": "Nummer 1. Es zieht demnächst jemand ein.",
+   "hint": "Beim wandernden Händler.",
+   "loreId": null
+  },
+  {
+   "id": "m_minikoffer",
+   "name": "Ein Koffer für sehr kleine Reisen",
+   "room": 0,
+   "rarity": "gewöhnlich",
+   "description": "Platz für eine Erinnerung und ein Paar Socken.",
+   "hint": "Beim wandernden Händler.",
+   "loreId": null
+  },
+  {
+   "id": "m_portierglocke",
+   "name": "Die Glocke des kleinen Portiers",
+   "room": 0,
+   "rarity": "traumhaft",
+   "description": "Wer sie läutet, bekommt ein Zimmer. Es ist sehr klein. Es ist deins.",
+   "hint": "Beim wandernden Händler.",
+   "loreId": null
+  },
+  {
+   "id": "r7_heuboden",
+   "name": "Ein Heuboden in der Luft",
+   "room": 7,
+   "rarity": "selten",
+   "description": "Stroh, das nach oben fällt, wenn man niest.",
+   "hint": "Unter der schwebenden Heuinsel. Man muss nach oben fallen.",
+   "loreId": null
+  },
+  {
+   "id": "r8_rastplatz",
+   "name": "Ein Pappbecher vom Rastplatz im All",
+   "room": 8,
+   "rarity": "selten",
+   "description": "Der Kaffee darin ist seit Jahren warm. Niemand hat ihn getrunken. Niemand traut sich.",
+   "hint": "An der Unterseite des Rastplatzes über der Fahrbahn.",
+   "loreId": null
+  }
+ ],
+ "merchant": [
+  {
+   "id": "m_schneckenhaus",
+   "price": 12
+  },
+  {
+   "id": "m_minikoffer",
+   "price": 18
+  },
+  {
+   "id": "m_langsam",
+   "price": 30
+  },
+  {
+   "id": "m_hotel",
+   "price": 45
+  },
+  {
+   "id": "m_portierglocke",
+   "price": 80
   }
  ]
 }

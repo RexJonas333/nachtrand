@@ -10,7 +10,7 @@ import { Player, movePlayer } from '../../core/physics.js';
 import { Scene } from '../scene.js';
 import { Resident } from '../../npc/residents.js';
 import { buildDreamerGeo, bodyModel } from '../dreamer.js';
-import { kitTextures, addItems, addSand, addDigit, exitDoorGeo, faceBillboards, wrapPlayer, scatter, addReturnSpot } from '../roomKit.js';
+import { kitTextures, addItems, addSand, addDigit, exitDoorGeo, faceBillboards, wrapPlayer, scatter, addReturnSpot, digitText } from '../roomKit.js';
 import { unlockAbility } from '../../systems/abilities.js';
 
 const WRAP = 150;
@@ -213,7 +213,7 @@ export function buildRoom02(game) {
   const digit = addDigit(scene, kit, 2, digitPos, ['#2d2a6e', '#ffffff'], 'cool', 0.25);
   const digitAvailable = () => !game.save.carrying && !game.save.clockDigits.includes(2);
   scene.interact({
-    pos: digitPos, r: 0.6, range: 2.8, label: 'E – Ziffer 2 nehmen',
+    pos: digitPos, r: 0.6, range: 2.8, label: `E – Ziffer ${digitText(2)} nehmen`,
     enabled: () => digitAvailable() && game.player.flipped,
     use: () => {
       game.takeDigit(2, game.dialogue.get('room2.digitTake'));

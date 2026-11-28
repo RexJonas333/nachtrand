@@ -49,6 +49,56 @@
    "id": "nothingStrange",
    "text": "Heute ist nichts seltsam.",
    "hint": "Das ist das Seltsamste."
+  },
+  {
+   "id": "blueQuiet",
+   "text": "Blau ist heute leise.",
+   "hint": "In der Nähe blauer Dinge verstummt die Musik."
+  },
+  {
+   "id": "doorsFish",
+   "text": "Alle Türen sind Fische.",
+   "hint": "Man tritt ein, indem man sie berührt."
+  },
+  {
+   "id": "everythingDouble",
+   "text": "Alles ist doppelt so groß, außer dir.",
+   "hint": "Du bist nicht kleiner geworden. Nur die Welt größer."
+  },
+  {
+   "id": "shadowsToYou",
+   "text": "Schatten zeigen zu dir.",
+   "hint": "Alles zeigt dir seine dunkle Seite."
+  },
+  {
+   "id": "residentsBackwards",
+   "text": "Bewohner sprechen rückwärts.",
+   "hint": "Wer mit Dingen reden kann, versteht sie trotzdem."
+  },
+  {
+   "id": "timeWhenLooking",
+   "text": "Zeit vergeht nur, wenn du hinsiehst.",
+   "hint": "Wer den Blick still hält, hält die Nacht an."
+  },
+  {
+   "id": "puddlesDay",
+   "text": "Pfützen zeigen den Tag.",
+   "hint": "Schau nach unten."
+  },
+  {
+   "id": "moonNoon",
+   "text": "Der Mond scheint mittags.",
+   "hint": "Und es ist trotzdem Nacht."
+  },
+  {
+   "id": "tenthDoor",
+   "text": "Jede zehnte Tür führt in die Lobby.",
+   "hint": "Zähl mit."
+  },
+  {
+   "id": "residentsRepeat",
+   "text": "Bewohner wiederholen deinen letzten Satz.",
+   "hint": "Auch wenn du gar nichts gesagt hast."
   }
  ]
 }

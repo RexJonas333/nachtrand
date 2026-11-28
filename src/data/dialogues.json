@@ -88,6 +88,13 @@
    ],
    "9": [
     "Neun. Das Archiv hat Sie gehen lassen? Dann haben Sie dort etwas zurückgelassen. Gut."
+   ],
+   "10": [
+    "Zehn. Sie riechen nach Mond. Waschen Sie sich nicht. Es steht Ihnen."
+   ],
+   "11": [
+    "Elf. Sie haben nichts geschrieben? Sehr gut. Man kann nichts falsch machen, wenn man nichts tut.",
+    "Eine fehlt noch. Ich halte die Luft an. Natürlich nur im übertragenen Sinn."
    ]
   },
   "nervous": [
@@ -130,6 +137,27 @@
   "returned": [
    "Sie geben zurück? Ungewöhnlich. Nicht verboten. Nur ungewöhnlich.",
    "Das Zimmer wird sich freuen. Die Uhr weniger. Aber die Uhr freut sich ohnehin selten."
+  ],
+  "ngGreet": [
+   "Willkommen zurück. Durchgang {run}.",
+   "Ihr Zimmer ist bereit. Es war nie weg."
+  ],
+  "proverbs3": [
+   [
+    "Ende gut, alles gut. Wir haben kein Ende."
+   ],
+   [
+    "Wer suchet, der findet. Wer findet, sucht weiter."
+   ],
+   [
+    "Ich habe Ihnen den Morgen versprochen. Ich habe nicht gesagt, welchen."
+   ],
+   [
+    "Bleiben Sie. Das Hotel ist nur so groß wie Ihr Wunsch, zu bleiben."
+   ],
+   [
+    "Die Tür am Ende des Flurs ist warm. Ich würde sie nicht anfassen. Ich bin aber auch nicht Sie."
+   ]
   ]
  },
  "clock": {
@@ -194,7 +222,12 @@
   "announce": "Traumgesetz dieser Nacht: {text}",
   "plaque": "Traumgesetz dieser Nacht",
   "pauseWarn": "Die Schwerkraft holt tief Luft.",
-  "doorRoom": "E – Zimmer {room} · {name}"
+  "doorRoom": "E – Zimmer {room} · {name}",
+  "announce2": "Traumgesetze dieser Nacht: {text}",
+  "plaque2": "Traumgesetze dieser Nacht",
+  "repeat": "„{line}“ Das hast du doch eben gesagt.",
+  "tenthDoor": "Das war die zehnte Tür. Die zehnte Tür führt immer in die Lobby. Heute.",
+  "doorCount": "Das war Tür Nummer {n}."
  },
  "guestbook": {
   "title": "Gästebuch",
@@ -327,7 +360,9 @@
   "angler": "Nichts beißt mehr. Nicht einmal der Himmel.",
   "schatten": "Die Laternen gehen nicht mehr an. Es lohnt nicht.",
   "birds": "SONDERAUSGABE: Farbe verloren. Finder bitte melden.",
-  "generic": "Wir waren einmal bunter."
+  "generic": "Wir waren einmal bunter.",
+  "fisch": "Ich reise morgen ab. Das sage ich seit Jahren.",
+  "lehrer": "Setzen. Sechs. Setzen."
  },
  "fleeing": "Er weicht vor dir zurück. Du trägst eine Ziffer.",
  "rewind": {
@@ -373,6 +408,15 @@
   ],
   "regal": [
    "Ich halte Namen. Manche sind entwischt. Die goldenen fliegen. Fang sie behutsam."
+  ],
+  "summstein": [
+   "Ich summe vor. Wer zuhört, darf nach oben. Wer nicht zuhört, darf auch. Nur langsamer."
+  ],
+  "spind": [
+   "Ich atme, weil mich niemand öffnet. In mir liegt ein Turnbeutel von vor Jahren. Er riecht nach Mittwoch."
+  ],
+  "kronleuchter": [
+   "Früher hing ich. Jetzt wachse ich. Man muss nur lange genug falsch herum sein."
   ]
  },
  "room6": {
@@ -444,5 +488,135 @@
    "name": "Lio",
    "clue": "Er kam nur wegen der Bilder."
   }
- ]
+ ],
+ "weather": {
+  "pianoRain": "Traumwetter: Es regnet Klavierakkorde.",
+  "snowUp": "Traumwetter: Schnee fällt nach oben.",
+  "lanterns": "Traumwetter: Ein Laternenschwarm zieht durch.",
+  "forecast": {
+   "pianoRain": "Das Barometer zeigt auf „Akkorde“. Heute regnet es Klavier.",
+   "snowUp": "Das Barometer zeigt auf „aufwärts“. Heute schneit es nach oben.",
+   "lanterns": "Das Barometer zeigt auf „Laternen“. Heute zieht ein Schwarm durch.",
+   "none": "Das Barometer zeigt auf „Traum, gewöhnlich“."
+  }
+ },
+ "ng": {
+  "digitTake": "Die Ziffer {digit}. Sie ist umgezogen. Sie hat dich trotzdem erkannt.",
+  "start": "Noch eine Nacht. Durchgang {run}. Die Ziffern sind wieder fort, und keine wohnt mehr, wo sie wohnte."
+ },
+ "fallUp": {
+  "unlock": "Du kannst jetzt nach oben fallen: F an den Stellen mit aufsteigenden Lichtern. F noch einmal, und du fällst zurück.",
+  "hint": "Hier hält dich der Boden zu fest. Nach oben fallen geht nur, wo Lichter aufsteigen.",
+  "tooFar": "Oben war nichts. Du fällst zurück.",
+  "back": "F – zurückfallen",
+  "label": "F – nach oben fallen"
+ },
+ "act3": {
+  "portier": [
+   "Es gab nie einen Morgen. Nur das Suchen.",
+   "Ich bin nicht hier angestellt. Ich bin hier.",
+   "Willkommen zurück. Ihr Zimmer ist bereit."
+  ],
+  "title": "Akt III · Zimmer 13",
+  "door": "Am Ende des Flurs ist eine Tür, die vorher nicht da war.",
+  "door13Locked": "Die Tür ist warm. Dahinter summt ein Lüfter. Die Klinke gibt noch nicht nach."
+ },
+ "letter": {
+  "empty": "Der Briefkasten ist leer. Morgen schreibst du wieder.",
+  "lines": [
+   "Ein Brief von dir an dich: „Vergiss nicht zu essen.“ Darin: drei Körner Schlafsand.",
+   "Ein Brief von dir an dich: „Du hast das Fenster offen gelassen. Lass es so.“ Darin: drei Körner.",
+   "Ein Brief von dir an dich, nur ein Wort: „Später.“ Darin: drei Körner.",
+   "Ein Brief von dir an dich: „Ruf mal an.“ Es steht nicht, wen. Darin: drei Körner.",
+   "Ein Brief von dir an dich: „Es war nicht deine Schuld. Das meiste nicht.“ Darin: drei Körner."
+  ]
+ },
+ "merchant": {
+  "title": "Die Schnecke mit dem Hotel",
+  "sub": "Ihr Haus ist ein Hotel. Ihr Portier ist so groß wie ein Daumen und sehr höflich.",
+  "foot": "„Langsam ist auch eine Richtung“, sagt der kleine Portier"
+ },
+ "event": {
+  "sleep": "Der Portier, von weit weg: „Sie sollten schlafen.“"
+ },
+ "room10": {
+  "enter": "Ein Garten in der Nacht. Die Blumen summen. Der Mond ist ein Loch im Himmel.",
+  "fishName": "Herr Karpf, Zimmer 10",
+  "fishFirst": [
+   "Guten Abend. Ich bin Gast hier, Zimmer 10. Mit Seeblick.",
+   "Der Teich ist mein Zimmer. Der Service ist schlecht, aber die Aussicht! Da oben das Loch, das sie Mond nennen.",
+   "Die Blumen singen, wenn man sie lässt. Der Stein in der Mitte singt vor. Ich singe nicht mit. Ich bin nur Gast."
+  ],
+  "fish": [
+   [
+    "Haben Sie meinen Koffer gesehen? Er ist wasserdicht. Das ist das Problem."
+   ],
+   [
+    "Ich checke morgen aus. Ganz bestimmt. Wenn der Portier mich lässt."
+   ],
+   [
+    "Krawatte ist Pflicht beim Abendessen. Ich esse nie zu Abend. Trotzdem."
+   ]
+  ],
+  "stone": "Der Stein summt eine Tonfolge. Die Blumen leuchten mit. Summ sie nach: E an den Blumen, in derselben Reihenfolge.",
+  "wrong": "Die Blumen verstummen beleidigt. Noch einmal von vorn.",
+  "open": "Die Melodie stimmt. Aus Mondlicht wächst eine Treppe.",
+  "moonOpen": "Die Melodie stimmt. Der Mond lässt sein Licht herunter.",
+  "beam": "Das Mondlicht zieht dich nach oben. Du fällst in den Himmel.",
+  "inMoon": "Im Mond ist es still und hell. Wie in einem leeren Kühlschrank um drei Uhr nachts.",
+  "fallBack": "E – zurück in den Garten fallen",
+  "digitTake": "Die Ziffer 10 lag im Mond, als hätte sie dort auf jemanden gewartet, der hinaufschaut."
+ },
+ "room11": {
+  "enter": "Eine Schule in der Nacht. Neonlicht. Die Spinde atmen. Ein Gong, für niemanden.",
+  "teacherName": "Der Kreidelehrer",
+  "teacherFirst": [
+   "Sie sind zu spät. Sie sind immer zu spät. Das ist keine Kritik, das ist eine Beobachtung.",
+   "Das Blatt dort hat keine Fragen. Das ist die schwerste Prüfung. Fast alle schreiben trotzdem etwas.",
+   "Ich werde kleiner, wenn ich rede. Früher war ich sehr groß. Ich habe viel geredet."
+  ],
+  "teacher": [
+   [
+    "Leistung ist, was übrig bleibt, wenn man aufhört, sich zu vergleichen. Steht nicht im Lehrplan."
+   ],
+   [
+    "Haben Sie gelernt? Nein? Gut. Ich auch nicht. Ich bin aus Kreide."
+   ],
+   [
+    "Setzen Sie sich. Oder nicht. Hier wird nicht benotet. Nur geschaut."
+   ]
+  ],
+  "handIn": [
+   "Du legst das Blatt leer auf das Pult. Nichts passiert. Niemand ist enttäuscht.",
+   "Unter dem Blatt liegt etwas, das leuchtet."
+  ],
+  "run": "Der Flur dehnt sich. Je schneller du läufst, desto weiter ist das Ende.",
+  "walk": "Langsam kommt das Ende näher. Viel schneller als du.",
+  "exam": "Prüfungsraum. Ein Pult. Ein Blatt. Eine Uhr, die zu schnell läuft.",
+  "pa": [
+   [
+    "Durchsage: Bitte nicht rennen. Wer rennt, kommt nie an."
+   ],
+   [
+    "Durchsage: Die Prüfung beginnt, sobald Sie da sind. Sie sind nicht da."
+   ],
+   [
+    "Durchsage: Der Schüler mit der Tür im Gesicht möchte bitte ins Sekretariat kommen. Oder nicht."
+   ],
+   [
+    "Durchsage: Es gibt heute keine Noten. Es gab nie welche. Wir haben nur so getan."
+   ]
+  ],
+  "digitTake": "Die Ziffer 11 lag unter dem leeren Blatt. Sie hat auch nichts geschrieben."
+ },
+ "room12": {
+  "enter": "Das Hotel hängt kopfüber über einem Wolkenmeer. Die Kronleuchter wachsen nach oben. Weit vorn: der Tresen.",
+  "tide": "Ebbe und Flut: Der Weg aus Kissen taucht nur eine Weile auf.",
+  "blink": "Du blinzelst. Die Planken ziehen um.",
+  "run": "Die Brücke dehnt sich, wenn du rennst.",
+  "loop": "Schon wieder. Wie gestern. Wie morgen.",
+  "loopOk": "Du gehst rückwärts durch den Bogen, und er lässt dich.",
+  "fell": "Die Wolken legen dich sanft zurück.",
+  "digitTake": "Die Ziffer 12 lag hinter dem Tresen. Für einen Moment sah es aus, als stünde dort jemand."
+ }
 }

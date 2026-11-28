@@ -217,6 +217,7 @@ export class Renderer {
     w.f1('uPattern', d.pattern || 0);
     w.f1('uMirror', d.mirror ? 1 : 0);
     w.f1('uRain', d.rain || 0);
+    if (d.rain) w.v3('uRainVel', d.rainVel || [d.rain, -1.2, 0]);
     w.f1('uTerrain', d.terrain || 0);
     w.f1('uUnlit', d.unlit ? 1 : 0);
     w.v3('uTint', d.tint || [1, 1, 1]);

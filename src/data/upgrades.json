@@ -34,6 +34,76 @@
    "cost": 50,
    "effect": "Die Klarheit sinkt 15 % langsamer.",
    "line": "Der Sand überlegt sich jeden Fall zweimal."
+  },
+  {
+   "id": "fluegel",
+   "name": "Neuer Flügel",
+   "cost": 60,
+   "effect": "Vier statt drei wache Türen pro Nacht.",
+   "line": "Er wurde über Nacht angebaut. Niemand hat Lärm gehört."
+  },
+  {
+   "id": "kompass",
+   "name": "Kompass, der zittert",
+   "cost": 70,
+   "effect": "In den Zimmern zeigt eine Nadel zum nächsten fehlenden Fundstück.",
+   "line": "Er zeigt nicht nach Norden. Er zeigt nach Vermisstem."
+  },
+  {
+   "id": "teppich",
+   "name": "Teppich, der Gedanken zeigt",
+   "cost": 75,
+   "effect": "Das Traumgesetz der Nacht steht als Muster im Lobby-Teppich.",
+   "line": "Wer lange draufsteht, liest seine eigenen Gedanken. Kurz."
+  },
+  {
+   "id": "sandsieb",
+   "name": "Sandsieb",
+   "cost": 85,
+   "effect": "Jedes Häufchen Schlafsand gibt ein Korn mehr.",
+   "line": "Es siebt nichts aus. Es lässt nur mehr durch."
+  },
+  {
+   "id": "nachtlicht",
+   "name": "Nachtlicht im Flur",
+   "cost": 95,
+   "effect": "Ein Lichtpunkt an der Tür zeigt, wo noch Fundstücke liegen.",
+   "line": "Damit niemand im Dunkeln suchen muss. Nur im Halbdunkeln."
+  },
+  {
+   "id": "briefkasten",
+   "name": "Briefkasten",
+   "cost": 105,
+   "effect": "Einmal pro Nacht ein Brief von dir an dich, mit drei Körnern Schlafsand.",
+   "line": "Die Briefmarke zeigt dein Gesicht. Also eine Tür."
+  },
+  {
+   "id": "spieluhr",
+   "name": "Spieluhr, die rückwärts läuft",
+   "cost": 120,
+   "effect": "Zurückspulen ist nach 12 statt 20 Sekunden wieder bereit.",
+   "line": "Die Tänzerin dreht sich in die andere Richtung. Sie kommt so schneller an."
+  },
+  {
+   "id": "haengematte",
+   "name": "Hängematte zwischen zwei Monden",
+   "cost": 135,
+   "effect": "Du kannst anderthalbmal so lange schweben.",
+   "line": "Einer der Monde ist geliehen. Wir geben ihn zurück, sobald jemand fragt."
+  },
+  {
+   "id": "barometer",
+   "name": "Traumbarometer",
+   "cost": 150,
+   "effect": "Traumwetter kommt doppelt so oft. Das Barometer sagt es vorher.",
+   "line": "Es misst den Druck. Nicht den der Luft."
+  },
+  {
+   "id": "sessel",
+   "name": "Sessel am Fenster",
+   "cost": 170,
+   "effect": "Das Fenster der Lobby zeigt einen Himmel, der deinen Fortschritt kennt.",
+   "line": "Jeder Stern ist eine Ziffer. Einer wird später rot."
   }
  ]
 }

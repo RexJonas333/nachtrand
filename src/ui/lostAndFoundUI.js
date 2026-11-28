@@ -27,7 +27,7 @@ export class Notebook {
       </div>`;
     for (const room of items.rooms()) {
       const rd = roomsData.rooms[String(room)];
-      html += `<h3>Zimmer ${room}${rd ? ' – ' + rd.name : ''}</h3><div class="grid">`;
+      html += `<h3>${room === 0 ? 'Hotel und Unterwegs' : `Zimmer ${room}${rd ? ' – ' + rd.name : ''}`}</h3><div class="grid">`;
       for (const it of items.byRoom(room)) {
         const got = !!save.items[it.id];
         if (got && game.isFaded(room)) {

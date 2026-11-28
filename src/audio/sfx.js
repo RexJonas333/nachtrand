@@ -221,4 +221,53 @@ export class Sfx {
     o.start(t); o.stop(t + 3.1);
     [76, 83, 88].forEach((n, i) => this.tone(midi(n), 3, 0.04, 'sine', 0.9, i * 0.15));
   }
+  // Zimmer 10: Blumen summen einen Ton (Tonart Es-Dur pentatonisch)
+  flower(i, soft = 1) {
+    if (!this.ok) return;
+    const scale = [63, 65, 67, 70, 72, 75];
+    const f = midi(scale[i % scale.length]);
+    this.tone(f, 1.8, 0.07 * soft, 'sine', 0.7, 0, 0.06);
+    this.tone(f * 2, 1.2, 0.02 * soft, 'triangle', 0.7, 0.02, 0.08);
+  }
+  // Zimmer 11: Schulgong, Kreide
+  schoolBell() {
+    if (!this.ok) return;
+    [[76, 0], [72, 0.5], [74, 1.0], [67, 1.5]].forEach(([n, w]) => this.tone(midi(n), 1.6, 0.06, 'sine', 0.7, w));
+  }
+  chalk() {
+    if (!this.ok) return;
+    const ctx = this.A.ctx, t = ctx.currentTime;
+    const n = ctx.createBufferSource(); n.buffer = this.A.noiseBuffer(1);
+    const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 3800; bp.Q.value = 2;
+    const g = ctx.createGain(); g.gain.setValueAtTime(0.0, t); g.gain.linearRampToValueAtTime(0.05, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.25);
+    n.connect(bp).connect(g).connect(this.A.out(this.A.sfx, 0.2));
+    n.start(t, Math.random() * 0.5); n.stop(t + 0.3);
+  }
+  // Uhr schlägt (Akt III): n Schläge
+  strike(n = 12, gap = 0.9) {
+    if (!this.ok) return;
+    for (let i = 0; i < n; i++) [[1, 0.16], [2.4, 0.05], [0.5, 0.08]].forEach(([m, v]) => this.tone(147 * m, 3.5, v, 'sine', 0.9, i * gap, 0.01));
+  }
+  // Traumwetter: Klavierakkord aus dem Regen
+  pianoChord() {
+    if (!this.ok) return;
+    const chords = [[60, 64, 67, 71], [57, 60, 64, 69], [53, 57, 60, 64], [55, 59, 62, 67]];
+    const ch = chords[Math.floor(Math.random() * chords.length)];
+    ch.forEach((n, i) => { this.tone(midi(n), 2.6, 0.03, 'triangle', 0.8, i * 0.05); this.tone(midi(n) * 2, 1.4, 0.01, 'sine', 0.8, i * 0.05); });
+  }
+  // Händler-Schnecke: winzige Glocke
+  tinyBell() {
+    if (!this.ok) return;
+    this.tone(midi(96), 1.4, 0.04, 'sine', 0.8);
+    this.tone(midi(103), 1.0, 0.02, 'sine', 0.8, 0.05);
+  }
+  // Nach oben fallen
+  fallUp() {
+    if (!this.ok) return;
+    const ctx = this.A.ctx, t = ctx.currentTime;
+    const o = ctx.createOscillator(); o.type = 'sine';
+    o.frequency.setValueAtTime(140, t); o.frequency.exponentialRampToValueAtTime(700, t + 1.4);
+    const g = ctx.createGain(); g.gain.setValueAtTime(0.07, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 1.6);
+    o.connect(g).connect(this.A.out(this.A.sfx, 0.8)); o.start(t); o.stop(t + 1.7);
+  }
 }

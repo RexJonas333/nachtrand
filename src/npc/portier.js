@@ -55,8 +55,13 @@ export function portierLines(game) {
     s.flags.metPortier = true;
     return book.get('portier.first');
   }
+  if ((s.run || 1) > 1 && !s.flags.ngGreet) {
+    s.flags.ngGreet = true;
+    return book.get('portier.ngGreet').map((l) => book.fill(l, { run: s.run }));
+  }
   if (s.carrying) return book.get('portier.carrying');
   if (game.laws.is('nothingStrange')) return book.pickVariant('portier.nervous');
+  if (s.flags.act3) return book.pickVariant('portier.proverbs3');
   if (s.flags.act2) return book.pickVariant('portier.proverbs2');
   return book.pickVariant('portier.proverbs');
 }

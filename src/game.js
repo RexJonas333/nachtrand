@@ -36,14 +36,22 @@ import { buildRoom06 } from './world/rooms/room06.js';
 import { buildRoom07 } from './world/rooms/room07.js';
 import { buildRoom08 } from './world/rooms/room08.js';
 import { buildRoom09 } from './world/rooms/room09.js';
+import { buildRoom10 } from './world/rooms/room10.js';
+import { buildRoom11 } from './world/rooms/room11.js';
+import { buildRoom12 } from './world/rooms/room12.js';
+import { Weather } from './systems/weather.js';
+import { setDigitLabel } from './world/roomKit.js';
+import { mulberry32 } from './core/rng.js';
 import { takeFromClock } from './systems/clock.js';
 import { buildHeldGeo } from './world/heldItem.js';
 
 const SCENES = {
   lobby: buildLobby, room1: buildRoom01, room2: buildRoom02, room3: buildRoom03, room4: buildRoom04, room5: buildRoom05,
   room6: buildRoom06, room7: buildRoom07, room8: buildRoom08, room9: buildRoom09,
+  room10: buildRoom10, room11: buildRoom11, room12: buildRoom12,
 };
-const BUILDABLE = new Set([1, 2, 3, 4, 5, 6, 7, 8, 9]);
+const BUILDABLE = new Set([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
+const FALLUP = { maxAir: 7 };
 const REWIND = { seconds: 5, hz: 20, cooldown: 20, cost: 8, playback: 0.6 };
 const BLINK = { dist: 8, cooldown: 5, cost: 4 };
 
@@ -65,6 +73,9 @@ export class Game {
     this.notebook = new Notebook(() => this.afterUi());
     this.hotel = new HotelUI(() => this.afterUi());
     this.laws = new DreamLaws(this);
+    this.weather = new Weather(this);
+    this.sceneTime = 0;
+    this.lastSaid = null;
     this.upgrades = new HotelUpgrades(data.upgrades);
     this.menus = new Menus(this);
     this.transition = new Transition(this.post, this.sfx);
@@ -109,6 +120,7 @@ export class Game {
     window.addEventListener('resize', () => this.resize());
     this.resize();
     this.applySettings();
+    setDigitLabel((n) => this.digitOf(n));
     window.__nr = this;
   }
 
@@ -161,26 +173,42 @@ export class Game {
   // Nacht bestimmen: Türen, Schilder, Traumgesetz (pro Nacht fest, auch nach Neuladen)
   refreshNight() {
     const s = this.save;
+    const slots = this.upgrades.has(s, 'fluegel') ? 4 : 3;
+    const extras = { weatherChance: this.upgrades.has(s, 'barometer') ? 0.3 : 0.15 };
+    const find = (id) => this.data.dreamLaws.laws.find((l) => l.id === id);
     if (!s.curLaw || s.curLaw.night !== s.nights) {
       s.lastLaw = s.curLaw ? s.curLaw.id : null;
-      this.night = computeNight(s, this.roomsData, this.data.dreamLaws, BUILDABLE);
-      s.curLaw = { night: s.nights, id: this.night.law.id };
+      this.night = computeNight(s, this.roomsData, this.data.dreamLaws, BUILDABLE, slots, extras);
+      s.curLaw = { night: s.nights, id: this.night.law.id, id2: this.night.laws[1] ? this.night.laws[1].id : null };
     } else {
-      this.night = computeNight(s, this.roomsData, this.data.dreamLaws, BUILDABLE);
-      this.night.law = this.data.dreamLaws.laws.find((l) => l.id === s.curLaw.id) || this.night.law;
+      this.night = computeNight(s, this.roomsData, this.data.dreamLaws, BUILDABLE, slots, extras);
+      this.night.law = find(s.curLaw.id) || this.night.law;
+      this.night.laws = [this.night.law, s.curLaw.id2 ? find(s.curLaw.id2) : null].filter(Boolean);
     }
+    if (s.debugWeather) this.night.weather = s.debugWeather;
+    if (s.debugMerchant) this.night.merchant = true;
+    this.weather.set(this.night.weather);
   }
+
+  // Ziffer eines Zimmers (in Neuem Spiel+ gemischt). Intern zählt immer die Zimmernummer.
+  digitOf(room) {
+    const m = this.save.digitMap;
+    return m && m[room] ? m[room] : room;
+  }
+  showCarry() { this.hud.setCarry(this.save.carrying ? this.digitOf(this.save.carrying) : null); }
 
   announceLaw() {
     if (!this.night || !this.night.law) return;
-    this.hud.toast(this.dialogue.fill(this.dialogue.get('law.announce'), { text: this.night.law.text }), 4.5);
+    const laws = this.night.laws || [this.night.law];
+    const text = laws.map((l) => l.text).join(' Und: ');
+    this.hud.toast(this.dialogue.fill(this.dialogue.get(laws.length > 1 ? 'law.announce2' : 'law.announce'), { text }), 4.5);
   }
 
   enterPlay() {
     this.mode = 'play';
-    this.laws.set(this.night.law);
+    this.laws.set(this.night.laws);
     this.hud.show(true);
-    this.hud.setCarry(this.save.carrying);
+    this.showCarry();
     this.hud.setSand(this.save.sand);
     this.resetClarity();
     this.music.play(this.scene.music);
@@ -210,6 +238,8 @@ export class Game {
     this.scene.roomNo = name.startsWith('room') ? Number(name.slice(4)) : null;
     this.sceneName = name;
     this.rewindBuf = [];
+    this.fallUpActive = false;
+    this.laws.onScene(this.scene);
     if (this.mode === 'play') this.music.play(this.scene.music);
   }
 
@@ -231,12 +261,12 @@ export class Game {
     this.refreshNight();
     this.persist();
     this.hotel.close();
-    this.hud.setCarry(d);
+    this.showCarry();
     this.sfx.clockTick();
     this.sfx.digit();
     this.post.params.flash = 0.3;
     this.loadScene('lobby');
-    this.hud.toast(this.dialogue.fill(this.dialogue.get('act2.taken'), { digit: d, time: this.clockText() }), 5);
+    this.hud.toast(this.dialogue.fill(this.dialogue.get('act2.taken'), { digit: this.digitOf(d), time: this.clockText() }), 5);
   }
 
   returnDigit(n) {
@@ -248,15 +278,16 @@ export class Game {
     s.returned[n] = (s.returned[n] || 0) + 1;
     const thanks = this.items.collect(s, `r${n}_dank`);
     this.persist();
-    this.hud.setCarry(null);
+    this.showCarry();
     this.sfx.gate();
     this.post.params.flash = 0.5;
-    this.hud.toast(this.dialogue.fill(this.dialogue.get('act2.returned'), { digit: n }), 5);
+    this.hud.toast(this.dialogue.fill(this.dialogue.get('act2.returned'), { digit: this.digitOf(n) }), 5);
     if (thanks) setTimeout(() => this.hud.toast(`Gefunden: ${thanks.name}`, 3.5), 5200);
   }
 
   placeAt(spawn, flipped = false) {
     this.player.place(spawn.pos, spawn.yaw, flipped);
+    this.fallUpActive = false;
     this.player.gravityScale = 1;
     this.player.terminal = PLAYER.terminal;
     this.eyeSmooth = null;
@@ -303,7 +334,7 @@ export class Game {
     if (r.i <= 0) {
       this.rewinding = null;
       this.rewindBuf = [];
-      this.rewindCd = REWIND.cooldown;
+      this.rewindCd = this.upgrades.has(this.save, 'spieluhr') ? 12 : REWIND.cooldown;
       this.eyeSmooth = null;
       if (this.scene.onRewind) this.scene.onRewind();
     }
@@ -321,7 +352,12 @@ export class Game {
   talk(lines, speaker, onDone = null) {
     if (!lines || !lines.length) return;
     this.persist();
-    this.dlg.open(lines, speaker, onDone);
+    const resident = !this.cutscene && speaker !== this.dialogue.get('portier.name');
+    const shown = resident ? this.laws.transformLines(lines, speaker) : lines;
+    this.dlg.open(shown, speaker, () => {
+      if (resident) this.lastSaid = lines[lines.length - 1];
+      if (onDone) onDone();
+    });
   }
 
   // slot = Tür im Flur (1–10); wohin sie führt, bestimmt die Nacht
@@ -331,6 +367,20 @@ export class Game {
       this.sfx.deny();
       this.hud.toast(lockedDoorLine(this.roomsData, slot));
       return;
+    }
+    const s = this.save;
+    s.doorCount = (s.doorCount || 0) + 1;
+    if (this.laws.is('tenthDoor')) {
+      if (s.doorCount % 10 === 0) {
+        this.persist();
+        this.transition.run(() => {
+          this.loadScene('lobby');
+          this.placeAt(LOBBY_SPAWN);
+          this.hud.toast(this.dialogue.get('law.tenthDoor'), 4.5);
+        });
+        return;
+      }
+      setTimeout(() => this.hud.toast(this.dialogue.fill(this.dialogue.get('law.doorCount'), { n: s.doorCount }), 3), 1500);
     }
     this.enterRoom(room);
   }
@@ -347,6 +397,7 @@ export class Game {
       this.resetClarity();
       if (this.scene.onEnter) this.scene.onEnter();
       if (this.isFaded(i)) this.hud.toast(this.dialogue.get('act2.fadedToast'), 4.5);
+      if (this.night.weather && !this.scene.noWeather) setTimeout(() => this.hud.toast(this.dialogue.get(`weather.${this.night.weather}`), 4), 1800);
     });
   }
 
@@ -357,7 +408,7 @@ export class Game {
       // Aufwachen beendet die Nacht: neue Türen, neues Traumgesetz
       this.save.nights++;
       this.refreshNight();
-      this.laws.set(this.night.law);
+      this.laws.set(this.night.laws);
       this.loadScene('lobby');
       this.placeAt(LOBBY_WAKE);
       this.resetClarity();
@@ -396,14 +447,16 @@ export class Game {
   takeDigit(n, text = null, ability = null) {
     if (this.save.carrying) return;
     if (ability && unlockAbility(this.save, ability)) {
-      const key = ability === 'rewind' ? 'rewind.unlock' : ability === 'talk' ? 'talk.unlock' : `ability.${ability}`;
+      const key = ability === 'rewind' ? 'rewind.unlock' : ability === 'talk' ? 'talk.unlock' : ability === 'fallUp' ? 'fallUp.unlock' : `ability.${ability}`;
       setTimeout(() => this.hud.toast(this.dialogue.get(key), 5), 4200);
     }
     this.save.carrying = n;
     this.persist();
     this.sfx.digit();
-    this.hud.setCarry(n);
+    this.showCarry();
     this.post.params.flash = 0.35;
+    // In Neuem Spiel+ gehört eine andere Ziffer zum Zimmer: dann ein neutraler Satz
+    if (this.digitOf(n) !== n) text = this.dialogue.fill(this.dialogue.get('ng.digitTake'), { digit: this.digitOf(n) });
     this.hud.toast(text || this.dialogue.get('room1.digitTake'), 4.5);
     this.toastOnce('carryHint', 'Bring die Ziffer zur Uhr in der Lobby. Die leuchtende Tür im Zimmer führt zurück.');
   }
@@ -414,12 +467,14 @@ export class Game {
       const d = insertDigit(this.save);
       if (!d) return;
       this.persist();
-      this.hud.setCarry(null);
+      this.showCarry();
       this.scene.updateClock && this.scene.updateClock();
       this.sfx.digit();
+      // Die zwölfte Ziffer: Akt III
+      if (this.save.clockDigits.length >= 12 && !this.save.flags.act3) { this.startAct3(); return; }
       setTimeout(() => this.sfx.clockTick(), 600);
       this.post.params.flash = 0.25;
-      this.hud.toast(book.fill(book.get('clock.insert'), { digit: d, time: this.clockText() }), 4.5);
+      this.hud.toast(book.fill(book.get('clock.insert'), { digit: this.digitOf(d), time: this.clockText() }), 4.5);
       setTimeout(() => {
         const lines = book.get(`portier.afterDigit.${d}`);
         if (lines && this.mode === 'play' && this.sceneName === 'lobby' && !this.dlg.active) {
@@ -443,6 +498,7 @@ export class Game {
   }
 
   collectSand(n) {
+    if (this.upgrades.has(this.save, 'sandsieb')) n += 1;
     this.save.sand += n;
     this.save.stats.sandTotal += n;
     this.clarity.add(CLARITY.sandGain);
@@ -505,6 +561,128 @@ export class Game {
     this.post.resize(w, h, this.renderScale || 0.85);
   }
 
+  // ---------- Akt III: die zwölfte Ziffer ----------
+  startAct3() {
+    if (this.scene.playAct3) this.scene.playAct3();
+    else { this.save.flags.act3 = true; this.save.flags.door13 = true; this.persist(); }
+  }
+
+  // ---------- Fähigkeit: Nach oben fallen (F) ----------
+  nearFallSpot() {
+    const spots = this.scene.fallSpots || [];
+    const f = this.player.feetWorld();
+    return spots.find((p) => Math.hypot(f[0] - p[0], f[2] - p[2]) < 1.6 && Math.abs(f[1] - p[1]) < 1.4);
+  }
+  fallUp() {
+    const pl = this.player;
+    if (!hasAbility(this.save, 'fallUp') || this.uiBlocking()) return;
+    if (this.fallUpActive && !pl.flipped) this.fallUpActive = false;
+    if (this.fallUpActive) {
+      // zurückfallen: geht überall
+      pl.flip();
+      this.fallUpActive = false;
+    } else {
+      if (pl.flipped || !this.nearFallSpot()) { this.sfx.deny(); this.toastOnce('fallUpHint', this.dialogue.get('fallUp.hint')); return; }
+      pl.flip();
+      this.fallUpActive = true;
+      this.fallUpAir = 0;
+      if (this.scene.onFallUp) this.scene.onFallUp();
+    }
+    pl.vel[1] = Math.min(pl.vel[1], 0);
+    this.eyeSmooth = null;
+    this.sfx.fallUp();
+    this.post.params.flash = 0.35;
+    this.startRollTween();
+  }
+  updateFallUp(dt) {
+    if (!this.fallUpActive) return;
+    const pl = this.player;
+    if (!pl.flipped) { this.fallUpActive = false; return; }
+    this.fallUpAir = pl.onGround ? 0 : this.fallUpAir + dt;
+    // Wer zu lange nach oben fällt, ohne irgendwo anzukommen, fällt sanft zurück
+    if (this.fallUpAir > FALLUP.maxAir) {
+      pl.flip();
+      this.fallUpActive = false;
+      this.eyeSmooth = null;
+      this.startRollTween();
+      this.hud.toast(this.dialogue.get('fallUp.tooFar'), 3.5);
+    }
+  }
+
+  // ---------- Neues Spiel+ („Noch eine Nacht“) ----------
+  newGamePlus() {
+    const s = this.save;
+    s.run = (s.run || 1) + 1;
+    s.clockDigits = [];
+    s.clockOffset = 0;
+    s.carrying = null;
+    s.returnDigit = null;
+    s.flags.act3 = false;
+    s.flags.door13 = false;
+    s.flags.r9_archiv = false;
+    // Die Ziffern fliehen erneut, in andere Zimmer
+    const rand = mulberry32((s.seed ^ (s.run * 7919)) >>> 0);
+    const digits = Array.from({ length: 12 }, (_, i) => i + 1);
+    for (let i = digits.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [digits[i], digits[j]] = [digits[j], digits[i]]; }
+    s.digitMap = {};
+    digits.forEach((d, i) => { s.digitMap[i + 1] = d; });
+    s.nights++;
+    s.flags.ngGreet = false;
+    this.refreshNight();
+    this.laws.set(this.night.laws);
+    this.persist();
+    this.loadScene('lobby');
+    this.placeAt(LOBBY_WAKE);
+    this.showCarry();
+    this.hud.toast(this.dialogue.fill(this.dialogue.get('ng.start'), { run: s.run }), 5);
+    setTimeout(() => this.announceLaw(), 2200);
+  }
+
+  // Kompass (Ausbau): zeigt zitternd zum nächsten fehlenden Fundstück im Zimmer
+  updateCompass(t) {
+    const on = this.mode === 'play' && this.scene.roomNo && this.upgrades.has(this.save, 'kompass') && this.scene.whisperTargets && !this.uiBlocking();
+    if (!on) { this.hud.setCompass(null); return; }
+    const e = this.cam.pos;
+    let best = null, bd = Infinity;
+    for (const p of this.scene.whisperTargets()) {
+      const d = Math.hypot(p[0] - e[0], p[2] - e[2]);
+      if (d < bd) { bd = d; best = p; }
+    }
+    if (!best) { this.hud.setCompass(null); return; }
+    const f = this.player.forwardWorld();
+    const a = Math.atan2(best[0] - e[0], -(best[2] - e[2])) - Math.atan2(f[0], -f[2]);
+    this.hud.setCompass(a + Math.sin(t * 23) * 0.12 + Math.sin(t * 7.1) * 0.08);
+  }
+
+  // Briefkasten (Ausbau): einmal pro Nacht ein Brief von dir an dich
+  openLetter() {
+    const s = this.save;
+    if (s.letterNight === s.nights) { this.hud.toast(this.dialogue.get('letter.empty'), 3); return; }
+    s.letterNight = s.nights;
+    s.sand += 3;
+    this.hud.setSand(s.sand, true);
+    this.persist();
+    this.sfx.pickup();
+    const lines = this.dialogue.get('letter.lines');
+    this.hud.toast(lines[s.nights % lines.length], 5.5);
+  }
+
+  // ---------- Händler und 03:33 ----------
+  buyFromMerchant(id) {
+    const offer = (this.data.items.merchant || []).find((m) => m.id === id);
+    if (!offer || this.save.items[id] || this.save.sand < offer.price) { this.sfx.deny(); return; }
+    this.save.sand -= offer.price;
+    this.hud.setSand(this.save.sand, true);
+    this.collectItem(id);
+    this.sfx.tinyBell();
+    this.hotel.render();
+  }
+  is0333() {
+    if (this.save.debug0333) return true;
+    const d = new Date();
+    return d.getHours() === 3 && d.getMinutes() === 33;
+  }
+
   // ---------- Debug ----------
   debugGoto(name, where) {
     if (this.mode !== 'play') return;
@@ -525,10 +703,20 @@ export class Game {
   debugNextNight() {
     this.save.nights++;
     this.refreshNight();
-    this.laws.set(this.night.law);
+    this.laws.set(this.night.laws);
     if (this.sceneName === 'lobby') this.loadScene('lobby');
     this.persist();
     this.announceLaw();
+  }
+  debugAct3() {
+    this.save.clockDigits = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
+    this.save.carrying = 12;
+    this.save.flags.act2 = true;
+    this.showCarry();
+    this.refreshNight();
+    this.persist();
+    if (this.sceneName !== 'lobby') this.debugGoto('lobby');
+    this.hud.toast('Elf Ziffern eingesetzt, die zwölfte in der Hand. An die Uhr damit.');
   }
   debugReset() {
     clearSave();
@@ -559,6 +747,9 @@ export class Game {
       pl.pitch -= inp.mdy * sens;
       pl.pitch = Math.max(-1.52, Math.min(1.52, pl.pitch));
     }
+    this.laws.noteLook(inp.mdx, inp.mdy, dt);
+    const ts = this.mode === 'play' && this.scene.roomNo ? this.laws.timeScale() : 1;
+    this.sceneTime += dt * ts;
 
     // Bewegung
     if (this.mode === 'play') {
@@ -573,6 +764,7 @@ export class Game {
       };
       move.speedMul = this.laws.speedMul(move.fz);
       pl.canFloat = hasAbility(this.save, 'float');
+      pl.floatMax = this.upgrades.has(this.save, 'haengematte') ? 4.5 : 3;
       pl.lawGravity = this.laws.gravityMul();
       const wasGround = pl.onGround;
       const info = movePlayer(pl, move, dt, this.scene.getColliders(pl.flipped));
@@ -585,24 +777,29 @@ export class Game {
       }
       if (info.landed && info.landSpeed > 4) this.sfx.land();
       this.save.playTime += dt;
+      this.updateFallUp(dt);
     }
 
     // Kamera
     this.updateCamera(dt, t);
 
     // Szene
-    this.scene.update(dt, t, this.cam);
+    this.scene.update(dt * ts, this.sceneTime, this.cam);
 
     // Interaktion
     this.target = null;
     if (this.mode === 'play' && !this.uiBlocking()) this.target = this.findTarget();
     let lbl = this.target ? (typeof this.target.label === 'function' ? this.target.label() : this.target.label) : null;
     if (!lbl && this.mode === 'play' && !this.uiBlocking() && this.scene.idlePrompt) lbl = this.scene.idlePrompt();
+    if (!lbl && this.mode === 'play' && !this.uiBlocking() && hasAbility(this.save, 'fallUp')) {
+      if (this.fallUpActive) lbl = this.dialogue.get('fallUp.back');
+      else if (!this.player.flipped && this.nearFallSpot()) lbl = this.dialogue.get('fallUp.label');
+    }
     this.hud.setPrompt(lbl);
 
     // Klarheit
     if (this.mode === 'play' && this.scene.drainsClarity && !this.uiBlocking()) {
-      if (this.clarity.update(dt * (this.scene.clarityScale ?? 1))) this.wake('clarity');
+      if (this.clarity.update(dt * ts * (this.scene.clarityScale ?? 1))) this.wake('clarity');
     }
     const P = this.post.params;
     const c = this.scene.drainsClarity ? this.clarity.ratio : 1;
@@ -622,6 +819,8 @@ export class Game {
     P.edgeBlur = this.baseEdgeBlur;
     this.laws.modifyPost(P);
     this.laws.update(dt);
+    this.weather.update(dt);
+    this.updateCompass(t);
 
     this.transition.update(dt);
     this.dlg.update(dt);
@@ -655,6 +854,7 @@ export class Game {
     }
     if (this.menus.pauseOpen) return;
     if (inp.hit('KeyR') && !this.uiBlocking() && hasAbility(this.save, 'rewind')) this.startRewind();
+    if (inp.hit('KeyF') && !this.uiBlocking()) this.fallUp();
     if (inp.hit('KeyQ') && !this.uiBlocking()) {
       if (this.scene.onBlink) this.scene.onBlink();
       else if (hasAbility(this.save, 'blink')) this.doBlink();
@@ -707,7 +907,7 @@ export class Game {
     const rm = this.save.settings.reduceMotion;
     const bob = rm || !pl.onGround ? 0 : Math.sin(this.bobPhase) * 0.035;
     // weiches Treppensteigen
-    const eyeG = pl.pos[1] + PLAYER.eye;
+    const eyeG = pl.pos[1] + PLAYER.eye * this.laws.eyeScale();
     if (this.eyeSmooth === null || Math.abs(this.eyeSmooth - eyeG) > 1.2) this.eyeSmooth = eyeG;
     this.eyeSmooth += (eyeG - this.eyeSmooth) * Math.min(1, dt * 14);
     const eye = pl.toWorld([pl.pos[0], this.eyeSmooth + bob, pl.pos[2]]);
@@ -731,7 +931,7 @@ export class Game {
     const env = this.scene.env();
     env.time = t;
     env.wobbleScale = this.save.settings.reduceMotion ? 0 : 1;
-    if (this.mode === 'play') this.laws.modifyEnv(env, this.player);
+    if (this.mode === 'play') { this.laws.modifyEnv(env, this.player); this.weather.modifyEnv(env); }
     if (this.scene.roomNo && this.isFaded(this.scene.roomNo) && !this.scene.noFade) this.fadeEnv(env);
     if (this.scene.envOverride) this.scene.envOverride(env);
     let held = null;
@@ -743,7 +943,7 @@ export class Game {
       held = [this.heldDraw];
     }
     this.post.begin();
-    const extra = this.mode === 'play' ? this.laws.extraDrawables() : [];
+    const extra = this.mode === 'play' ? this.laws.extraDrawables().concat(this.weather.drawables()) : [];
     this.renderer.drawScene(extra.length ? this.scene.drawables.concat(extra) : this.scene.drawables, this.cam, env, held);
     this.post.end(t, this.canvas.width, this.canvas.height);
   }

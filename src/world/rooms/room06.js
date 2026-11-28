@@ -7,7 +7,7 @@ import { Geo, BOX, cyl, cone, sphere, torus, grid } from '../../core/geometry.js
 import { T, compose } from '../../core/math.js';
 import { mulberry32 } from '../../core/rng.js';
 import { Scene } from '../scene.js';
-import { kitTextures, addItems, addSand, addDigit, exitDoorGeo, faceBillboards, wrapPlayer, addReturnSpot, addThing } from '../roomKit.js';
+import { kitTextures, addItems, addSand, addDigit, exitDoorGeo, faceBillboards, wrapPlayer, addReturnSpot, addThing, digitText } from '../roomKit.js';
 import { buildUmbrellaWomanGeo } from '../../npc/umbrellaWoman.js';
 
 const WRAP = 150, AMP = 0.6;
@@ -128,7 +128,7 @@ export function buildRoom06(game) {
   const digit = addDigit(scene, kit, 6, digitPos, ['#5a2a08', '#ffe0a0'], 'warm', 0.3);
   const digitAvailable = () => !game.save.carrying && !game.save.clockDigits.includes(6);
   scene.interact({
-    pos: digitPos, r: 0.6, range: 2.8, label: 'E – Ziffer 6 nehmen', enabled: () => digitAvailable() && !scene.cutsceneRunning,
+    pos: digitPos, r: 0.6, range: 2.8, label: `E – Ziffer ${digitText(6)} nehmen`, enabled: () => digitAvailable() && !scene.cutsceneRunning,
     use: () => {
       game.takeDigit(6, game.dialogue.get('room6.digitTake'), 'rewind');
       if (!game.save.flags.act2) setTimeout(startTwist, 1800);

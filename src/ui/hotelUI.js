@@ -14,6 +14,8 @@ export class HotelUI {
       if (e.target.closest('.close')) { this.close(); return; }
       const b = e.target.closest('button[data-buy]');
       if (b && this.game) this.game.buyUpgrade(b.dataset.buy);
+      const mb = e.target.closest('button[data-merchant]');
+      if (mb && this.game) this.game.buyFromMerchant(mb.dataset.merchant);
       const tk = e.target.closest('button[data-take]');
       if (tk && this.game) this.game.takeFromClock(Number(tk.dataset.take));
     });
@@ -29,7 +31,7 @@ export class HotelUI {
 
   render() {
     const g = this.game;
-    this.el.innerHTML = this.mode === 'guestbook' ? this.guestbook(g) : this.mode === 'clock' ? this.clock(g) : this.upgrades(g);
+    this.el.innerHTML = this.mode === 'guestbook' ? this.guestbook(g) : this.mode === 'clock' ? this.clock(g) : this.mode === 'merchant' ? this.merchant(g) : this.upgrades(g);
   }
 
   upgrades(g) {
@@ -57,7 +59,7 @@ export class HotelUI {
     const cards = s.clockDigits.map((n) => {
       const room = g.roomsData.rooms[String(n)];
       return `<div class="card up"><div class="rar">Zimmer ${n}</div><div class="name">${esc(room ? room.name : '')}</div>
-        <div class="desc">${g.isFaded(n) ? 'verblasst' : 'still'}</div><button data-take="${n}">Ziffer ${n} herausnehmen</button></div>`;
+        <div class="desc">${g.isFaded(n) ? 'verblasst' : 'still'}</div><button data-take="${n}">Ziffer ${g.digitOf(n)} herausnehmen</button></div>`;
     }).join('');
     return `<div class="book">
       <div class="head"><div><h2>${esc(d.get('act2.clockTitle'))}</h2><p class="sub">${esc(d.get('act2.clockSub'))}</p></div>
@@ -65,18 +67,36 @@ export class HotelUI {
       <div class="grid">${cards}</div><p class="foot">E oder Esc zum Schließen</p></div>`;
   }
 
+  merchant(g) {
+    const s = g.save, d = g.dialogue;
+    const offers = (g.data.items.merchant || []).map((m) => {
+      const it = g.items.get(m.id);
+      if (!it) return '';
+      const own = !!s.items[m.id];
+      const can = !own && s.sand >= m.price;
+      return `<div class="card up ${own ? 'own' : ''}"><div class="rar">${own ? 'gekauft' : `${m.price} Schlafsand`} · ${esc(it.rarity)}</div>
+        <div class="name">${esc(it.name)}</div><div class="desc">${esc(own ? it.description : it.hint || '')}</div>
+        ${own ? '' : `<button data-merchant="${m.id}" ${can ? '' : 'disabled'}>${can ? 'Tauschen' : 'Zu wenig Schlafsand'}</button>`}</div>`;
+    }).join('');
+    return `<div class="book">
+      <div class="head"><div><h2>${esc(d.get('merchant.title'))}</h2><p class="sub">${esc(d.get('merchant.sub'))}</p></div>
+        <div class="stats"><span>Schlafsand <b>${s.sand}</b></span><button class="close" title="Schließen">×</button></div></div>
+      <div class="grid">${offers}</div><p class="foot">${esc(d.get('merchant.foot'))} · E oder Esc zum Schließen</p></div>`;
+  }
+
   guestbook(g) {
     const s = g.save;
     const hours = Math.floor(s.playTime / 3600), mins = Math.floor((s.playTime % 3600) / 60);
     const rows = [
       ['Nächte', s.nights],
+      ...((s.run || 1) > 1 ? [['Durchgang', s.run]] : []),
       ['Uhrzeit in der Lobby', formatClock(g.clockMinutes())],
       ['Ziffern an der Uhr', `${s.clockDigits.length} von 12`],
       ['Fundstücke', `${g.items.count(s)} von ${g.items.total()}`],
       ['Lore-Fragmente', `${Object.keys(s.lore).length}`],
       ['Schlafsand gesammelt', s.stats.sandTotal],
       ['Ausbauten', `${Object.keys(s.upgrades).length} von ${g.upgrades.list.length}`],
-      ['Fähigkeiten', [s.abilities.float && 'Schweben', s.abilities.blink && 'Blinzeln', s.abilities.rewind && 'Zurückspulen', s.abilities.talk && 'Mit Dingen reden'].filter(Boolean).join(', ') || '–'],
+      ['Fähigkeiten', [s.abilities.float && 'Schweben', s.abilities.blink && 'Blinzeln', s.abilities.rewind && 'Zurückspulen', s.abilities.talk && 'Mit Dingen reden', s.abilities.fallUp && 'Nach oben fallen'].filter(Boolean).join(', ') || '–'],
       ['Zurückgegeben', s.returns || 0],
       ['Zeit im Hotel', hours ? `${hours} h ${mins} min` : `${mins} min`],
     ];

@@ -8,6 +8,8 @@ export class Hud {
     this.carry = document.getElementById('carry');
     this.sand = document.getElementById('sand');
     this.fps = document.getElementById('fps');
+    this.compass = document.getElementById('compass');
+    this.needle = this.compass ? this.compass.querySelector('i') : null;
     this.queue = [];
     this.toastTimer = 0;
     this._prompt = null;
@@ -41,6 +43,12 @@ export class Hud {
       void this.sand.offsetWidth;
       this.sand.classList.add('pulse');
     }
+  }
+  // Winkel in Bogenmaß relativ zur Blickrichtung, oder null zum Ausblenden
+  setCompass(a) {
+    if (!this.compass) return;
+    this.compass.classList.toggle('on', a !== null);
+    if (a !== null) this.needle.style.transform = `rotate(${a}rad)`;
   }
   setFps(text) {
     this.fps.classList.toggle('hidden', !text);

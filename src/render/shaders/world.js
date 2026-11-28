@@ -11,6 +11,7 @@ uniform float uTime;
 uniform float uWobble;
 uniform float uRain;
 uniform vec3 uRainOrigin;
+uniform vec3 uRainVel;
 uniform float uTerrain;
 out vec3 vWPos;
 // Dünen (gleiche Formel wie dune() in room06.js)
@@ -26,9 +27,9 @@ void main() {
   if (uRain > 0.0) {
     // Regen: aNrm trägt den Mittelpunkt des Tropfens, der sich um die Kamera herum wiederholt
     vec3 c = aNrm;
-    c.x = mod(c.x - uRainOrigin.x + uTime * uRain, 44.0) - 22.0 + uRainOrigin.x;
-    c.y = mod(c.y - uRainOrigin.y - uTime * 1.2, 18.0) - 9.0 + uRainOrigin.y;
-    c.z = mod(c.z - uRainOrigin.z, 44.0) - 22.0 + uRainOrigin.z;
+    c.x = mod(c.x - uRainOrigin.x + uTime * uRainVel.x, 44.0) - 22.0 + uRainOrigin.x;
+    c.y = mod(c.y - uRainOrigin.y + uTime * uRainVel.y, 18.0) - 9.0 + uRainOrigin.y;
+    c.z = mod(c.z - uRainOrigin.z + uTime * uRainVel.z, 44.0) - 22.0 + uRainOrigin.z;
     wp = vec4(c + aPos, 1.0);
     nrm = vec3(0.0, 1.0, 0.0);
   } else {

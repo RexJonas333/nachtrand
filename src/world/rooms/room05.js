@@ -8,7 +8,7 @@ import { T, compose } from '../../core/math.js';
 import { mulberry32 } from '../../core/rng.js';
 import { drawSign } from '../../core/textures.js';
 import { Scene } from '../scene.js';
-import { kitTextures, addItems, addSand, addDigit, exitDoorGeo, faceBillboards, wrapPlayer, addReturnSpot, addThing } from '../roomKit.js';
+import { kitTextures, addItems, addSand, addDigit, exitDoorGeo, faceBillboards, wrapPlayer, addReturnSpot, addThing, digitText } from '../roomKit.js';
 import { buildSchattenmannGeo } from '../../npc/residents.js';
 import { UmbrellaWoman } from '../../npc/umbrellaWoman.js';
 
@@ -188,7 +188,7 @@ export function buildRoom05(game) {
   const digit = addDigit(scene, kit, 5, digitPos, ['#4a3a10', '#fff2c0'], 'warm', 0.3);
   const digitAvailable = () => !game.save.carrying && !game.save.clockDigits.includes(5);
   scene.interact({
-    pos: digitPos, r: 0.6, range: 2.8, label: 'E – Ziffer 5 nehmen', enabled: digitAvailable,
+    pos: digitPos, r: 0.6, range: 2.8, label: `E – Ziffer ${digitText(5)} nehmen`, enabled: digitAvailable,
     use: () => game.takeDigit(5, game.dialogue.get('room5.digitTake'), 'blink'),
   });
 

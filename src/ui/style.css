@@ -169,7 +169,7 @@ button { font-family: var(--serif); }
 .guest .sig span { font-family: "Segoe Script", "Brush Script MT", cursive; font-size: 20px; color: #2b1f14; }
 
 /* Debug und Fehler */
-#debug { position: fixed; right: 10px; bottom: 10px; background: rgba(10, 10, 20, 0.9); border: 1px solid #446; padding: 10px; display: grid; gap: 5px; font: 12px monospace; z-index: 10; }
+#debug { position: fixed; right: 10px; bottom: 10px; background: rgba(10, 10, 20, 0.9); border: 1px solid #446; padding: 10px; display: grid; gap: 5px; font: 12px monospace; z-index: 10; max-height: 92vh; overflow-y: auto; grid-template-columns: 1fr 1fr; }
 #debug h4 { margin: 0 0 4px; color: #9cf; }
 #debug button { font: 12px monospace; background: #223; color: #cde; border: 1px solid #446; padding: 4px 8px; cursor: pointer; text-align: left; }
 #debug button:hover { background: #335; }
@@ -178,3 +178,11 @@ button { font-family: var(--serif); }
 #error .small { opacity: 0.6; font-size: 14px; }
 
 @media (max-width: 720px) { .cards { grid-template-columns: repeat(2, 1fr); } }
+
+/* Kompass (Ausbau): zittert zum nächsten fehlenden Fundstück */
+#compass { position: absolute; left: 50%; bottom: 34px; width: 46px; height: 46px; margin-left: -23px; border-radius: 50%;
+  border: 1px solid rgba(240, 215, 160, 0.45); background: radial-gradient(circle, rgba(30, 20, 10, 0.5), rgba(30, 20, 10, 0.15));
+  opacity: 0; transition: opacity 0.6s; pointer-events: none; }
+#compass.on { opacity: 0.85; }
+#compass i { position: absolute; left: 21px; top: 5px; width: 4px; height: 18px; border-radius: 2px;
+  background: linear-gradient(#e0574a, #a8322a); transform-origin: 2px 18px; }
