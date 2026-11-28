@@ -1,0 +1,118 @@
+// Klangeffekte, alle synthetisch und weich.
+import { midi } from './engine.js';
+
+export class Sfx {
+  constructor(audio) { this.A = audio; this._charge = null; }
+  get ok() { return this.A.ready; }
+
+  tone(freq, dur, vol, type = 'sine', wet = 0.4, when = 0, attack = 0.01) {
+    const ctx = this.A.ctx, t = ctx.currentTime + when;
+    const o = ctx.createOscillator(); o.type = type; o.frequency.value = freq;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(vol, t + attack);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g).connect(this.A.out(this.A.sfx, wet));
+    o.start(t); o.stop(t + dur + 0.05);
+    return o;
+  }
+
+  // Glocke ohne Klöppel: tief, gedämpft, hallt zu lange nach
+  bell() {
+    if (!this.ok) return;
+    [[1, 0.22], [2.76, 0.07], [5.4, 0.03], [0.5, 0.1]].forEach(([m, v]) => this.tone(98 * m, 7.5, v, 'sine', 0.9, 0, 0.04));
+  }
+  pickup() {
+    if (!this.ok) return;
+    this.tone(midi(84), 1.2, 0.08, 'sine', 0.6);
+    this.tone(midi(91), 1.6, 0.06, 'sine', 0.6, 0.09);
+  }
+  sand() {
+    if (!this.ok) return;
+    this.tone(midi(96 + Math.floor(Math.random() * 5)), 0.5, 0.03, 'sine', 0.5);
+  }
+  digit() {
+    if (!this.ok) return;
+    [64, 71, 76, 80, 83].forEach((n, i) => this.tone(midi(n), 4, 0.06, 'triangle', 0.8, i * 0.12, 0.05));
+  }
+  clockTick() {
+    if (!this.ok) return;
+    this.tone(1800, 0.06, 0.05, 'square', 0.3);
+    this.tone(1200, 0.08, 0.04, 'square', 0.3, 0.35);
+  }
+  ui() {
+    if (!this.ok) return;
+    this.tone(midi(79), 0.25, 0.03, 'sine', 0.3);
+  }
+  deny() {
+    if (!this.ok) return;
+    this.tone(midi(55), 0.5, 0.05, 'triangle', 0.4);
+    this.tone(midi(54), 0.6, 0.04, 'triangle', 0.4, 0.12);
+  }
+  step(soft = 1) {
+    if (!this.ok) return;
+    const ctx = this.A.ctx, t = ctx.currentTime;
+    const n = ctx.createBufferSource(); n.buffer = this.A.noiseBuffer(2);
+    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 380 + Math.random() * 160;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(0.06 * soft, t + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
+    n.connect(lp).connect(g).connect(this.A.out(this.A.sfx, 0.15));
+    n.start(t, Math.random()); n.stop(t + 0.2);
+  }
+  land() {
+    if (!this.ok) return;
+    this.step(2);
+    this.tone(70, 0.4, 0.06, 'sine', 0.3);
+  }
+  // Tinten-Übergang
+  ink() {
+    if (!this.ok) return;
+    const ctx = this.A.ctx, t = ctx.currentTime;
+    const o = ctx.createOscillator(); o.type = 'sine';
+    o.frequency.setValueAtTime(110, t); o.frequency.exponentialRampToValueAtTime(55, t + 1.6);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.12, t + 0.6);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 2.2);
+    o.connect(g).connect(this.A.out(this.A.sfx, 0.9));
+    o.start(t); o.stop(t + 2.3);
+  }
+  // Ansteigender Ton, während man nach oben schaut
+  chargeStart() {
+    if (!this.ok || this._charge) return;
+    const ctx = this.A.ctx, t = ctx.currentTime;
+    const o = ctx.createOscillator(); o.type = 'sine';
+    o.frequency.setValueAtTime(220, t); o.frequency.linearRampToValueAtTime(660, t + 2);
+    const o2 = ctx.createOscillator(); o2.type = 'sine';
+    o2.frequency.setValueAtTime(331, t); o2.frequency.linearRampToValueAtTime(990, t + 2);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.05, t + 1.8);
+    const out = this.A.out(this.A.sfx, 0.7);
+    o.connect(g); o2.connect(g); g.connect(out);
+    o.start(t); o2.start(t);
+    this._charge = { o, o2, g };
+  }
+  chargeStop() {
+    if (!this._charge) return;
+    const { o, o2, g } = this._charge;
+    const t = this.A.ctx.currentTime;
+    g.gain.cancelScheduledValues(t);
+    g.gain.setValueAtTime(g.gain.value, t);
+    g.gain.linearRampToValueAtTime(0, t + 0.3);
+    o.stop(t + 0.35); o2.stop(t + 0.35);
+    this._charge = null;
+  }
+  flip() {
+    if (!this.ok) return;
+    this.chargeStop();
+    const ctx = this.A.ctx, t = ctx.currentTime;
+    const o = ctx.createOscillator(); o.type = 'sine';
+    o.frequency.setValueAtTime(880, t); o.frequency.exponentialRampToValueAtTime(110, t + 2.5);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.08, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 3);
+    o.connect(g).connect(this.A.out(this.A.sfx, 0.9));
+    o.start(t); o.stop(t + 3.1);
+    [76, 83, 88].forEach((n, i) => this.tone(midi(n), 3, 0.04, 'sine', 0.9, i * 0.15));
+  }
+}

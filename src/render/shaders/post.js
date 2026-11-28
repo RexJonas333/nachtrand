@@ -1,0 +1,120 @@
+// Nachbearbeitung: Leuchten (Bloom), Vignette, chromatische Aberration, Randunschärfe,
+// Filmkorn, Klarheits-Lichtring, Tinten-Übergang und weicher Blitz.
+export const FS_VS = `#version 300 es
+out vec2 vUv;
+void main() {
+  vec2 p = vec2(float((gl_VertexID << 1) & 2), float(gl_VertexID & 2));
+  vUv = p;
+  gl_Position = vec4(p * 2.0 - 1.0, 0.0, 1.0);
+}`;
+
+export const BRIGHT_FS = `#version 300 es
+precision highp float;
+in vec2 vUv;
+uniform sampler2D uSrc;
+uniform float uThreshold;
+out vec4 o;
+void main() {
+  vec3 c = texture(uSrc, vUv).rgb;
+  float l = max(c.r, max(c.g, c.b));
+  float k = smoothstep(uThreshold, uThreshold + 0.6, l);
+  o = vec4(c * k, 1.0);
+}`;
+
+export const BLUR_FS = `#version 300 es
+precision highp float;
+in vec2 vUv;
+uniform sampler2D uSrc;
+uniform vec2 uDir;
+out vec4 o;
+void main() {
+  vec3 c = texture(uSrc, vUv).rgb * 0.227;
+  c += texture(uSrc, vUv + uDir * 1.385).rgb * 0.316;
+  c += texture(uSrc, vUv - uDir * 1.385).rgb * 0.316;
+  c += texture(uSrc, vUv + uDir * 3.231).rgb * 0.070;
+  c += texture(uSrc, vUv - uDir * 3.231).rgb * 0.070;
+  o = vec4(c, 1.0);
+}`;
+
+export const COMPOSITE_FS = `#version 300 es
+precision highp float;
+in vec2 vUv;
+uniform sampler2D uScene;
+uniform sampler2D uBloom;
+uniform float uBloomStrength;
+uniform float uTime;
+uniform float uAberration;
+uniform float uEdgeBlur;
+uniform float uGrain;
+uniform float uVignette;
+uniform float uClarity;
+uniform float uClarityPulse;
+uniform float uRingStrength;
+uniform vec3 uRingColor;
+uniform float uInk;
+uniform vec3 uInkColor;
+uniform float uFlash;
+uniform vec3 uFlashColor;
+uniform float uDesat;
+uniform float uExposure;
+uniform vec2 uAspect;
+out vec4 o;
+
+float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+float noise(vec2 p) {
+  vec2 i = floor(p), f = fract(p);
+  f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y);
+}
+float fbm(vec2 p) {
+  float v = 0.0, a = 0.5;
+  for (int i = 0; i < 5; i++) { v += a * noise(p); p *= 2.03; a *= 0.5; }
+  return v;
+}
+
+void main() {
+  vec2 c = vUv - 0.5;
+  vec2 ca = c * uAspect;
+  float r = length(ca);
+  vec3 col;
+  if (uAberration > 0.0) {
+    vec2 off = c * uAberration * r;
+    col = vec3(texture(uScene, vUv + off).r, texture(uScene, vUv).g, texture(uScene, vUv - off).b);
+  } else {
+    col = texture(uScene, vUv).rgb;
+  }
+  float blurAmt = uEdgeBlur * smoothstep(0.5, 0.95, r) + (1.0 - uClarity) * 0.6 * smoothstep(0.1, 0.7, r);
+  if (blurAmt > 0.001) {
+    vec3 acc = col;
+    for (int i = 1; i <= 4; i++) {
+      float s = float(i) * 0.006 * blurAmt;
+      acc += texture(uScene, vUv - c * s).rgb;
+    }
+    col = acc / 5.0;
+  }
+  col += texture(uBloom, vUv).rgb * uBloomStrength;
+  // Filmisches Tonemapping (ACES-Näherung): Lichter laufen weich aus statt auszubrennen
+  col *= uExposure;
+  col = (col * (2.51 * col + 0.03)) / (col * (2.43 * col + 0.59) + 0.14);
+  // Klarheit: niedrige Klarheit entsättigt
+  float l = dot(col, vec3(0.299, 0.587, 0.114));
+  col = mix(col, vec3(l), uDesat);
+  // Vignette
+  col *= mix(1.0, smoothstep(0.95, 0.25, r), uVignette);
+  // Klarheits-Lichtring am Bildrand
+  float ring = smoothstep(0.58, 0.76, r) * (1.0 - smoothstep(0.76, 0.98, r));
+  col += uRingColor * ring * uRingStrength * (0.015 + 0.075 * uClarity) * (1.0 + uClarityPulse);
+  // Filmkorn
+  col += (hash(vUv * 917.0 + fract(uTime * 7.13)) - 0.5) * uGrain;
+  // Blitz
+  col = mix(col, uFlashColor, clamp(uFlash, 0.0, 1.0));
+  // Tinten-Übergang
+  if (uInk > 0.001) {
+    float n = fbm(ca * 3.2 + vec2(uTime * 0.05, -uTime * 0.04));
+    float t = uInk * 1.35 - 0.2;
+    float m = smoothstep(n - 0.12, n + 0.02, t + r * 0.25);
+    vec3 inkCol = uInkColor * (0.8 + 0.4 * n);
+    col = mix(col, inkCol, m);
+  }
+  o = vec4(col, 1.0);
+}`;

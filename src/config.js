@@ -1,0 +1,26 @@
+// Zentrale Einstellungen
+export const VERSION = '0.1.0';
+export const DEBUG = true; // Debug-Menü (F9). Für die Veröffentlichung auf false setzen.
+export const SAVE_KEY = 'nachtrand.save';
+export const SAVE_VERSION = 1;
+
+export const PLAYER = {
+  radius: 0.35,
+  height: 1.75,
+  eye: 1.62,
+  walk: 4.2,
+  run: 6.6,
+  jump: 5.2,
+  gravity: 14,
+  terminal: 22,
+  stepHeight: 0.52,
+};
+
+export const CLOCK_START_MIN = 3 * 60 + 33; // 03:33
+export const CLOCK_STEP_MIN = 12;
+export const CLARITY = { max: 100, drain: 0.2, sandGain: 5 };
+export const QUALITY = {
+  niedrig: { scale: 0.6, bloom: false, edgeBlur: 0 },
+  mittel: { scale: 0.85, bloom: true, edgeBlur: 0.5 },
+  hoch: { scale: 1.0, bloom: true, edgeBlur: 0.7 },
+};

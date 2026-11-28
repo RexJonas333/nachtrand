@@ -1,0 +1,34 @@
+// Debug-Menü (F9). Nur aktiv, wenn DEBUG in config.js true ist.
+export class DebugPanel {
+  constructor(game) {
+    this.game = game;
+    this.el = document.getElementById('debug');
+    this.open = false;
+    this.el.addEventListener('mousedown', (e) => e.stopPropagation());
+  }
+  toggle() {
+    this.open = !this.open;
+    if (!this.open) { this.el.classList.add('hidden'); return; }
+    const g = this.game;
+    const actions = [
+      ['Lobby', () => g.debugGoto('lobby')],
+      ['Zimmer 1', () => g.debugGoto('room1')],
+      ['Zimmer 1: Unterseite', () => g.debugGoto('room1', 'under')],
+      ['Zimmer 1: Turmspitze', () => g.debugGoto('room1', 'gallery')],
+      ['Ziffer 1 geben', () => { g.save.carrying = 1; g.hud.setCarry(1); g.persist(); }],
+      ['+50 Schlafsand', () => { g.save.sand += 50; g.hud.setSand(g.save.sand, true); g.persist(); }],
+      ['Klarheit auf 10', () => { g.clarity.value = 10; }],
+      ['Alle Fundstücke', () => { for (const it of g.items.list) g.items.collect(g.save, it.id); g.persist(); }],
+      ['8 Stunden vorspulen', () => { g.save.lastSeen -= 8 * 3600 * 1000; g.persist(); g.hud.toast('lastSeen um 8 Stunden zurückgesetzt.'); }],
+      ['Spielstand löschen', () => g.debugReset()],
+    ];
+    this.el.innerHTML = '<h4>Debug (F9)</h4>';
+    for (const [label, fn] of actions) {
+      const b = document.createElement('button');
+      b.textContent = label;
+      b.addEventListener('click', () => { fn(); });
+      this.el.appendChild(b);
+    }
+    this.el.classList.remove('hidden');
+  }
+}

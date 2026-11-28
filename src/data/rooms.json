@@ -1,0 +1,25 @@
+{
+  "rooms": {
+    "1": { "name": "Der einzelne Turm", "digit": 1, "music": "room1", "available": true },
+    "2": { "name": "Spiegelsee", "digit": 2, "available": false },
+    "3": { "name": "Treppenwald", "digit": 3, "available": false },
+    "4": { "name": "Wohnzimmermeer", "digit": 4, "available": false },
+    "5": { "name": "Die atmende Stadt", "digit": 5, "available": false },
+    "6": { "name": "Uhrwerkwüste", "digit": 6, "available": false },
+    "7": { "name": "Wal über dem Weizen", "digit": 7, "available": false },
+    "8": { "name": "Möbius-Autobahn", "digit": 8, "available": false },
+    "9": { "name": "Archiv der vergessenen Namen", "digit": 9, "available": false },
+    "10": { "name": "Mondgarten", "digit": 10, "available": false }
+  },
+  "lockedDoorLines": [
+    "Bitte nicht stören. Drinnen träumt jemand anderes.",
+    "Die Tür ist warm. Dahinter atmet etwas Großes.",
+    "Ein Zettel: „Zimmer wird noch geträumt. Bitte später.“",
+    "Du klopfst. Von drinnen klopft jemand zurück, ein bisschen zu spät.",
+    "Abgeschlossen. Das Schlüsselloch schaut dich an.",
+    "Hinter der Tür rauscht ein Meer. Oder ein Teppich.",
+    "Die Klinke ist aus Wachs. Sie gibt nicht nach.",
+    "Hier riecht es nach Sonntagnachmittag. Noch nicht.",
+    "Die Tür ist gemalt. Sehr gut gemalt."
+  ]
+}

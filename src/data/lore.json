@@ -1,0 +1,6 @@
+{
+  "fragments": [
+    { "id": "r1_a", "room": 1, "text": "Er hatte jemanden, dem er jeden Abend schrieb. Dann jeden zweiten. Dann las er nur noch die alten Nachrichten." },
+    { "id": "r1_b", "room": 1, "text": "Die Nachrichten kamen nachts. Er antwortete nie sofort. Irgendwann hörten sie auf, und er wartete trotzdem." }
+  ]
+}
