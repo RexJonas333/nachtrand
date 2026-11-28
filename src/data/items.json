@@ -289,6 +289,215 @@
    "description": "Das Baumhaus gibt es nicht mehr. Der Schlüssel weiß das noch nicht.",
    "hint": "Dort, wo der Wald am leisesten ist.",
    "loreId": "r3_b"
+  },
+  {
+   "id": "r1_hut",
+   "name": "Ein Schatten in Hutform",
+   "room": 1,
+   "rarity": "selten",
+   "description": "Geschenk des Mannes ohne Schatten: der Schatten seines Hutes. Er passt dir nicht. Er passt zu dir.",
+   "hint": "Bring dem Mann ohne Schatten eine Nachricht.",
+   "loreId": null
+  },
+  {
+   "id": "r2_glas",
+   "name": "Ein Glas Stille",
+   "room": 2,
+   "rarity": "selten",
+   "description": "Zugeschraubt. Öffnet man es, hört man, wie es war, bevor jemand etwas gesagt hat.",
+   "hint": "Nur für die, die blinzeln können.",
+   "loreId": null,
+   "secret": true
+  },
+  {
+   "id": "r3_innen",
+   "name": "Ein Stück Innenseite",
+   "room": 3,
+   "rarity": "selten",
+   "description": "Vom Inneren eines Steins. Dort war es noch nie hell. Jetzt einmal kurz.",
+   "hint": "Nur für die, die blinzeln können.",
+   "loreId": null,
+   "secret": true
+  },
+  {
+   "id": "r4_fernbedienung",
+   "name": "Fernbedienung ohne Fernseher",
+   "room": 4,
+   "rarity": "gewöhnlich",
+   "description": "Schaltet um. Was, weiß keiner. Seit sie hier ist, läuft der Himmel auf einem anderen Sender.",
+   "hint": "Auf dem Couchtisch, wo du ankommst.",
+   "loreId": null
+  },
+  {
+   "id": "r4_tasse",
+   "name": "Tasse mit Sprung",
+   "room": 4,
+   "rarity": "gewöhnlich",
+   "description": "Hält trotzdem Tee. Sie hat beschlossen, dass Risse Fenster sind.",
+   "hint": "Auf der Lehne des großen Sofas.",
+   "loreId": null
+  },
+  {
+   "id": "r4_bierdeckel",
+   "name": "Bierdeckel mit Telefonnummer",
+   "room": 4,
+   "rarity": "gewöhnlich",
+   "description": "Der Nummer fehlt eine Ziffer. Vielleicht genau die, die du suchst.",
+   "hint": "Auf der Insel mit dem Kleiderschrank.",
+   "loreId": null
+  },
+  {
+   "id": "r4_fotoalbum",
+   "name": "Fotoalbum, leer",
+   "room": 4,
+   "rarity": "selten",
+   "description": "Die Fotoecken sind noch da. Die Fotos hängen woanders, an einem Kühlschrank vielleicht.",
+   "hint": "Oben auf dem Kleiderschrank.",
+   "loreId": "r4_a"
+  },
+  {
+   "id": "r4_muschel",
+   "name": "Muschel aus Teppich",
+   "room": 4,
+   "rarity": "gewöhnlich",
+   "description": "Hält man sie ans Ohr, hört man einen Staubsauger. Ganz weit weg.",
+   "hint": "Am Esstisch mit der Standuhr.",
+   "loreId": null
+  },
+  {
+   "id": "r4_schluessel",
+   "name": "Wohnungsschlüssel mit Anhänger",
+   "room": 4,
+   "rarity": "selten",
+   "description": "Auf dem Anhänger steht eine Straße, die es nicht mehr gibt. Der Schlüssel schließt trotzdem auf. Innen.",
+   "hint": "Unter der Standuhr.",
+   "loreId": null
+  },
+  {
+   "id": "r4_hausschuh",
+   "name": "Hausschuh, rechts",
+   "room": 4,
+   "rarity": "gewöhnlich",
+   "description": "Der rechte. Der linke liegt im Salz. Sie schreiben sich, erinnerst du dich?",
+   "hint": "Auf dem Grund. Nur bei Ebbe.",
+   "loreId": null
+  },
+  {
+   "id": "r4_murmel",
+   "name": "Murmel aus der Sofaritze",
+   "room": 4,
+   "rarity": "gewöhnlich",
+   "description": "Drei Jahre verschwunden. Hat sich unter dem Teppich ein neues Leben aufgebaut.",
+   "hint": "Auf dem Grund. Nur bei Ebbe.",
+   "loreId": null
+  },
+  {
+   "id": "r4_spieluhr",
+   "name": "Spieluhr",
+   "room": 4,
+   "rarity": "traumhaft",
+   "description": "Spielt ein Lied von zu Hause. Nach drei Takten hört sie auf, als hätte sie den Rest vergessen.",
+   "hint": "Neben der Kommode, wenn sie trocken steht.",
+   "loreId": "r4_b"
+  },
+  {
+   "id": "r4_kalender",
+   "name": "Abreißkalender",
+   "room": 4,
+   "rarity": "selten",
+   "description": "Das letzte Blatt: ein Sonntag. Danach nichts mehr. Es war ein guter Sonntag.",
+   "hint": "An der Wand, die keine Wohnung mehr hat.",
+   "loreId": null
+  },
+  {
+   "id": "r5_pfeil",
+   "name": "Kreidepfeil vom Pflaster",
+   "room": 5,
+   "rarity": "gewöhnlich",
+   "description": "Zeigt nach Hause. Dreht sich, wenn du dich drehst.",
+   "hint": "Gleich am Stadttor.",
+   "loreId": null
+  },
+  {
+   "id": "r5_liste",
+   "name": "Umzugsliste",
+   "room": 5,
+   "rarity": "selten",
+   "description": "Punkt 14: „Alles einpacken.“ Punkt 15: „Nichts vergessen.“ Punkt 15 ist durchgestrichen.",
+   "hint": "In einer Gasse, die es nur manchmal gibt.",
+   "loreId": "r5_a"
+  },
+  {
+   "id": "r5_klingel",
+   "name": "Klingelschild ohne Namen",
+   "room": 5,
+   "rarity": "gewöhnlich",
+   "description": "Jemand hat den Namen abgekratzt, sorgfältig. Ein Rest von einem großen B bleibt.",
+   "hint": "An der Ecke beim Brunnen ohne Wasser.",
+   "loreId": null
+  },
+  {
+   "id": "r5_funke",
+   "name": "Ein Funke aus einer Laterne",
+   "room": 5,
+   "rarity": "gewöhnlich",
+   "description": "Der Laternenanzünder hat ihn verloren. Er glimmt, wenn man an früher denkt.",
+   "hint": "Unter der letzten Laterne der Reihe.",
+   "loreId": null
+  },
+  {
+   "id": "r5_postkarte",
+   "name": "Postkarte: „Viele Grüße aus …“",
+   "room": 5,
+   "rarity": "selten",
+   "description": "Der Ort ist verwischt. Die Grüße sind deutlich.",
+   "hint": "Mitten auf dem kleinen Platz.",
+   "loreId": null
+  },
+  {
+   "id": "r5_muetze",
+   "name": "Wollmütze, zu klein",
+   "room": 5,
+   "rarity": "gewöhnlich",
+   "description": "Passte vor zwei Wintern. Die Mütze ist nicht geschrumpft.",
+   "hint": "Am Fuß der Treppe, die nur manchmal da ist.",
+   "loreId": null
+  },
+  {
+   "id": "r5_streichholz",
+   "name": "Streichholz, das Schatten wirft",
+   "room": 5,
+   "rarity": "selten",
+   "description": "Brennt nicht. Wirft aber einen Schatten, der dir ähnlich sieht. Geschenk eines Laternenanzünders.",
+   "hint": "Sprich mit dem, der die Laternen anzündet.",
+   "loreId": null
+  },
+  {
+   "id": "r5_fenster",
+   "name": "Ein Fensterrahmen voll Licht",
+   "room": 5,
+   "rarity": "gewöhnlich",
+   "description": "Aus einem Haus, das ausatmet. Das Licht darin ist noch warm.",
+   "hint": "Auf halber Höhe der Treppe ins Nichts.",
+   "loreId": null
+  },
+  {
+   "id": "r5_stadtplan",
+   "name": "Stadtplan, der sich bewegt",
+   "room": 5,
+   "rarity": "selten",
+   "description": "Jedes Mal, wenn du blinzelst, falten sich die Straßen neu. Der Plan hält es aus. Du auch.",
+   "hint": "In der Mitte der Stadt.",
+   "loreId": null
+  },
+  {
+   "id": "r5_karton",
+   "name": "Leerer Umzugskarton",
+   "room": 5,
+   "rarity": "traumhaft",
+   "description": "Beschriftet mit „Wichtig“. Er ist leer. Das Wichtige ist beim Tragen herausgefallen.",
+   "hint": "Auf dem Dach des Hauses, das nicht atmet.",
+   "loreId": "r5_b"
   }
  ]
 }

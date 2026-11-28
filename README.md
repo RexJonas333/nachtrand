@@ -2,7 +2,7 @@
 
 Ein surrealistisches Traum-Spiel im Browser. Du checkst in das Hotel Nachtrand ein, dessen Zimmer Traumlandschaften sind. Die Uhr in der Lobby steht auf 03:33, ihre Ziffern sind in die Zimmer geflohen. Bring sie zurück, dann kommt der Morgen.
 
-Stand: **Phase 2 – spielbarer Ausschnitt** (Lobby, Flur mit Nacht-System, Zimmer 1–3, 10 Traumgesetze, Schweben, Hotel-Ausbau, Gästebuch).
+Stand: **Phase 3 – Akt I komplett** (Lobby, Flur mit Nacht-System, Zimmer 1–5, 10 Traumgesetze, Schweben, Blinzeln, Hotel-Ausbau, Gästebuch, 55 Fundstücke).
 
 ## Starten (Windows)
 
@@ -27,6 +27,7 @@ Der Spielstand liegt im Browser (localStorage) und bleibt beim Neuladen erhalten
 | Maus | umsehen (ins Bild klicken) |
 | Umschalt | rennen |
 | Leertaste | springen; im Fallen gedrückt halten: schweben (sobald freigeschaltet) |
+| Q | blinzeln (in Zimmer 5: die Straßen ziehen um; sonst kurzer Sprung, sobald freigeschaltet) |
 | E | benutzen, sprechen, Dialog weiter |
 | Tab | Notizbuch |
 | Esc | Menü und Einstellungen |
@@ -57,6 +58,7 @@ src/
 tools/
   smoke_test.py   automatischer Durchlauf Phase 1 mit Screenshots (Playwright)
   smoke_test2.py  automatischer Durchlauf Phase 2
+  smoke_test3.py  automatischer Durchlauf Phase 3
 ```
 
 ## Lizenz

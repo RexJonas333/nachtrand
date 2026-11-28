@@ -29,10 +29,14 @@ import { buildLobby, LOBBY_SPAWN, LOBBY_WAKE } from './world/lobby.js';
 import { buildRoom01 } from './world/rooms/room01.js';
 import { buildRoom02 } from './world/rooms/room02.js';
 import { buildRoom03 } from './world/rooms/room03.js';
+import { buildRoom04 } from './world/rooms/room04.js';
+import { buildRoom05 } from './world/rooms/room05.js';
+import { blinkPlayer } from './core/physics.js';
 import { buildHeldGeo } from './world/heldItem.js';
 
-const SCENES = { lobby: buildLobby, room1: buildRoom01, room2: buildRoom02, room3: buildRoom03 };
-const BUILDABLE = new Set([1, 2, 3]);
+const SCENES = { lobby: buildLobby, room1: buildRoom01, room2: buildRoom02, room3: buildRoom03, room4: buildRoom04, room5: buildRoom05 };
+const BUILDABLE = new Set([1, 2, 3, 4, 5]);
+const BLINK = { dist: 8, cooldown: 5, cost: 4 };
 
 export class Game {
   constructor(data) {
@@ -279,8 +283,29 @@ export class Game {
     this.clarity.reset();
   }
 
-  takeDigit(n, text = null) {
+  blinkFx() {
+    this.post.params.blink = 1;
+  }
+
+  // Fähigkeit Blinzeln (Q): kurzer Sprung nach vorn
+  doBlink() {
+    if (this.blinkCd > 0) { this.sfx.deny(); return; }
+    const drains = this.scene.drainsClarity;
+    if (drains && this.clarity.value < BLINK.cost) { this.sfx.deny(); return; }
+    const moved = blinkPlayer(this.player, this.scene.getColliders(this.player.flipped), BLINK.dist);
+    if (!moved) { this.sfx.deny(); return; }
+    if (drains) this.clarity.value -= BLINK.cost;
+    this.blinkCd = BLINK.cooldown;
+    this.eyeSmooth = null;
+    this.blinkFx();
+    this.sfx.blink();
+  }
+
+  takeDigit(n, text = null, ability = null) {
     if (this.save.carrying) return;
+    if (ability && unlockAbility(this.save, ability)) {
+      setTimeout(() => this.hud.toast(this.dialogue.get(`ability.${ability}`), 5), 4200);
+    }
     this.save.carrying = n;
     this.persist();
     this.sfx.digit();
@@ -486,6 +511,8 @@ export class Game {
     P.desat = c < 0.35 ? (0.35 - c) * 1.4 : 0;
     P.clarityPulse = c < 0.25 ? 0.4 * (0.5 + 0.5 * Math.sin(t * 2.2)) : 0;
     P.flash = Math.max(0, P.flash - dt * 1.1);
+    P.blink = Math.max(0, P.blink - dt * 3.2);
+    this.blinkCd = Math.max(0, (this.blinkCd || 0) - dt);
     P.grain = 0.035;
     P.vignette = this.mode === 'title' ? 0.75 : 0.55;
     P.aberration = this.baseAberration;
@@ -524,6 +551,10 @@ export class Game {
       return;
     }
     if (this.menus.pauseOpen) return;
+    if (inp.hit('KeyQ') && !this.uiBlocking()) {
+      if (this.scene.onBlink) this.scene.onBlink();
+      else if (hasAbility(this.save, 'blink')) this.doBlink();
+    }
     if (inp.hit('Tab')) {
       if (this.notebook.active) this.notebook.close();
       else if (this.hotel.active) this.hotel.close();

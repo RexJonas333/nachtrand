@@ -48,5 +48,12 @@ export function schattenmannLines(game) {
     s.quests.schatten = 2;
     return book.get('schattenmann.afterDigit');
   }
+  if (q === 3) {
+    // Nachricht vom Laternenanzünder überbracht: Nebenaufgabe abgeschlossen
+    s.quests.schatten = 4;
+    setTimeout(() => game.collectItem('r1_hut'), 400);
+    return book.get('schattenmann.final');
+  }
+  if (q >= 4) return book.pickVariant('schattenmann.done');
   return book.pickVariant('schattenmann.repeat');
 }

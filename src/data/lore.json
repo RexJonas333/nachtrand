@@ -29,6 +29,26 @@
    "id": "r3_b",
    "room": 3,
    "text": "Zu zweit hatten sie ein Baumhaus gebaut, schief und stolz. Als die Familie umzog, blieb es stehen. Vielleicht wohnt jetzt ein Vogel darin."
+  },
+  {
+   "id": "r4_a",
+   "room": 4,
+   "text": "Zu Hause roch es sonntags nach Kuchen und Teppichreiniger. Er dachte lange, das wäre überall so."
+  },
+  {
+   "id": "r4_b",
+   "room": 4,
+   "text": "Beim Auszug standen die Möbel im Garten, als wären sie gestrandet. Er saß auf dem Sofa unter freiem Himmel und fand es fast schön."
+  },
+  {
+   "id": "r5_a",
+   "room": 5,
+   "text": "Die neue Stadt war größer und kannte ihn nicht. Er ging abends spazieren, damit sich die Straßen an ihn gewöhnten."
+  },
+  {
+   "id": "r5_b",
+   "room": 5,
+   "text": "Die alten Freunde schrieben erst täglich, dann seltener, dann nicht mehr. Niemand war schuld. Es war nur weit."
   }
  ]
 }

@@ -157,11 +157,11 @@ export function movePlayer(pl, inp, dt, cols) {
   info.moved = Math.hypot(x - ox, z - oz);
 
   // senkrecht
-  let ground = -Infinity;
+  let ground = -Infinity, groundC = null;
   for (const c of cols) {
     if (off(c)) continue;
     const t = top(c);
-    if (t <= feet + step + 0.001 && standsOn(c, x, z, r) && t > ground) ground = t;
+    if (t <= feet + step + 0.001 && standsOn(c, x, z, r) && t > ground) { ground = t; groundC = c.src || c; }
   }
   let ny = feet + pl.vel[1] * dt;
   if (pl.vel[1] > 0) {
@@ -181,14 +181,41 @@ export function movePlayer(pl, inp, dt, cols) {
     ny = ground;
     pl.vel[1] = 0;
     pl.onGround = true;
+    pl.groundCol = groundC;
   } else if (pl.onGround && pl.vel[1] <= 0 && ground > -Infinity && feet - ground < 0.56) {
     ny = ground;
     pl.vel[1] = 0;
+    pl.groundCol = groundC;
   } else {
     pl.onGround = false;
+    pl.groundCol = null;
   }
   pl.pos[0] = x;
   pl.pos[1] = ny;
   pl.pos[2] = z;
   return info;
+}
+
+// Blinzeln: bis zu dist Meter nach vorn springen, ohne in einer Wand zu landen.
+export function blinkPlayer(pl, cols, dist = 8) {
+  const r = PLAYER.radius, H = PLAYER.height, step = PLAYER.stepHeight;
+  const fx = Math.sin(pl.yaw), fz = -Math.cos(pl.yaw);
+  const feet = pl.pos[1];
+  for (let d = dist; d >= 1; d -= 0.5) {
+    const x = pl.pos[0] + fx * d, z = pl.pos[2] + fz * d;
+    let blocked = false;
+    for (const c of cols) {
+      if (off(c)) continue;
+      if (!(top(c) > feet + step && bottom(c) < feet + H)) continue;
+      if (push(c, x, z, r)) { blocked = true; break; }
+    }
+    if (!blocked) {
+      pl.pos[0] = x;
+      pl.pos[2] = z;
+      pl.vel[0] = 0;
+      pl.vel[2] = 0;
+      return d;
+    }
+  }
+  return 0;
 }

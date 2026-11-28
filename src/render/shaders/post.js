@@ -54,6 +54,7 @@ uniform vec3 uRingColor;
 uniform float uInk;
 uniform vec3 uInkColor;
 uniform float uFlash;
+uniform float uBlink;
 uniform vec3 uFlashColor;
 uniform float uDesat;
 uniform float uExposure;
@@ -108,6 +109,11 @@ void main() {
   col += (hash(vUv * 917.0 + fract(uTime * 7.13)) - 0.5) * uGrain;
   // Blitz
   col = mix(col, uFlashColor, clamp(uFlash, 0.0, 1.0));
+  // Augen zu (Blinzeln): von oben und unten schließen sich Lider
+  if (uBlink > 0.001) {
+    float lid = smoothstep(1.0 - uBlink * 1.1, 1.05 - uBlink * 1.1, abs(vUv.y - 0.5) * 2.0);
+    col *= 1.0 - max(lid, uBlink * 0.6);
+  }
   // Tinten-Übergang
   if (uInk > 0.001) {
     float n = fbm(ca * 3.2 + vec2(uTime * 0.05, -uTime * 0.04));

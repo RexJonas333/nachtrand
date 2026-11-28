@@ -34,7 +34,7 @@ export function buildRoom03(game) {
   while (trees.length < 24 && guard++ < 2000) {
     const a = rand() * Math.PI * 2, d = 6 + rand() * 50;
     const x = Math.cos(a) * d, z = -10 + Math.sin(a) * d;
-    if (Math.hypot(x, z - 9) < 6 || near(x, z, 6.5)) continue;
+    if (Math.hypot(x, z - 9) < 6 || Math.hypot(x + 16, z + 22) < 6.5 || near(x, z, 6.5)) continue;
     trees.push({ x, z, special: false });
   }
   // Nummern: Nummer Vier ist die besondere Treppe
@@ -89,10 +89,17 @@ export function buildRoom03(game) {
   g.add(sphere(6, 4), T(plat[0] + 0.95, plat[1] + 1.3, plat[2] - 0.55, 0, 0, 0, 0.08), [1, 0.85, 0.5], 4);
 
   // Großer moosiger Stein
-  g.add(sphere(10, 7), T(-16, 0.6, -22, 0, 0.4, 0, 2.4, 1.7, 2.0), [0.32, 0.4, 0.2], 0, { jitter: 0.12 });
-  scene.cyl(-16, -22, 2.3, 0, 2.2);
+  // Großer moosiger Stein – innen hohl (Geheimnis für Blinzler)
+  g.add(sphere(12, 8), T(-16, 0.4, -22, 0, 0.4, 0, 3.4, 2.6, 3.2), [0.32, 0.4, 0.2], 0, { jitter: 0.12 });
+  for (let i = 0; i < 14; i++) {
+    const a = (i / 14) * Math.PI * 2;
+    scene.cyl(-16 + Math.cos(a) * 3.0, -22 + Math.sin(a) * 2.9, 0.75, 0, 3.0);
+  }
+  scene.cyl(-16, -22, 3.2, 2.7, 3.0);
+  g.add(cone(6, 0.15, 0.6), T(-16.4, 0, -21.6), [0.6, 0.95, 0.9], 2);
+  g.add(cone(6, 0.12, 0.45), T(-15.7, 0, -22.3, 0.3, 0, 0.2), [0.6, 0.95, 0.9], 2);
   // Leuchtpilze, Farne, verlorene Zeitungen
-  const pilzSpots = [[-9, -4], [-5, -18], [14, -12], [-24, -6], [6, -26]];
+  const pilzSpots = [[-9, -4], [-5, -15], [14, -12], [-24, -6], [6, -26]];
   for (const [px, pz] of pilzSpots) {
     for (let i = 0; i < 6; i++) {
       const x = px + (rand() - 0.5) * 2, z = pz + (rand() - 0.5) * 2, h = 0.12 + rand() * 0.25;
@@ -172,7 +179,8 @@ export function buildRoom03(game) {
     r3_feder: [shafts[0][0], 0.6, shafts[0][1]],
     r3_stufe: [s90[0], s90[1] + 0.8, s90[2]],
     r3_pilz: [hi.x + 2.3, 0.5, hi.z],
-    r3_heft: [-13.4, 0.6, -21],
+    r3_heft: [-12.0, 0.6, -19.4],
+    r3_innen: [-15.6, 0.9, -21.6],
     r3_lesezeichen: [plat[0] - 0.6, plat[1] + 0.9, plat[2] - 0.5],
     r3_schluessel: [SPECIAL[0] - 2.6, 0.6, SPECIAL[1] + 0.8],
   }, kit, rand);

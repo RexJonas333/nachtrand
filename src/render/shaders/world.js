@@ -83,7 +83,23 @@ void main() {
   if (!ff) n = -n;
   vec3 base = vCol.rgb * uTint;
   float emi = vCol.a;
-  if (uPattern > 1.5) {
+  if (uPattern > 2.5) {
+    // Teppiche: jede 6-m-Kachel ein eigener Teppich mit Rauten und Borten
+    vec2 q = vWPos.xz / 6.0;
+    vec2 cell = floor(q);
+    float h = hash(cell);
+    vec2 f = fract(q) - 0.5;
+    float d = abs(f.x) + abs(f.y);
+    float border = max(abs(f.x), abs(f.y));
+    vec3 c1 = h < 0.33 ? vec3(0.55, 0.1, 0.12) : h < 0.66 ? vec3(0.14, 0.18, 0.4) : vec3(0.42, 0.24, 0.1);
+    vec3 c2 = h < 0.33 ? vec3(0.85, 0.62, 0.3) : h < 0.66 ? vec3(0.8, 0.7, 0.5) : vec3(0.18, 0.32, 0.3);
+    vec3 c3 = vec3(0.92, 0.86, 0.72);
+    float ring = step(0.5, fract(d * 4.0));
+    vec3 col = mix(c1, c2, ring * step(d, 0.42));
+    col = mix(col, c3, step(0.44, border) * (1.0 - step(0.47, border)));
+    col = mix(col, c2, step(0.47, border));
+    base *= col * 1.35;
+  } else if (uPattern > 1.5) {
     // Moos und Laub, an der Welt verankert
     float m = vnoise(vWPos.xz * 0.35) * 0.6 + vnoise(vWPos.xz * 1.9) * 0.4;
     base *= 0.74 + 0.46 * m;

@@ -47,7 +47,7 @@ export class PostFX {
       aberration: 0.006, edgeBlur: 0.6, grain: 0.035, vignette: 0.55,
       clarity: 1, clarityPulse: 0, ringColor: [1.0, 0.86, 0.62],
       ink: 0, inkColor: [0.07, 0.05, 0.13],
-      flash: 0, flashColor: [1, 0.97, 0.94],
+      flash: 0, flashColor: [1, 0.97, 0.94], blink: 0,
       desat: 0, exposure: 0.95,
     };
   }
@@ -126,6 +126,7 @@ export class PostFX {
     c.f1('uInk', P.ink);
     c.v3('uInkColor', P.inkColor);
     c.f1('uFlash', P.flash);
+    c.f1('uBlink', P.blink);
     c.v3('uFlashColor', P.flashColor);
     c.f1('uDesat', P.desat);
     c.f1('uExposure', P.exposure);

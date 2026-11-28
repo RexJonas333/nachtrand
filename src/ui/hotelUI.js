@@ -61,7 +61,7 @@ export class HotelUI {
       ['Lore-Fragmente', `${Object.keys(s.lore).length}`],
       ['Schlafsand gesammelt', s.stats.sandTotal],
       ['Ausbauten', `${Object.keys(s.upgrades).length} von ${g.upgrades.list.length}`],
-      ['Fähigkeiten', Object.keys(s.abilities).length ? 'Schweben' : '–'],
+      ['Fähigkeiten', [s.abilities.float && 'Schweben', s.abilities.blink && 'Blinzeln'].filter(Boolean).join(', ') || '–'],
       ['Zeit im Hotel', hours ? `${hours} h ${mins} min` : `${mins} min`],
     ];
     const visits = Object.entries(s.stats.visits || {}).sort((a, b) => a[0] - b[0])

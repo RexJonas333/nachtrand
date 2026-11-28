@@ -22,6 +22,7 @@ with sync_playwright() as p:
     pg.click("#title button[data-a=new]"); wait(400)
     pg.click(".pick[data-id=schal]"); wait(600)
     pg.click("#intro"); wait(1800)
+    js("__nr.laws.set(null)")  # Traumgesetze für reproduzierbare Tests aus
 
     # 1) Drei Nächte
     nights = []
@@ -29,7 +30,7 @@ with sync_playwright() as p:
         nights.append(js("({n: __nr.save.nights, law: __nr.night.law.text, doors: __nr.night.doors})"))
         js("__nr.debugNextNight()"); wait(200)
     for n in nights: print("Nacht", n)
-    js("__nr.save.nights = 0; __nr.save.curLaw = null; __nr.refreshNight(); __nr.laws.set(__nr.night.law); __nr.loadScene('lobby')"); wait(300)
+    js("__nr.save.nights = 0; __nr.save.curLaw = null; __nr.refreshNight(); __nr.laws.set(null); __nr.loadScene('lobby')"); wait(300)
 
     # Flur mit Messingschild
     js("__nr.placeAt({pos:[11,0,0.6], yaw:-0.5}); __nr.player.pitch = 0.02"); wait(600)

@@ -21,12 +21,14 @@
   "4": {
    "name": "Wohnzimmermeer",
    "digit": 4,
-   "available": false
+   "available": true,
+   "music": "room4"
   },
   "5": {
    "name": "Die atmende Stadt",
    "digit": 5,
-   "available": false
+   "available": true,
+   "music": "room5"
   },
   "6": {
    "name": "Uhrwerkwüste",

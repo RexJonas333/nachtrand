@@ -57,7 +57,7 @@ export function buildRoom02(game) {
   scene.box(-1e4, -0.02, -1e4, 1e4, 0, 1e4);
 
   // ---------- Oben ----------
-  const avoidTop = (x, z) => Math.hypot(x, z - 8) < 5 || Math.abs(x - JETTY_X) < 4 && z > -20 && z < 5 || Math.hypot(x - PLATE_A[0], z - PLATE_A[1]) < 3 || Math.hypot(x - BOAT[0], z - BOAT[2]) < 5;
+  const avoidTop = (x, z) => Math.hypot(x, z - 8) < 5 || Math.hypot(x - 18, z - 6) < 5 || Math.abs(x - JETTY_X) < 4 && z > -20 && z < 5 || Math.hypot(x - PLATE_A[0], z - PLATE_A[1]) < 3 || Math.hypot(x - BOAT[0], z - BOAT[2]) < 5;
   const birches = scatter(rand, 26, 0, -10, 6, 62, avoidTop);
   birches.push([12, 0, -20]);
   for (const [x, , z] of birches) {
@@ -110,6 +110,18 @@ export function buildRoom02(game) {
   const shardDraws = shards.map(() => scene.add(shardMesh, {}));
   exitDoorGeo(top, (x, y, z, rx, ry, rz, sx, sy, sz) => T(x, y, 11 + z, rx, ry, rz, sx, sy, sz));
   for (const sx of [-0.7, 0.7]) scene.cyl(sx, 11, 0.14, 0, 2.6);
+  // Versiegeltes Glashaus (Geheimnis für Blinzler)
+  const GH = [18, 6], GW = 5, GHT = 2.8;
+  const glass = new Geo();
+  for (const [dx, dz, sx2, sz2] of [[0, -GW / 2, GW, 0.08], [0, GW / 2, GW, 0.08], [-GW / 2, 0, 0.08, GW], [GW / 2, 0, 0.08, GW]]) {
+    glass.add(BOX, T(GH[0] + dx, GHT / 2, GH[1] + dz, 0, 0, 0, sx2, GHT, sz2), [0.75, 0.88, 1], 0.15);
+    scene.box(GH[0] + dx - sx2 / 2, 0, GH[1] + dz - sz2 / 2, GH[0] + dx + sx2 / 2, GHT, GH[1] + dz + sz2 / 2);
+  }
+  glass.add(BOX, T(GH[0], GHT + 0.04, GH[1], 0, 0, 0, GW, 0.08, GW), [0.75, 0.88, 1], 0.15);
+  scene.box(GH[0] - GW / 2, GHT, GH[1] - GW / 2, GH[0] + GW / 2, GHT + 0.1, GH[1] + GW / 2);
+  scene.add(glass, { transparent: true, alpha: 0.28 });
+  for (const [dx, dz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) top.add(cyl(4, 0.05, 0.05, GHT + 0.1), T(GH[0] + dx * GW / 2, 0, GH[1] + dz * GW / 2), [0.85, 0.75, 0.45], 0.3);
+  top.add(cyl(10, 0.35, 0.45, 0.8), T(GH[0], 0, GH[1]), [0.85, 0.86, 0.95]);
 
   // ---------- Spiegelwelt ----------
   // Platte unten
@@ -225,6 +237,7 @@ export function buildRoom02(game) {
     r2_foto: M(PLATE_B[0] + 1.6, 0.6, PLATE_B[1]),
     r2_stimmgabel: M(GARDEN[0] + 2.2, 0.8, GARDEN[1] - 1.5),
     r2_logbuch: [BOAT[0], BOAT[1] + 0.6, BOAT[2]],
+    r2_glas: [18, 1.3, 6],
   }, kit, rand, sideOk);
 
   // Schlafsand

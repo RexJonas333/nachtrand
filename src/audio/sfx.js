@@ -163,6 +163,23 @@ export class Sfx {
     if (!this.ok) return;
     [60, 64, 67, 72].forEach((n, i) => this.tone(midi(n), 2.5, 0.05, 'triangle', 0.7, i * 0.1));
   }
+  breath() {
+    if (!this.ok) return;
+    const ctx = this.A.ctx, t = ctx.currentTime;
+    const n = ctx.createBufferSource(); n.buffer = this.A.noiseBuffer(2);
+    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.setValueAtTime(300, t); lp.frequency.linearRampToValueAtTime(900, t + 0.5); lp.frequency.linearRampToValueAtTime(250, t + 1.4);
+    const g = ctx.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.12, t + 0.5); g.gain.linearRampToValueAtTime(0, t + 1.5);
+    n.connect(lp).connect(g).connect(this.A.out(this.A.sfx, 0.6)); n.start(t); n.stop(t + 1.6);
+    this.tone(midi(44), 1.8, 0.05, 'sine', 0.7);
+  }
+  blink() {
+    if (!this.ok) return;
+    const ctx = this.A.ctx, t = ctx.currentTime;
+    const o = ctx.createOscillator(); o.type = 'sine';
+    o.frequency.setValueAtTime(1200, t); o.frequency.exponentialRampToValueAtTime(300, t + 0.25);
+    const g = ctx.createGain(); g.gain.setValueAtTime(0.06, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.4);
+    o.connect(g).connect(this.A.out(this.A.sfx, 0.7)); o.start(t); o.stop(t + 0.45);
+  }
   flip() {
     if (!this.ok) return;
     this.chargeStop();

@@ -67,6 +67,14 @@
    "3": [
     "Drei. Ein Viertel des Weges zum Morgen.",
     "Die übrigen Zimmer werden noch geträumt. Ich gebe Bescheid. Ich gebe immer Bescheid."
+   ],
+   "4": [
+    "Vier. Sie riechen nach Teppich. Das ist kein Vorwurf.",
+    "Haben Sie unterwegs jemanden mit Schirm gesehen? Nein? Gut. Ich meine: schade."
+   ],
+   "5": [
+    "Fünf. Die Uhr atmet schon fast.",
+    "Ruhen Sie sich aus. Das Hotel wird morgen etwas … anders sein. Das sagt man so."
    ]
   },
   "nervous": [
@@ -119,6 +127,19 @@
    "Sie waren unten? Dann wissen Sie es ja jetzt.",
    "Mein Schatten hätte da unten nie gewohnt. Zu hell. Er mag es gemütlich.",
    "Wenn Sie ihn finden: Sagen Sie ihm, ich bin nicht böse. Nur flach ohne ihn."
+  ],
+  "final": [
+   "Sie haben ihn gesehen? Und? Wie geht es ihm?",
+   "Laternen anzünden. Typisch. Er wollte immer ins Licht, dabei ist er ein Schatten.",
+   "Wissen Sie was? Er soll bleiben, wo es ihm gefällt. Hier, nehmen Sie den. Der Schatten meines Hutes. Er hat nie zu mir gepasst."
+  ],
+  "done": [
+   [
+    "Ich bin jetzt einfach ein Mann. Ohne Zusatz. Erholsam."
+   ],
+   [
+    "Manchmal winke ich Richtung Stadt. Ich glaube, er winkt zurück. Schwer zu sagen bei dem Licht."
+   ]
   ]
  },
  "room1": {
@@ -143,7 +164,8 @@
   "sub": "Hotel Nachtrand · seit 03:33"
  },
  "ability": {
-  "float": "Du kannst jetzt schweben: Leertaste im Fallen gedrückt halten."
+  "float": "Du kannst jetzt schweben: Leertaste im Fallen gedrückt halten.",
+  "blink": "Du kannst jetzt blinzeln: Q springt ein paar Meter nach vorn, auch durch Dünnes hindurch."
  },
  "room2": {
   "enter": "Ein See, glatt wie ein Versprechen. Unter dir steht jemand, der dir sehr ähnlich sieht.",
@@ -197,5 +219,48 @@
    "Leser fragen: Wohin führen Treppen? Antwort der Redaktion: meistens nach oben.",
    "Großer moosiger Stein bleibt liegen. Bewegende Szenen."
   ]
+ },
+ "schatten": {
+  "name": "Der Laternenanzünder",
+  "met": [
+   "Oh. Sie sehen mich. Die meisten sehen nur die Laternen.",
+   "Ja, ich bin sein Schatten. Der Mann mit der Melone. Ich bin beim Mittagessen gegangen. Ohne zu bezahlen, das stimmt.",
+   "Hier bin ich wer. Ich mache Licht, und wo Licht ist, braucht man mich. Sagen Sie ihm das. Und geben Sie ihm … nein, geben Sie es Ihnen.",
+   "Ein Streichholz. Es brennt nicht, aber es wirft einen Schatten. Den können Sie behalten. Falls Sie mal einen brauchen."
+  ],
+  "stranger": [
+   "Ich bin nur ein Schatten. Ich gehöre jemandem, aber ich arbeite hier.",
+   "Falls Sie einem Mann ohne Schatten begegnen: Grüßen Sie ihn nicht von mir. Noch nicht."
+  ],
+  "repeat": [
+   [
+    "Das Haus, das nicht atmet, kriegt manchmal Besuch von einer Treppe. Zweimal blinzeln, heißt es. Ich zähle nur Laternen."
+   ],
+   [
+    "Die Stadt weicht Ihnen aus, wenn Sie blinzeln. Höflich ist sie, die Stadt."
+   ],
+   [
+    "Wenn es dunkel bleibt, war ich noch nicht da."
+   ]
+  ]
+ },
+ "umbrella": {
+  "seen": "In der Ferne steht eine Frau mit Regenschirm. Unter dem Schirm regnet es. Nur dort.",
+  "gone": "Sie ist fort. Wo sie stand, ist es nass."
+ },
+ "room4": {
+  "enter": "Ein Meer aus Teppichen. Es riecht nach Sonntag. Irgendwo tickt eine Standuhr.",
+  "sink": "Der Teppich spuckt dich sanft wieder aus.",
+  "ebbe": "Ebbe. Der Teppich zieht sich zurück und gibt den Grund frei.",
+  "flut": "Die Flut kommt zurück.",
+  "drawerWet": "Die Schublade klemmt. Sie steckt im Teppich. Vielleicht bei Ebbe.",
+  "digitTake": "In der Schublade, zwischen Batterien und Gummibändern: die Ziffer 4.",
+  "sign": "Gezeitentafel · Ebbe zu jeder vollen Minute · Dauer: kurz · Die Kommode öffnet nur trocken"
+ },
+ "room5": {
+  "enter": "Eine Stadt, die atmet. Am Tor ein Schild: „Q – blinzeln. Die Straßen ziehen um.“",
+  "blink": "Du blinzelst. Die Stadt ist umgezogen.",
+  "digitTake": "Im Umzugskarton liegt nur eine Sache: die Ziffer 5. Beschriftet mit „Wichtig“.",
+  "sign": "Q – blinzeln · Die Straßen ziehen um"
  }
 }

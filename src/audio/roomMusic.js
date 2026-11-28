@@ -219,7 +219,56 @@ const room3 = (A, dest) => padTrack(A, dest, {
   pluckMin: 380, pluckRange: 900,
 });
 
-const TRACKS = { lobby: lobbyPiano, lobbyRich: (A, d) => lobbyPiano(A, d, true), room1: room1Pad, room2, room3, hush };
+// Zimmer 4: Spieldosen-Walzer in Es, gedämpftes Meeresrauschen
+function room4(A, dest) {
+  const ctx = A.ctx;
+  const notes = [[75, 79, 82], [74, 77, 82], [72, 75, 79], [70, 74, 77], [72, 75, 80], [70, 74, 79], [75, 79, 82, 87], [70, 77, 82]];
+  const bass = [51, 46, 48, 43, 44, 46, 51, 46];
+  let alive = true, bar = 0, timer = null;
+  const beat = 0.52;
+  const box = (n, when, v) => {
+    const o = ctx.createOscillator(); o.type = 'sine'; o.frequency.value = midi(n);
+    const o2 = ctx.createOscillator(); o2.type = 'sine'; o2.frequency.value = midi(n) * 4.02;
+    const g = ctx.createGain(); g.gain.setValueAtTime(0, when); g.gain.linearRampToValueAtTime(v, when + 0.005); g.gain.exponentialRampToValueAtTime(0.0001, when + 1.6);
+    const g2 = ctx.createGain(); g2.gain.value = 0.15;
+    o.connect(g); o2.connect(g2).connect(g); g.connect(dest);
+    o.start(when); o2.start(when); o.stop(when + 1.7); o2.stop(when + 1.7);
+  };
+  const loop = () => {
+    if (!alive) return;
+    const t = ctx.currentTime + 0.05;
+    const ch = notes[bar % notes.length];
+    box(bass[bar % bass.length], t, 0.05);
+    box(ch[0], t + beat, 0.035); box(ch[1], t + beat, 0.03);
+    box(ch[1], t + beat * 2, 0.035); box(ch[2], t + beat * 2, 0.03);
+    if (Math.random() < 0.5) box(ch[ch.length - 1] + 12, t + beat * 2.5, 0.02);
+    bar++;
+    // die Spieluhr verliert manchmal den Faden
+    timer = setTimeout(loop, beat * 3000 + (Math.random() < 0.15 ? 1500 : 0));
+  };
+  loop();
+  const n = ctx.createBufferSource(); n.buffer = A.noiseBuffer(4); n.loop = true;
+  const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 400;
+  const ng = ctx.createGain(); ng.gain.value = 0.03;
+  const lfo = ctx.createOscillator(); lfo.frequency.value = 0.11;
+  const lg = ctx.createGain(); lg.gain.value = 0.025;
+  lfo.connect(lg).connect(ng.gain); lfo.start();
+  n.connect(lp).connect(ng).connect(dest); n.start();
+  return { stop() { alive = false; clearTimeout(timer); ng.gain.setTargetAtTime(0, ctx.currentTime, 0.5); setTimeout(() => { n.stop(); lfo.stop(); }, 2000); } };
+}
+
+// Zimmer 5: Fläche, die atmet (as-Moll), Celesta-Tupfer
+const room5 = (A, dest) => {
+  const tr = padTrack(A, dest, {
+    chords: [[44, 51, 56, 59, 63], [40, 47, 56, 59, 64], [42, 49, 54, 58, 61], [39, 46, 51, 58, 63]],
+    wave: 'triangle', voiceGain: 0.035, cutoff: 900, chordMs: 15000,
+    notes: [80, 83, 85, 87, 90, 92], pluckWave: 'sine', pluckGain: 0.04, pluckDecay: 2.2, pluckEcho: true,
+    pluckMin: 1400, pluckRange: 3000,
+  });
+  return tr;
+};
+
+const TRACKS = { room4, room5, lobby: lobbyPiano, lobbyRich: (A, d) => lobbyPiano(A, d, true), room1: room1Pad, room2, room3, hush };
 
 export class MusicDirector {
   constructor(audio) {

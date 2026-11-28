@@ -1,6 +1,7 @@
 // Fähigkeiten. Phase 2: Schweben (nach Zimmer 2).
 export const ABILITIES = {
   float: { name: 'Schweben', cost: 1 }, // Klarheit pro Sekunde
+  blink: { name: 'Blinzeln', cost: 4 },  // Klarheit pro Sprung
 };
 
 export function hasAbility(save, id) {
