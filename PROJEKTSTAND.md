@@ -3,22 +3,23 @@
 Für den Obsidian-Vault (`C:\ClaudeChatProgram\Claude-Gehirn`) gedacht.
 
 ## Stand (29.11.2026)
-- Phase 0–5 fertig: Akt I bis III komplett (Zimmer 1–12, Ziffern 1–12, Uhr bis 05:57).
-- Zimmer 10 Mondgarten: Summstein spielt eine Melodie vor, Blumen nachsummen (3, 4, 5 Töne) öffnet Mondlicht-Treppen. Oben hebt das Mondlicht in den Mond, darin Ziffer 10. Bewohner: Herr Karpf, ein Fisch mit Krawatte, der sich für einen Hotelgast hält.
-- Fähigkeit Nach oben fallen (F, nach Ziffer 10): an Fallstellen mit aufsteigenden Lichtern. Geheimnisse an der Lobby-Decke, unter der Terrasse in Zimmer 10, unter der Heuinsel in Zimmer 7, am Rastplatz im All in Zimmer 8.
-- Zimmer 11 Nachtschule: Flur wird beim Rennen länger, beim Gehen kürzer. Kreidelehrer wird beim Reden kleiner. Leeres Blatt abgeben → Ziffer 11.
-- Zimmer 12 Lobby-Himmel: kopfüber hängendes Hotel über Wolken. Fünf Abschnitte mit alten Regeln (Ebbe, Blinzeln, oben weiter, nicht rennen, Schleife). Ziffer 12 hinter dem umgedrehten Tresen, nur von oben.
-- Akt III: Die zwölfte Ziffer → Uhr schlägt zwölfmal, weißes Licht, Stille, eine 13 brennt sich ein, der Portier lächelt (nur der Mund im Licht). Tür 13 am Ende des Flurs (noch verschlossen bis Phase 6).
-- Neues Spiel+: Durchgangszähler, Ziffern in andere Zimmer gemischt, zwei Traumgesetze pro Nacht, Portier begrüßt mit Durchgangszahl. Start vorerst über das Debug-Menü (in Phase 6 über Ende A).
-- 20 Traumgesetze, Traumwetter (Klavierregen, Schnee nach oben, Laternenschwarm; 15 %, mit Barometer 30 %), Händler-Schnecke (10 %), 03:33-Tür.
-- 15 Ausbauten, u. a. Neuer Flügel (4 Türen), Kompass zum nächsten Fundstück, Nachtlicht im Flur, Briefkasten, Spieluhr (Spulen schneller bereit), Hängematte (länger schweben), Barometer, Sessel am Fenster.
-- 150 Fundstücke, 24 Lore-Fragmente.
+- Phase 0–6 fertig: Das Spiel ist vollständig (Version 1.0.0).
+- Akt I–III: Zimmer 1–12, Ziffern 1–12, die Uhr schlägt zwölf, eine 13 brennt sich ein, Tür 13 erscheint.
+- Zimmer 13: realistisches Jugendzimmer bei Nacht, ohne Nebel, Nachbearbeitung und Musik (nur Raumton und Lüfter). Am Schreibtisch schläft jemand, den Kopf auf der Tastatur, daneben der gewählte Gegenstand. Der Bildschirm zeigt die Lobby live (Bild im Bild), mit der eigenen Figur vor der Uhr. Spieler kann nur schauen, den Bildschirm berühren, dann zwei Lichtpunkte.
+- Ende A „Noch eine Nacht“: zurück in die Lobby, Neues Spiel+, der Portier sagt „Ich wusste es.“
+- Ende B „Auschecken“: Lichtpunkt zerfällt bei Berührung. Erst nach mindestens 8 echten Stunden Pause nach dem ersten Besuch von Zimmer 13: Portier fort, Glocke auf der Seite, Holztür in der Lobby, Feld bei Sonnenaufgang, langsamer Abspann. Danach Sonnen-Symbol in der Lobby, Spielstand bleibt.
+- Hinweise auf Ende B: Regenschirmfrau im Flur („Manche Türen öffnen sich nur, wenn niemand hinsieht.“), Zettel mit der Zahl 8 vor Tür 13, Gästebuch-Zeile „Abgereist“.
+- Ab 3 Rückgaben steht in Zimmer 13 eine Pflanze auf dem Fensterbrett (letztes Lore-Fragment).
+- 150 Fundstücke (59 % gewöhnlich, 30 % selten, 11 % traumhaft), 25 Lore-Fragmente, 20 Traumgesetze, 15 Ausbauten, 5 Fähigkeiten.
+- Debug-Menü nur noch mit `?debug` in der Adresse (F9), inklusive „Auschecken: 8 Stunden simulieren“.
+- README mit Screenshots und Anleitung für GitHub Pages.
 
 ## Entscheidungen
-- In Neuem Spiel+ wechselt nur die Ziffer, die ein Zimmer hält. Rätsel und Fundorte bleiben.
-- Nach oben fallen nur an markierten Stellen, zurückfallen überall. Wer 7 Sekunden ins Leere fällt, fällt automatisch zurück.
-- Nachtschule: Steht man vor der Tür, hält der Flur still. So ist der Prüfungsraum gehend in etwa 15 Sekunden erreichbar.
-- Händler-Waren und Lobby-Funde laufen im Notizbuch unter „Hotel und Unterwegs“.
+- Zimmer 13: Bewegung gesperrt, nur Umsehen (wie in der Vorlage: „Er kann sich nur umsehen“).
+- Die Pflanze zählt als 25. Lore-Fragment (Epilog), die übrigen 24 sind zwei pro Zimmer 1–12.
+- Zwei Händlerwaren wurden zu „Zettel mit der Zahl 8“ und „Eine kleine Pflanze“, damit es bei 150 Fundstücken bleibt.
+- Nach dem Auschecken bleibt die Holztür: Der Sonnenaufgang lässt sich wieder besuchen, ohne Abspann.
 
-## Nächste Schritte (Phase 6 – Finale)
-- Zimmer 13 realistisch, beide Enden, Auschecken-Regel (8 Stunden) mit Holztür, Abspann, Balancing der Seltenheiten, Leistungsdurchgang.
+## Nächste Schritte
+- Veröffentlichung auf GitHub Pages unter RexJonas333 (Repository `nachtrand`).
+- Echter Test auf dem eigenen PC (FPS je Zimmer mit F3).

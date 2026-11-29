@@ -231,7 +231,8 @@
  },
  "guestbook": {
   "title": "Gästebuch",
-  "sub": "Hotel Nachtrand · seit 03:33"
+  "sub": "Hotel Nachtrand · seit 03:33",
+  "departed": "Abgereist"
  },
  "ability": {
   "float": "Du kannst jetzt schweben: Leertaste im Fallen gedrückt halten.",
@@ -327,7 +328,8 @@
    "Noch hast du sie in der Hand. Noch blüht es hier.",
    "Sie nennen dich jetzt den Wecker. Ich nenne dich gar nicht. Aber ich sehe dich.",
    "Ziffern kann man zurückbringen. Die Uhr lässt los, wenn man sie bittet. Denk daran."
-  ]
+  ],
+  "door13": "Manche Türen öffnen sich nur, wenn niemand hinsieht."
  },
  "room4": {
   "enter": "Ein Meer aus Teppichen. Es riecht nach Sonntag. Irgendwo tickt eine Standuhr.",
@@ -618,5 +620,99 @@
   "loopOk": "Du gehst rückwärts durch den Bogen, und er lässt dich.",
   "fell": "Die Wolken legen dich sanft zurück.",
   "digitTake": "Die Ziffer 12 lag hinter dem Tresen. Für einen Moment sah es aus, als stünde dort jemand."
- }
+ },
+ "room13": {
+  "touch": "E – den Bildschirm berühren",
+  "touched": "Das Glas ist warm. In der Lobby auf dem Bildschirm steht jemand mit einer Tür im Gesicht und schaut zur Uhr.",
+  "endA": "E – Noch eine Nacht",
+  "endB": "E – Auschecken",
+  "phone": "Auf dem Schreibtisch leuchtet kurz ein Telefon auf. Eine Nachricht. Niemand liest sie.",
+  "plant": "Auf dem Fensterbrett steht eine kleine Pflanze. Die Erde ist feucht."
+ },
+ "endA": {
+  "portier": [
+   "Ich wusste es."
+  ],
+  "toast": "Noch eine Nacht."
+ },
+ "checkout": {
+  "door": "E – hinausgehen",
+  "doorAgain": "E – zum Sonnenaufgang",
+  "back": "E – zurück ins Hotel",
+  "empty": "Der Tresen ist leer. Die Glocke liegt auf der Seite. In der Wand ist eine Tür, die vorher nicht da war.",
+  "done": "Du hast ausgecheckt. Das Hotel bleibt, wo es ist. Du auch, wenn du willst.",
+  "portierAfter": [
+   [
+    "Sie waren fort. Es stand Ihnen."
+   ],
+   [
+    "Ihr Zimmer ist bereit. Sie brauchen es nicht. Das ist das Schönste, was ich sagen kann."
+   ],
+   [
+    "Draußen soll es hell sein. Ich habe es gehört."
+   ]
+  ]
+ },
+ "credits": [
+  [
+   "NACHTRAND",
+   "title"
+  ],
+  [
+   "ein Spiel über Nächte, die zu lang sind",
+   "sub"
+  ],
+  [
+   "",
+   ""
+  ],
+  [
+   "Idee und Richtung",
+   "head"
+  ],
+  [
+   "RexJonas333",
+   ""
+  ],
+  [
+   "Umsetzung, Texte, Musik und Bilder",
+   "head"
+  ],
+  [
+   "Claude (Anthropic), alles prozedural, nichts geliehen",
+   ""
+  ],
+  [
+   "Im Hotel wohnten",
+   "head"
+  ],
+  [
+   "der Portier · der Mann ohne Schatten · die Regenschirmfrau",
+   ""
+  ],
+  [
+   "der Angler · die Vögel mit Zeitung · der Laternenanzünder",
+   ""
+  ],
+  [
+   "Marta · Josef · Lio · der Archivar",
+   ""
+  ],
+  [
+   "Herr Karpf, Zimmer 10 · der Kreidelehrer · die Schnecke mit dem Hotel",
+   ""
+  ],
+  [
+   "",
+   ""
+  ],
+  [
+   "Danke fürs Auschecken.",
+   "sub"
+  ],
+  [
+   "Geh schlafen. Oder erst frühstücken.",
+   "sub"
+  ]
+ ]
 }

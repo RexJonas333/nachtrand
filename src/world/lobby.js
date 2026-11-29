@@ -8,6 +8,7 @@ import { Portier, portierLines } from '../npc/portier.js';
 import { buildCorridor } from './corridor.js';
 import { formatClock } from '../core/time.js';
 import { addItems, addFallSpot, kitTextures, faceBillboards } from './roomKit.js';
+import { UmbrellaWoman } from '../npc/umbrellaWoman.js';
 
 const WOOD = [0.27, 0.15, 0.09];
 const WOOD_D = [0.17, 0.09, 0.06];
@@ -17,10 +18,13 @@ const VELVET = [0.34, 0.09, 0.24];
 export const LOBBY_SPAWN = { pos: [0, 0, 4.6], yaw: 0 };
 export const LOBBY_WAKE = { pos: [0, 0, 5.2], yaw: 0 };
 
-export function buildLobby(game) {
+export function buildLobby(game, opts = {}) {
+  // Auschecken: Nach 8 Stunden Pause ist der Portier fort, und in der Wand ist eine Holztür.
+  const pending = !opts.monitor && game.save.checkoutUnlocked && !game.save.flags.checkedOut;
+  const checkedOut = !!game.save.flags.checkedOut;
   const r = game.renderer;
   const scene = new Scene(r, 'lobby');
-  scene.music = game.upgrades.has(game.save, 'klavier') ? 'lobbyRich' : 'lobby';
+  scene.music = pending ? 'hush' : game.upgrades.has(game.save, 'klavier') ? 'lobbyRich' : 'lobby';
   const rand = mulberry32(1234);
   const g = new Geo(rand);
   const S = 8, H = 7;
@@ -86,8 +90,14 @@ export function buildLobby(game) {
   scene.box(2.9, 0, -8, 3.1, 1.18, -6.2);
   // Glocke ohne Klöppel
   g.add(cyl(12, 0.12, 0.12, 0.02), T(1.6, 1.18, -5.75), [0.25, 0.15, 0.1]);
-  g.add(sphere(10, 6), T(1.6, 1.2, -5.75, 0, 0, 0, 0.1, 0.09, 0.1), BRASS, 0.15);
-  g.add(sphere(5, 3), T(1.6, 1.3, -5.75, 0, 0, 0, 0.018), BRASS);
+  if (pending) {
+    // Die Glocke liegt auf der Seite
+    g.add(sphere(10, 6), T(1.85, 1.27, -5.7, 0, 0.4, Math.PI / 2, 0.1, 0.09, 0.1), BRASS, 0.15);
+    g.add(sphere(5, 3), T(1.95, 1.27, -5.7, 0, 0, 0, 0.018), BRASS);
+  } else {
+    g.add(sphere(10, 6), T(1.6, 1.2, -5.75, 0, 0, 0, 0.1, 0.09, 0.1), BRASS, 0.15);
+    g.add(sphere(5, 3), T(1.6, 1.3, -5.75, 0, 0, 0, 0.018), BRASS);
+  }
   // Tischlampe
   g.add(cyl(8, 0.1, 0.12, 0.03), T(-2.2, 1.18, -5.85), BRASS);
   g.add(cyl(6, 0.015, 0.015, 0.35), T(-2.2, 1.2, -5.85), BRASS);
@@ -324,8 +334,25 @@ export function buildLobby(game) {
   scene.add(corridorGeo, {});
 
   // Portier
-  const portier = new Portier(scene, [0, 0, -7.0]);
-  scene.box(-0.4, 0, -7.4, 0.4, 2.6, -6.6);
+  const portier = pending ? null : new Portier(scene, [0, 0, -7.0]);
+  if (portier) scene.box(-0.4, 0, -7.4, 0.4, 2.6, -6.6);
+
+  // Die Holztür (nach dem Auschecken bleibt sie) und das Sonnen-Symbol
+  if (pending || checkedOut) {
+    const dx = -5.6, dz = 7.95;
+    g.add(BOX, T(dx, 1.1, dz - 0.04, 0, 0, 0, 1.1, 2.2, 0.08), [0.62, 0.46, 0.3], 0, { jitter: 0.04 });
+    g.add(BOX, T(dx, 1.1, dz - 0.09, 0, 0, 0, 0.96, 2.06, 0.03), [0.7, 0.53, 0.35]);
+    g.add(sphere(6, 4), T(dx + 0.36, 1.05, dz - 0.13, 0, 0, 0, 0.045), [0.75, 0.75, 0.75], 0.3);
+    g.add(BOX, T(dx, 0.02, dz - 0.14, 0, 0, 0, 0.9, 0.03, 0.04), [1, 0.85, 0.6], 3.5);
+    // Licht dringt an den Rändern herein: draußen ist es hell
+    for (const sx of [-0.5, 0.5]) g.add(BOX, T(dx + sx, 1.1, dz - 0.1, 0, 0, 0, 0.02, 2.05, 0.02), [1, 0.88, 0.65], pending ? 3 : 1.5);
+    g.add(BOX, T(dx, 2.14, dz - 0.1, 0, 0, 0, 1.0, 0.02, 0.02), [1, 0.88, 0.65], pending ? 3 : 1.5);
+    scene.interact({ pos: [dx, 1.2, dz - 0.4], r: 0.7, range: 2.6, label: () => game.dialogue.get(pending ? 'checkout.door' : 'checkout.doorAgain'), use: () => game.startCheckout(!pending) });
+  }
+  if (checkedOut) {
+    g.add(cyl(20, 0.22, 0.22, 0.03), T(0, 3.85, 7.86, Math.PI / 2, 0, 0), [1, 0.82, 0.4], 2.2);
+    for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2; g.add(BOX, T(Math.cos(a) * 0.36, 3.85 + Math.sin(a) * 0.36, 7.85, 0, 0, a, 0.14, 0.025, 0.02), [1, 0.8, 0.4], 1.8); }
+  }
   // Sein Lächeln (nur in Akt III, nur der Mund im Licht)
   const smileGeo = new Geo();
   for (let k = -4; k <= 4; k++) smileGeo.add(BOX, T(k * 0.022, 2.32 + (k * k) * 0.0022, 0.185 - Math.abs(k) * 0.006, 0, k * 0.12, 0, 0.024, 0.012, 0.01), [1, 0.92, 0.85], 2.5);
@@ -337,7 +364,11 @@ export function buildLobby(game) {
   scene.add(fx, {});
   scene.box(S, 3.2, -1.6, S + 0.3, H + 0.5, 1.6);
   const kit = kitTextures(scene);
-  const items = addItems(scene, game, 0, { h_decke: [-4.6, 6.1, -3.9] }, kit, rand, () => game.player.flipped);
+  const items = addItems(scene, game, 0, { h_decke: [-4.6, 6.1, -3.9], z_acht: [38.7, 0.12, 0.7] }, kit, rand,
+    (pos, it) => (it.id === 'h_decke' ? game.player.flipped : true), { z_acht: () => !game.save.flags.door13 });
+  // Die Regenschirmfrau steht im Flur, sobald es Tür 13 gibt
+  const umbrella = !opts.monitor && game.save.flags.door13 && !game.save.flags.t_umbrella13Gone
+    ? new UmbrellaWoman(scene, game, [31, 0, 0], { near: 6, key: 'umbrella13', yaw: -Math.PI / 2, goneLine: 'umbrella.door13' }) : null;
 
   // Der wandernde Händler: eine Schnecke mit einem Hotel als Haus
   let snail = null;
@@ -357,8 +388,11 @@ export function buildLobby(game) {
   }
 
   // Interaktionen
-  scene.interact({ pos: [0, 2.2, -7.0], r: 0.9, range: 3.8, label: 'E – mit dem Portier sprechen', use: () => game.talk(portierLines(game), game.dialogue.get('portier.name')) });
-  scene.interact({ pos: [1.6, 1.25, -5.75], r: 0.3, range: 2.4, label: 'E – Glocke läuten', use: () => { game.sfx.bell(); game.talk(game.dialogue.get('portier.bell'), game.dialogue.get('portier.name')); } });
+  if (portier) {
+    scene.interact({ pos: [0, 2.2, -7.0], r: 0.9, range: 3.8, label: 'E – mit dem Portier sprechen', use: () => game.talk(portierLines(game), game.dialogue.get('portier.name')) });
+    scene.interact({ pos: [1.6, 1.25, -5.75], r: 0.3, range: 2.4, label: 'E – Glocke läuten', use: () => { game.sfx.bell(); game.talk(game.dialogue.get('portier.bell'), game.dialogue.get('portier.name')); } });
+  }
+  if (pending) scene.onShow = () => game.toastOnce('checkoutEmpty', game.dialogue.get('checkout.empty'));
   scene.interact({
     pos: [0, 4.7, -7.9], r: 1.4, range: 9,
     label: () => (game.save.carrying ? `E – Ziffer ${game.save.carrying} einsetzen`
@@ -377,7 +411,7 @@ export function buildLobby(game) {
     points: [
       game.upgrades.has(game.save, 'gluehwuermchen') ? { pos: [0, 5.4, 0], color: [1.6, 1.4, 0.7], range: 17 } : { pos: [0, 5.4, 0], color: [1.6, 1.12, 0.66], range: 15 },
       { pos: [-2.2, 1.65, -5.6], color: [1.1, 0.75, 0.42], range: 5.5 },
-      { pos: [14, 2.9, 0], color: [1.15, 0.85, 0.62], range: 13 },
+      pending ? { pos: [-5.6, 1.4, 7.0], color: [1.3, 1.0, 0.7], range: 6 } : { pos: [14, 2.9, 0], color: [1.15, 0.85, 0.62], range: 13 },
       { pos: [30, 2.9, 0], color: [1.05, 0.78, 0.66], range: 15 },
     ],
   });
@@ -437,10 +471,11 @@ export function buildLobby(game) {
   const tmp = m4();
   scene.update = (dt, t) => {
     const rm = game.save.settings.reduceMotion;
-    portier.update(t, game.player.feetWorld(), rm);
+    if (portier) portier.update(t, game.player.feetWorld(), rm);
+    if (umbrella) umbrella.update(dt, t, game.cam);
     if (act3) runAct3(dt);
     if (scene.corridorUpdate) scene.corridorUpdate(t);
-    if (smile.visible) smile.model.set(portier.d.model);
+    if (smile.visible && portier) smile.model.set(portier.d.model);
     fallSpot.update(t);
     items.update(t);
     faceBillboards(scene, game.cam);

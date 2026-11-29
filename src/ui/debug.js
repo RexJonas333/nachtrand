@@ -27,6 +27,9 @@ export class DebugPanel {
       ['Zimmer 11', () => g.debugGoto('room11')],
       ['Zimmer 12', () => g.debugGoto('room12')],
       ['Akt III vorbereiten (11 Ziffern + 12 in der Hand)', () => g.debugAct3()],
+      ['Zimmer 13', () => { g.save.flags.act3 = true; g.save.flags.door13 = true; g.enterRoom13(); }],
+      ['Auschecken: 8 Stunden simulieren (lädt neu)', () => g.debugCheckout()],
+      ['Ende A (Noch eine Nacht)', () => g.endingA()],
       ['Neues Spiel+ starten', () => g.newGamePlus()],
       ['Nach oben fallen freischalten', () => { g.save.abilities.fallUp = Date.now(); g.persist(); }],
       ['03:33-Ereignis an/aus', () => { g.save.debug0333 = !g.save.debug0333; g.persist(); if (g.sceneName === 'lobby') g.loadScene('lobby'); g.hud.toast('03:33: ' + (g.save.debug0333 ? 'an' : 'aus')); }],
@@ -41,7 +44,6 @@ export class DebugPanel {
       ['+50 Schlafsand', () => { g.save.sand += 50; g.hud.setSand(g.save.sand, true); g.persist(); }],
       ['Klarheit auf 10', () => { g.clarity.value = 10; }],
       ['Alle Fundstücke', () => { for (const it of g.items.list) g.items.collect(g.save, it.id); g.persist(); }],
-      ['8 Stunden vorspulen', () => { g.save.lastSeen -= 8 * 3600 * 1000; g.persist(); g.hud.toast('lastSeen um 8 Stunden zurückgesetzt.'); }],
       ['Spielstand löschen', () => g.debugReset()],
     ];
     this.el.innerHTML = '<h4>Debug (F9)</h4>';

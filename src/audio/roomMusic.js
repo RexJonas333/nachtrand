@@ -359,7 +359,31 @@ const room12 = (A, dest) => padTrack(A, dest, {
   notes: [74, 78, 81, 83, 86], pluckWave: 'sine', pluckGain: 0.03, pluckDecay: 2.2, pluckEcho: true, pluckMin: 1800, pluckRange: 3000,
 });
 
-const TRACKS = { room10, room11, room12, room6, room7, room8, room9, room4, room5, lobby: lobbyPiano, lobbyRich: (A, d) => lobbyPiano(A, d, true), room1: room1Pad, room2, room3, hush };
+// Zimmer 13: keine Musik. Nur Raumton und ein Lüfter.
+function room13(A, dest) {
+  const ctx = A.ctx;
+  const n = ctx.createBufferSource(); n.buffer = A.noiseBuffer(4); n.loop = true;
+  const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 300;
+  const g = ctx.createGain(); g.gain.value = 0.035;
+  n.connect(lp).connect(g).connect(dest); n.start();
+  const n2 = ctx.createBufferSource(); n2.buffer = A.noiseBuffer(4); n2.loop = true;
+  const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 900; bp.Q.value = 1.2;
+  const g2 = ctx.createGain(); g2.gain.value = 0.012;
+  n2.connect(bp).connect(g2).connect(dest); n2.start();
+  const fan = ctx.createOscillator(); fan.type = 'sine'; fan.frequency.value = 118;
+  const fg = ctx.createGain(); fg.gain.value = 0.008;
+  fan.connect(fg).connect(dest); fan.start();
+  return { stop() { const t = ctx.currentTime; [g, g2, fg].forEach((x) => x.gain.setTargetAtTime(0, t, 0.3)); setTimeout(() => { n.stop(); n2.stop(); fan.stop(); }, 1500); } };
+}
+
+// Sonnenaufgang: D-Dur, weit, langsam
+const sunrise = (A, dest) => padTrack(A, dest, {
+  chords: [[50, 57, 62, 66, 69], [47, 54, 59, 62, 66], [43, 50, 55, 59, 62], [45, 52, 57, 61, 64]],
+  wave: 'triangle', voiceGain: 0.035, cutoff: 1600, chordMs: 12000,
+  notes: [74, 76, 78, 81, 83, 86], pluckWave: 'sine', pluckGain: 0.035, pluckDecay: 3, pluckEcho: true, pluckMin: 1500, pluckRange: 2500,
+});
+
+const TRACKS = { room13, sunrise, room10, room11, room12, room6, room7, room8, room9, room4, room5, lobby: lobbyPiano, lobbyRich: (A, d) => lobbyPiano(A, d, true), room1: room1Pad, room2, room3, hush };
 
 export class MusicDirector {
   constructor(audio) {

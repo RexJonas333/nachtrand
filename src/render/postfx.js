@@ -69,6 +69,10 @@ export class PostFX {
     this.bB = makeTarget(gl, bw, bh, hdr, false);
   }
 
+  // Kleines Ziel für Bilder im Bild (Bildschirm in Zimmer 13)
+  offscreen(w, h) { return makeTarget(this.gl, w, h, false, true); }
+  freeOffscreen(t) { freeTarget(this.gl, t); }
+
   begin() {
     const gl = this.gl;
     gl.bindFramebuffer(gl.FRAMEBUFFER, this.scene.fb);

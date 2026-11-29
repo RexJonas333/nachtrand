@@ -186,3 +186,14 @@ button { font-family: var(--serif); }
 #compass.on { opacity: 0.85; }
 #compass i { position: absolute; left: 21px; top: 5px; width: 4px; height: 18px; border-radius: 2px;
   background: linear-gradient(#e0574a, #a8322a); transform-origin: 2px 18px; }
+
+/* Abspann nach dem Auschecken: langsam, ruhig, über dem Feld */
+#credits { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 6;
+  background: linear-gradient(rgba(20, 12, 8, 0.0), rgba(20, 12, 8, 0.25) 50%, rgba(20, 12, 8, 0.0)); }
+#credits .roll { position: absolute; left: 0; right: 0; top: 100%; text-align: center; color: #fff6e6;
+  text-shadow: 0 0 12px rgba(80, 40, 10, 0.8); animation: creditsRoll 70s linear forwards; font-family: Georgia, serif; }
+#credits p { margin: 0 0 18px; font-size: 20px; letter-spacing: 0.04em; }
+#credits p.title { font-size: 54px; letter-spacing: 0.3em; margin-bottom: 8px; }
+#credits p.sub { font-style: italic; font-size: 22px; opacity: 0.9; }
+#credits p.head { font-size: 13px; text-transform: uppercase; letter-spacing: 0.25em; opacity: 0.75; margin: 26px 0 6px; }
+@keyframes creditsRoll { from { transform: translateY(0); } to { transform: translateY(calc(-100vh - 100%)); } }

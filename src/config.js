@@ -1,6 +1,7 @@
 // Zentrale Einstellungen
-export const VERSION = '0.1.0';
-export const DEBUG = true; // Debug-Menü (F9). Für die Veröffentlichung auf false setzen.
+export const VERSION = '1.0.0';
+// Debug-Menü (F9) nur mit ?debug in der Adresse, z. B. http://localhost:8000/?debug
+export const DEBUG = typeof location !== 'undefined' && new URLSearchParams(location.search).has('debug');
 export const SAVE_KEY = 'nachtrand.save';
 export const SAVE_VERSION = 1;
 

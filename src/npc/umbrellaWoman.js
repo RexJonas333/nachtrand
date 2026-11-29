@@ -32,6 +32,7 @@ export class UmbrellaWoman {
     this.near = opts.near || 9;
     this.key = opts.key || 'umbrella';
     this.yaw = opts.yaw || 0;
+    this.goneLine = opts.goneLine || 'umbrella.gone';
   }
   vanish() {
     if (this.gone) return;
@@ -39,7 +40,7 @@ export class UmbrellaWoman {
     this.d.visible = false;
     const g = this.game;
     g.sfx.chime();
-    g.toastOnce(this.key + 'Gone', g.dialogue.get('umbrella.gone'));
+    g.toastOnce(this.key + 'Gone', g.dialogue.get(this.goneLine));
     g.save.flags.umbrellaSightings = (g.save.flags.umbrellaSightings || 0) + 1;
     g.persist();
   }

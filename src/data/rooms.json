@@ -71,6 +71,12 @@
    "digit": 12,
    "available": true,
    "music": "room12"
+  },
+  "13": {
+   "name": "Zimmer 13",
+   "digit": null,
+   "available": false,
+   "music": "room13"
   }
  },
  "lockedDoorLines": [

@@ -39,6 +39,8 @@ import { buildRoom09 } from './world/rooms/room09.js';
 import { buildRoom10 } from './world/rooms/room10.js';
 import { buildRoom11 } from './world/rooms/room11.js';
 import { buildRoom12 } from './world/rooms/room12.js';
+import { buildRoom13 } from './world/rooms/room13.js';
+import { buildSunrise } from './world/sunrise.js';
 import { Weather } from './systems/weather.js';
 import { setDigitLabel } from './world/roomKit.js';
 import { mulberry32 } from './core/rng.js';
@@ -48,7 +50,7 @@ import { buildHeldGeo } from './world/heldItem.js';
 const SCENES = {
   lobby: buildLobby, room1: buildRoom01, room2: buildRoom02, room3: buildRoom03, room4: buildRoom04, room5: buildRoom05,
   room6: buildRoom06, room7: buildRoom07, room8: buildRoom08, room9: buildRoom09,
-  room10: buildRoom10, room11: buildRoom11, room12: buildRoom12,
+  room10: buildRoom10, room11: buildRoom11, room12: buildRoom12, room13: buildRoom13, sunrise: buildSunrise,
 };
 const BUILDABLE = new Set([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
 const FALLUP = { maxAir: 7 };
@@ -88,7 +90,7 @@ export class Game {
     if (!this.save) this.save = defaultSave();
     checkCheckout(this.save);
     this.refreshNight();
-    startHeartbeat(() => (this.mode === 'play' || this.hadSave ? this.save : null), (s) => writeSave(s));
+    startHeartbeat(() => (!this.noHeartbeat && (this.mode === 'play' || this.hadSave) ? this.save : null), (s) => writeSave(s));
 
     this.mode = 'title';
     this.scene = null;
@@ -213,6 +215,7 @@ export class Game {
     this.resetClarity();
     this.music.play(this.scene.music);
     this.input.requestLock();
+    if (this.scene.onShow) setTimeout(() => this.scene.onShow && this.scene.onShow(), 1500);
   }
 
   toTitle() {
@@ -239,7 +242,9 @@ export class Game {
     this.sceneName = name;
     this.rewindBuf = [];
     this.fallUpActive = false;
+    this.player.frozen = !!this.scene.frozen;
     this.laws.onScene(this.scene);
+    if (this.mode === 'play' && this.scene.onShow) setTimeout(() => this.scene.onShow && this.scene.onShow(), 1500);
     if (this.mode === 'play') this.music.play(this.scene.music);
   }
 
@@ -541,6 +546,7 @@ export class Game {
     const q = QUALITY[s.quality] || QUALITY.mittel;
     const P = this.post.params;
     P.bloom = q.bloom;
+    this.qualityBloom = q.bloom;
     this.baseEdgeBlur = s.reduceMotion ? 0 : q.edgeBlur;
     this.baseAberration = s.reduceMotion ? 0 : 0.006;
     P.edgeBlur = this.baseEdgeBlur;
@@ -607,6 +613,59 @@ export class Game {
       this.startRollTween();
       this.hud.toast(this.dialogue.get('fallUp.tooFar'), 3.5);
     }
+  }
+
+  // ---------- Finale: Zimmer 13, Ende A, Auschecken ----------
+  enterRoom13() {
+    if (this.transition.busy) return;
+    this.transition.run(() => {
+      this.laws.set(null);
+      this.weather.set(null);
+      this.loadScene('room13');
+      this.placeAt(this.scene.spawn);
+      this.showCarry();
+      if (this.scene.onEnter) this.scene.onEnter();
+    }, 2.2);
+  }
+  endingA() {
+    if (this.transition.busy) return;
+    this.transition.run(() => {
+      this.newGamePlus();
+      this.hud.toast(this.dialogue.get('endA.toast'), 4);
+      setTimeout(() => { if (this.sceneName === 'lobby' && !this.dlg.active) this.talk(this.dialogue.get('endA.portier'), this.dialogue.get('portier.name')); }, 2500);
+    }, 2.4);
+  }
+  startCheckout(again = false) {
+    if (this.transition.busy) return;
+    this.transition.run(() => {
+      this.laws.set(null);
+      this.weather.set(null);
+      this.loadScene('sunrise');
+      this.placeAt(this.scene.spawn);
+      if (!again) setTimeout(() => this.showCredits(() => {
+        this.save.flags.checkedOut = Date.now();
+        this.persist();
+        this.hud.toast(this.dialogue.get('checkout.done'), 6);
+      }), 4000);
+    }, 3.0);
+  }
+  backToHotel() {
+    if (this.transition.busy) return;
+    this.transition.run(() => {
+      this.refreshNight();
+      this.laws.set(this.night.laws);
+      this.loadScene('lobby');
+      this.placeAt({ pos: [-5.6, 0, 6.6], yaw: Math.PI });
+    }, 2.0);
+  }
+  showCredits(onDone) {
+    const el = document.getElementById('credits');
+    if (!el) { onDone(); return; }
+    const esc = (t) => String(t).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+    el.innerHTML = '<div class="roll">' + this.dialogue.get('credits').map(([t, c]) => `<p class="${c}">${esc(t) || '&nbsp;'}</p>`).join('') + '</div>';
+    el.classList.remove('hidden');
+    const roll = el.querySelector('.roll');
+    roll.addEventListener('animationend', () => { el.classList.add('hidden'); el.innerHTML = ''; onDone(); }, { once: true });
   }
 
   // ---------- Neues Spiel+ („Noch eine Nacht“) ----------
@@ -718,6 +777,14 @@ export class Game {
     if (this.sceneName !== 'lobby') this.debugGoto('lobby');
     this.hud.toast('Elf Ziffern eingesetzt, die zwölfte in der Hand. An die Uhr damit.');
   }
+  debugCheckout() {
+    if (!this.save.room13SeenAt) this.save.room13SeenAt = Date.now() - 1000;
+    this.save.lastSeen = Date.now() - 8 * 3600 * 1000 - 1000;
+    writeSave(this.save);
+    this.noHeartbeat = true;
+    this.mode = 'reload';
+    location.reload();
+  }
   debugReset() {
     clearSave();
     location.reload();
@@ -818,6 +885,11 @@ export class Game {
     P.aberration = this.baseAberration;
     P.edgeBlur = this.baseEdgeBlur;
     this.laws.modifyPost(P);
+    P.bloom = this.scene.noPost ? false : this.qualityBloom;
+    if (this.scene.noPost) {
+      // Zimmer 13: keine Nachbearbeitung
+      P.grain = 0; P.vignette = 0; P.aberration = 0; P.edgeBlur = 0; P.ringStrength = 0; P.desat = 0; P.clarityPulse = 0; P.exposure = 1.0;
+    } else P.exposure = 0.95;
     this.laws.update(dt);
     this.weather.update(dt);
     this.updateCompass(t);
@@ -931,19 +1003,20 @@ export class Game {
     const env = this.scene.env();
     env.time = t;
     env.wobbleScale = this.save.settings.reduceMotion ? 0 : 1;
-    if (this.mode === 'play') { this.laws.modifyEnv(env, this.player); this.weather.modifyEnv(env); }
+    if (this.mode === 'play' && !this.scene.noLaws) { this.laws.modifyEnv(env, this.player); this.weather.modifyEnv(env); }
     if (this.scene.roomNo && this.isFaded(this.scene.roomNo) && !this.scene.noFade) this.fadeEnv(env);
     if (this.scene.envOverride) this.scene.envOverride(env);
     let held = null;
-    if (this.mode === 'play' && this.heldDraw && !this.notebook.active && !this.hotel.active) {
+    if (this.mode === 'play' && this.heldDraw && !this.notebook.active && !this.hotel.active && !this.scene.hideHeld) {
       const rm = this.save.settings.reduceMotion;
       const sway = rm ? 0 : Math.sin(this.bobPhase * 0.5) * 0.012;
       const local = T(0.3 + sway, -0.27 + Math.abs(sway) * 0.6, -0.62, 0.15, -0.5 + Math.sin(t * 0.7) * (rm ? 0 : 0.04), 0.08, 0.72);
       multiply(this.heldDraw.model, this.cam.invView, local);
       held = [this.heldDraw];
     }
+    if (this.scene.renderMonitor && this.mode === 'play') this.scene.renderMonitor(t);
     this.post.begin();
-    const extra = this.mode === 'play' ? this.laws.extraDrawables().concat(this.weather.drawables()) : [];
+    const extra = this.mode === 'play' && !this.scene.noLaws ? this.laws.extraDrawables().concat(this.weather.drawables()) : [];
     this.renderer.drawScene(extra.length ? this.scene.drawables.concat(extra) : this.scene.drawables, this.cam, env, held);
     this.post.end(t, this.canvas.width, this.canvas.height);
   }

@@ -94,7 +94,7 @@
    "id": "r1_insel",
    "name": "Ein Stück Turmspitze",
    "room": 1,
-   "rarity": "selten",
+   "rarity": "gewöhnlich",
    "description": "Von einem dritten Turm, den es nicht gibt. Er hätte hier gestanden, wenn jemand weitergeträumt hätte.",
    "hint": "Nur für die, die schweben.",
    "loreId": null,
@@ -194,7 +194,7 @@
    "id": "r2_logbuch",
    "name": "Logbuch eines Ruderboots",
    "room": 2,
-   "rarity": "selten",
+   "rarity": "gewöhnlich",
    "description": "Eintrag: Heute weit gerudert. Nicht angekommen. Trotzdem schön.",
    "hint": "Nur für die, die schweben.",
    "loreId": null,
@@ -276,7 +276,7 @@
    "id": "r3_lesezeichen",
    "name": "Lesezeichen",
    "room": 3,
-   "rarity": "selten",
+   "rarity": "gewöhnlich",
    "description": "Steckt in keinem Buch. Hält trotzdem eine Stelle frei.",
    "hint": "Oben, wo eine Treppe aufhört.",
    "loreId": null
@@ -313,7 +313,7 @@
    "id": "r3_innen",
    "name": "Ein Stück Innenseite",
    "room": 3,
-   "rarity": "selten",
+   "rarity": "gewöhnlich",
    "description": "Vom Inneren eines Steins. Dort war es noch nie hell. Jetzt einmal kurz.",
    "hint": "Nur für die, die blinzeln können.",
    "loreId": null,
@@ -404,7 +404,7 @@
    "id": "r4_kalender",
    "name": "Abreißkalender",
    "room": 4,
-   "rarity": "selten",
+   "rarity": "gewöhnlich",
    "description": "Das letzte Blatt: ein Sonntag. Danach nichts mehr. Es war ein guter Sonntag.",
    "hint": "An der Wand, die keine Wohnung mehr hat.",
    "loreId": null
@@ -485,7 +485,7 @@
    "id": "r5_stadtplan",
    "name": "Stadtplan, der sich bewegt",
    "room": 5,
-   "rarity": "selten",
+   "rarity": "gewöhnlich",
    "description": "Jedes Mal, wenn du blinzelst, falten sich die Straßen neu. Der Plan hält es aus. Du auch.",
    "hint": "In der Mitte der Stadt.",
    "loreId": null
@@ -539,7 +539,7 @@
    "id": "r6_minute",
    "name": "Eine verlorene Minute",
    "room": 6,
-   "rarity": "selten",
+   "rarity": "gewöhnlich",
    "description": "Sie fehlt seit einem Abend vor einem Bildschirm. Niemand hat sie vermisst. Das ist das Traurige.",
    "hint": "In der Gondel ganz oben.",
    "loreId": null
@@ -656,7 +656,7 @@
    "id": "r7_winken",
    "name": "Ein eingefrorenes Winken",
    "room": 7,
-   "rarity": "selten",
+   "rarity": "gewöhnlich",
    "description": "Jemand hat auf dem Bahnsteig gewinkt, und es ist hiergeblieben. Es winkt noch.",
    "hint": "Auf der Fahrt ohne Rückkehr.",
    "loreId": null
@@ -728,7 +728,7 @@
    "id": "r8_postkarte",
    "name": "Postkarte: „Gleich da!“",
    "room": 8,
-   "rarity": "selten",
+   "rarity": "gewöhnlich",
    "description": "Abgestempelt vor drei Jahren. Gleich ist ein dehnbarer Ort.",
    "hint": "Im Tunnel.",
    "loreId": null
@@ -883,7 +883,7 @@
    "id": "r1_stuhlgeheimnis",
    "name": "Was der Stuhl versteckt hat",
    "room": 1,
-   "rarity": "selten",
+   "rarity": "gewöhnlich",
    "description": "Ein Zettel: „Ich warte hier, bis jemand wiederkommt.“ Der Stuhl wartet immer noch. Jetzt mit dir.",
    "hint": "Nur für die, die mit Dingen reden.",
    "loreId": null,
@@ -903,7 +903,7 @@
    "id": "r1_dank",
    "name": "Ein Leuchtturmlicht, geliehen",
    "room": 1,
-   "rarity": "selten",
+   "rarity": "gewöhnlich",
    "description": "Der Turm leuchtet dir kurz nach. Das macht er sonst für niemanden.",
    "hint": "Bring diesem Zimmer seine Ziffer zurück.",
    "loreId": null,
@@ -913,7 +913,7 @@
    "id": "r2_dank",
    "name": "Ein trockener Kuss auf die Stirn",
    "room": 2,
-   "rarity": "selten",
+   "rarity": "gewöhnlich",
    "description": "Vom Spiegelbild. Es hat lange überlegt, ob es das darf.",
    "hint": "Bring diesem Zimmer seine Ziffer zurück.",
    "loreId": null,
@@ -943,7 +943,7 @@
    "id": "r5_dank",
    "name": "Ein offenes Fenster",
    "room": 5,
-   "rarity": "selten",
+   "rarity": "gewöhnlich",
    "description": "Die Stadt atmet ein. Ein Fenster bleibt für dich offen.",
    "hint": "Bring diesem Zimmer seine Ziffer zurück.",
    "loreId": null,
@@ -963,7 +963,7 @@
    "id": "r7_dank",
    "name": "Ein Platz am Fenster",
    "room": 7,
-   "rarity": "selten",
+   "rarity": "gewöhnlich",
    "description": "Für die nächste Reise. Er ist immer frei.",
    "hint": "Bring diesem Zimmer seine Ziffer zurück.",
    "loreId": null,
@@ -983,7 +983,7 @@
    "id": "r9_dank",
    "name": "Dein eigener Name, sorgfältig",
    "room": 9,
-   "rarity": "selten",
+   "rarity": "gewöhnlich",
    "description": "Das Archiv hat ihn für dich aufbewahrt. Er war nie weg. Nur leise.",
    "hint": "Bring diesem Zimmer seine Ziffer zurück.",
    "loreId": null,
@@ -1011,7 +1011,7 @@
    "id": "r10_krawatte",
    "name": "Ersatzkrawatte von Herrn Karpf",
    "room": 10,
-   "rarity": "selten",
+   "rarity": "gewöhnlich",
    "description": "Wasserfest. Für den Fall, dass er doch einmal zu Abend isst.",
    "hint": "Am Ufer des Teichs.",
    "loreId": null
@@ -1047,7 +1047,7 @@
    "id": "r10_summen",
    "name": "Ein eingefangenes Summen",
    "room": 10,
-   "rarity": "selten",
+   "rarity": "gewöhnlich",
    "description": "In einem Glas. Wenn man den Deckel öffnet, ist es kurz Sommer.",
    "hint": "Auf der obersten Terrasse.",
    "loreId": null
@@ -1119,7 +1119,7 @@
    "id": "r11_entschuldigung",
    "name": "Entschuldigungszettel",
    "room": 11,
-   "rarity": "selten",
+   "rarity": "gewöhnlich",
    "description": "„Mein Kind konnte gestern nicht kommen, weil es nicht konnte.“ Unterschrift: unleserlich, aber liebevoll.",
    "hint": "Tief im Flur, wenn man nicht rennt.",
    "loreId": null
@@ -1218,7 +1218,7 @@
    "id": "r12_schleife",
    "name": "Eine Schleife zum Umbinden",
    "room": 12,
-   "rarity": "selten",
+   "rarity": "gewöhnlich",
    "description": "Wer sie trägt, macht etwas zum ersten Mal. Oder zum ersten Mal wieder.",
    "hint": "Hinter dem Bogen.",
    "loreId": null
@@ -1326,24 +1326,6 @@
    "loreId": null
   },
   {
-   "id": "m_schneckenhaus",
-   "name": "Ein leeres Schneckenhaus mit Hausnummer",
-   "room": 0,
-   "rarity": "gewöhnlich",
-   "description": "Nummer 1. Es zieht demnächst jemand ein.",
-   "hint": "Beim wandernden Händler.",
-   "loreId": null
-  },
-  {
-   "id": "m_minikoffer",
-   "name": "Ein Koffer für sehr kleine Reisen",
-   "room": 0,
-   "rarity": "gewöhnlich",
-   "description": "Platz für eine Erinnerung und ein Paar Socken.",
-   "hint": "Beim wandernden Händler.",
-   "loreId": null
-  },
-  {
    "id": "m_portierglocke",
    "name": "Die Glocke des kleinen Portiers",
    "room": 0,
@@ -1369,17 +1351,28 @@
    "description": "Der Kaffee darin ist seit Jahren warm. Niemand hat ihn getrunken. Niemand traut sich.",
    "hint": "An der Unterseite des Rastplatzes über der Fahrbahn.",
    "loreId": null
+  },
+  {
+   "id": "z_acht",
+   "name": "Ein Zettel mit der Zahl 8",
+   "room": 0,
+   "rarity": "selten",
+   "description": "Acht. Nicht Minuten.",
+   "hint": "Vor der Tür am Ende des Flurs, sobald sie da ist.",
+   "loreId": null
+  },
+  {
+   "id": "r13_pflanze",
+   "name": "Eine kleine Pflanze",
+   "room": 13,
+   "rarity": "traumhaft",
+   "description": "Sie steht auf dem Fensterbrett. Sie lebt noch.",
+   "hint": "Sie wächst nur, wenn du oft genug zurückgegeben hast.",
+   "loreId": "r13",
+   "auto": true
   }
  ],
  "merchant": [
-  {
-   "id": "m_schneckenhaus",
-   "price": 12
-  },
-  {
-   "id": "m_minikoffer",
-   "price": 18
-  },
   {
    "id": "m_langsam",
    "price": 30

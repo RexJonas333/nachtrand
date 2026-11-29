@@ -99,6 +99,7 @@ export class HotelUI {
       ['Fähigkeiten', [s.abilities.float && 'Schweben', s.abilities.blink && 'Blinzeln', s.abilities.rewind && 'Zurückspulen', s.abilities.talk && 'Mit Dingen reden', s.abilities.fallUp && 'Nach oben fallen'].filter(Boolean).join(', ') || '–'],
       ['Zurückgegeben', s.returns || 0],
       ['Zeit im Hotel', hours ? `${hours} h ${mins} min` : `${mins} min`],
+      ...(s.flags.room13 ? [[g.dialogue.get('guestbook.departed'), s.flags.checkedOut ? new Date(s.flags.checkedOut).toLocaleDateString('de-DE') : '']] : []),
     ];
     const visits = Object.entries(s.stats.visits || {}).sort((a, b) => a[0] - b[0])
       .map(([room, n]) => `<li>Zimmer ${room} · ${esc(g.roomsData.rooms[room]?.name || '')}: ${n}× geträumt</li>`).join('');
