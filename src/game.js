@@ -477,6 +477,9 @@ export class Game {
       this.sfx.digit();
       // Die zwölfte Ziffer: Akt III
       if (this.save.clockDigits.length >= 12 && !this.save.flags.act3) { this.startAct3(); return; }
+      // Das nächste Zimmer wird sofort wach: Türen im Flur neu verteilen (Traumgesetz bleibt)
+      this.refreshNight();
+      if (this.sceneName === 'lobby') { this.loadScene('lobby'); this.scene.clock.pulse = 1; }
       setTimeout(() => this.sfx.clockTick(), 600);
       this.post.params.flash = 0.25;
       this.hud.toast(book.fill(book.get('clock.insert'), { digit: this.digitOf(d), time: this.clockText() }), 4.5);
