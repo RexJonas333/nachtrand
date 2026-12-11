@@ -248,7 +248,15 @@ export function buildRoom13(game) {
         s.p = s.p.map((v, i) => v + s.v[i] * dt);
         compose(s.d.model, s.p[0], s.p[1], s.p[2], t * 3, t * 2, 0, Math.max(0.001, 0.025 * (1 - shatter.t / 1.6)));
       }
-      if (shatter.t > 1.6) { shards.forEach((s) => { s.d.visible = false; }); shatter = null; reform = 7; }
+      if (shatter.t > 1.6) {
+        shards.forEach((s) => { s.d.visible = false; }); shatter = null; reform = 7;
+        // Auschecken ist sofort möglich. Die 8 Stunden Pause bleiben ein Geheimnis.
+        game.save.flags.sleptSecret = !!game.save.checkoutUnlocked;
+        game.save.checkoutUnlocked = true;
+        game.persist();
+        game.hud.toast(game.dialogue.get('room13.letGo'), 4);
+        setTimeout(() => { if (game.sceneName === 'room13') game.startCheckout(); }, 1800);
+      }
     }
     if (reform > 0) reform -= dt;
     for (const d of scene.drawables) if (d.bb && d.visible) {

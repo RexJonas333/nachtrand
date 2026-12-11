@@ -7,7 +7,7 @@ import { T, compose } from '../../core/math.js';
 import { mulberry32 } from '../../core/rng.js';
 import { drawSign } from '../../core/textures.js';
 import { Scene } from '../scene.js';
-import { kitTextures, addItems, addSand, addDigit, exitDoorGeo, faceBillboards, addReturnSpot, addThing, addFallSpot, digitText } from '../roomKit.js';
+import { kitTextures, addItems, addSand, addDigit, exitDoorGeo, exitDoor, faceBillboards, addReturnSpot, addThing, addFallSpot, digitText } from '../roomKit.js';
 
 const LEN = 200, W = 8, TUNNEL = 12;
 const ASPHALT = [0.16, 0.16, 0.19];
@@ -72,6 +72,8 @@ export function buildRoom08(game) {
   }
   g.add(BOX, T(0, 1.8, TUNNEL + 1.2, 0, 0, 0, W * 2, 3.6, 0.3), [0.18, 0.18, 0.22]);
   scene.box(-W, 0, TUNNEL + 1, W, 4, TUNNEL + 1.4);
+  // Eingangstür am Anfang des Tunnels: Aufwachen geht immer, auch mitten in der Schleife.
+  exitDoor(scene, g, game, (x, y, z, rx, ry, rz, sx, sy, sz) => T(x, y, TUNNEL + 0.75 + z, rx, ry, rz, sx, sy, sz));
   // Ende der Schleife: Wand, die bei offener Ausfahrt verschwindet
   const endWall = scene.add(new Geo().add(BOX, T(0, 1.8, -LEN - TUNNEL - 0.2, 0, 0, 0, W * 2, 3.6, 0.3), [0.18, 0.18, 0.22]), {});
   scene.box(-W, 0, -LEN - TUNNEL - 0.4, W, 4, -LEN - TUNNEL);

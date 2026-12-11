@@ -64,9 +64,14 @@ export function buildRoom10(game) {
     const x = Math.cos(a) * d, z = -20 + Math.sin(a) * d;
     if (Math.abs(x) < 8 && z < 0 && z > -75) continue;
     if (rand() < 0.5) {
-      g.add(BOX, T(x, 0.8, z, 0, rand() * 3, 0, 4 + rand() * 4, 1.6, 1.2), [0.08, 0.22, 0.16], 0, { jitter: 0.1 });
+      const ry = rand() * 3, len = 4 + rand() * 4;
+      g.add(BOX, T(x, 0.8, z, 0, ry, 0, len, 1.6, 1.2), [0.08, 0.22, 0.16], 0, { jitter: 0.1 });
+      // Kollision: Säulen entlang der Hecke
+      const n = Math.ceil(len / 0.9);
+      for (let k = 0; k <= n; k++) { const t = (k / n - 0.5) * (len - 0.8); scene.cyl(x + Math.cos(ry) * t, z - Math.sin(ry) * t, 0.62, 0, 1.6); }
     } else {
       g.add(cyl(6, 0.2, 0.3, 3), T(x, 0, z), [0.2, 0.15, 0.12]);
+      scene.cyl(x, z, 0.3, 0, 3);
       g.add(sphere(9, 6), T(x, 3.6, z, 0, 0, 0, 1.6 + rand(), 1.4, 1.6 + rand()), [0.1, 0.24, 0.22], 0, { jitter: 0.1 });
       scene.cyl(x, z, 0.35, 0, 3);
     }
@@ -88,6 +93,7 @@ export function buildRoom10(game) {
   g.add(cyl(24, 5, 5, 0.04), T(16, 0, 4), [0.12, 0.2, 0.35], 0.4);
   for (let k = 0; k < 18; k++) { const a = (k / 18) * Math.PI * 2; g.add(sphere(5, 3), T(16 + Math.cos(a) * 5.2, 0.1, 4 + Math.sin(a) * 5.2, 0, 0, 0, 0.4, 0.2, 0.3), [0.45, 0.47, 0.52]); }
   const fish = new Resident(scene, fishGuestGeo(), [16, 0, 4], -1.2);
+  scene.cyl(16, 4, 0.4, 0, 1.8);
   scene.interact({
     pos: [16, 1.0, 4], r: 0.7, range: 3.2, label: 'E – ansprechen',
     use: () => {

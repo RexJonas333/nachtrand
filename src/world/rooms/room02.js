@@ -10,7 +10,7 @@ import { Player, movePlayer } from '../../core/physics.js';
 import { Scene } from '../scene.js';
 import { Resident } from '../../npc/residents.js';
 import { buildDreamerGeo, bodyModel } from '../dreamer.js';
-import { kitTextures, addItems, addSand, addDigit, exitDoorGeo, faceBillboards, wrapPlayer, scatter, addReturnSpot, digitText } from '../roomKit.js';
+import { kitTextures, addItems, addSand, addDigit, exitDoorGeo, exitDoor, faceBillboards, wrapPlayer, scatter, addReturnSpot, digitText } from '../roomKit.js';
 import { unlockAbility } from '../../systems/abilities.js';
 
 const WRAP = 150;
@@ -108,7 +108,7 @@ export function buildRoom02(game) {
   }
   const shardMesh = scene.mesh(new Geo().add(BOX, T(0, 0, 0, 0, 0, 0, 1, 1.4, 0.02), SILVER, 0.5));
   const shardDraws = shards.map(() => scene.add(shardMesh, {}));
-  exitDoorGeo(top, (x, y, z, rx, ry, rz, sx, sy, sz) => T(x, y, 11 + z, rx, ry, rz, sx, sy, sz));
+  exitDoor(scene, top, game, (x, y, z, rx, ry, rz, sx, sy, sz) => T(x, y, 11 + z, rx, ry, rz, sx, sy, sz));
   for (const sx of [-0.7, 0.7]) scene.cyl(sx, 11, 0.14, 0, 2.6);
   // Versiegeltes Glashaus (Geheimnis für Blinzler)
   const GH = [18, 6], GW = 5, GHT = 2.8;

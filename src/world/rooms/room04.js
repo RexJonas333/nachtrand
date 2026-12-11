@@ -8,7 +8,7 @@ import { T, compose } from '../../core/math.js';
 import { mulberry32 } from '../../core/rng.js';
 import { drawSign } from '../../core/textures.js';
 import { Scene } from '../scene.js';
-import { kitTextures, addItems, addSand, addDigit, exitDoorGeo, faceBillboards, wrapPlayer, addReturnSpot, addThing, digitText } from '../roomKit.js';
+import { kitTextures, addItems, addSand, addDigit, exitDoorGeo, exitDoor, faceBillboards, wrapPlayer, addReturnSpot, addThing, digitText } from '../roomKit.js';
 import { UmbrellaWoman } from '../../npc/umbrellaWoman.js';
 
 const WRAP = 150;
@@ -92,7 +92,7 @@ export function buildRoom04(game) {
   const tide = scene.tex(drawSign(game.dialogue.get('room4.sign').split(' · '), { w: 512, h: 256, bg: '#2a2016', border: '#c9a25a', sizes: [34, 26], color: '#efd59a' }));
   g.add(BOX, T(3.2, 1.2, 8.2, 0, -0.5, 0, 0.08, 1.2, 0.08), WOOD_D);
   scene.add(new Geo().add(QUAD, T(3.2, 2.1, 8.15, 0, -0.5 + Math.PI, 0, 1.5, 0.75, 1), [1, 1, 1]), { tex: tide, unlit: true });
-  exitDoorGeo(g, (x, y, z, rx, ry, rz, sx, sy, sz) => T(x, 0.6 + y, 10 + z, rx, ry, rz, sx, sy, sz));
+  exitDoor(scene, g, game, (x, y, z, rx, ry, rz, sx, sy, sz) => T(x, 0.6 + y, 10 + z, rx, ry, rz, sx, sy, sz));
   for (const sx of [-0.7, 0.7]) scene.cyl(sx, 10, 0.14, 0.6, 3.2);
 
   // Insel A: großes Sofa

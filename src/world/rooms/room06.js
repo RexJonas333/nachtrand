@@ -7,7 +7,7 @@ import { Geo, BOX, cyl, cone, sphere, torus, grid } from '../../core/geometry.js
 import { T, compose } from '../../core/math.js';
 import { mulberry32 } from '../../core/rng.js';
 import { Scene } from '../scene.js';
-import { kitTextures, addItems, addSand, addDigit, exitDoorGeo, faceBillboards, wrapPlayer, addReturnSpot, addThing, digitText } from '../roomKit.js';
+import { kitTextures, addItems, addSand, addDigit, exitDoorGeo, exitDoor, faceBillboards, wrapPlayer, addReturnSpot, addThing, digitText } from '../roomKit.js';
 import { buildUmbrellaWomanGeo } from '../../npc/umbrellaWoman.js';
 
 const WRAP = 150, AMP = 0.6;
@@ -33,6 +33,19 @@ function gearGeo(g, m, R, teeth, col) {
     const local = T(0, 0, 0, 0, a, 0, R * 2, R * 0.08, R * 0.1);
     for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) out[c * 4 + r] = m[r] * local[c * 4] + m[4 + r] * local[c * 4 + 1] + m[8 + r] * local[c * 4 + 2] + m[12 + r] * local[c * 4 + 3];
     g.add(BOX, out, col);
+  }
+}
+
+// Kollision für ein stehendes Zahnrad: kleine Säulen entlang des sichtbaren Kranzes und der Speichen
+function gearColliders(scene, m, R) {
+  const W = (lx, lz) => [m[0] * lx + m[8] * lz + m[12], m[1] * lx + m[9] * lz + m[13], m[2] * lx + m[10] * lz + m[14]];
+  const pts = [];
+  for (let i = 0; i < 20; i++) { const a = (i / 20) * Math.PI * 2; pts.push(W(Math.cos(a) * R * 1.05, Math.sin(a) * R * 1.05)); }
+  for (let k = 1; k < 4; k++) for (const s of [-1, 1]) for (let i = 0; i < 2; i++) { const a = (i / 2) * Math.PI; pts.push(W(Math.cos(a) * R * k / 4 * s, Math.sin(a) * R * k / 4 * s)); }
+  for (const p of pts) {
+    const ground = H(p[0], p[2]);
+    if (p[1] < ground + 0.15) continue;
+    scene.cyl(p[0], p[2], R * 0.13 + 0.12, ground - 0.5, p[1] + R * 0.12);
   }
 }
 
@@ -67,7 +80,9 @@ export function buildRoom06(game) {
     const x = Math.cos(a) * d, z = -25 + Math.sin(a) * d;
     if (Math.hypot(x - WHEEL[0], z - WHEEL[2]) < 16 || Math.abs(x) < 6 && z < -10) continue;
     const R = 2 + rand() * 3;
-    gearGeo(g, T(x, H(x, z) + R * 0.3, z, Math.PI / 2 - 0.3 + rand() * 0.6, rand() * 6, 0), R, 12 + Math.floor(R * 3), [0.62 + rand() * 0.15, 0.38, 0.2]);
+    const gm = T(x, H(x, z) + R * 0.3, z, Math.PI / 2 - 0.3 + rand() * 0.6, rand() * 6, 0);
+    gearGeo(g, gm, R, 12 + Math.floor(R * 3), [0.62 + rand() * 0.15, 0.38, 0.2]);
+    gearColliders(scene, gm, R);
   }
   // Liegendes Zahnrad als Plattform
   const GP = [14, -14];
@@ -86,8 +101,9 @@ export function buildRoom06(game) {
   for (const s of [-1, 1]) g.add(cyl(8, 0.5, 0.8, WHEEL[1] + 3), T(WHEEL[0] + s * 3, PLAZA_TOP, WHEEL[2] - 2.2, 0, 0, s * 0.18), IRON);
   // Ausgang
   const dy = H(0, 13);
-  exitDoorGeo(g, (x, y, z, rx, ry, rz, sx, sy, sz) => T(x, dy + y, 13 + z, rx, ry, rz, sx, sy, sz));
-  for (const sx of [-0.7, 0.7]) scene.cyl(sx, 13, 0.14, dy, dy + 2.6);
+  exitDoor(scene, g, game, (x, y, z, rx, ry, rz, sx, sy, sz) => T(x, dy + y, 13 + z, rx, ry, rz, sx, sy, sz));
+  // Zweite Tür oben am Ende des Stegs: Wer die Ziffer hat, muss nicht wieder hinunter.
+  exitDoor(scene, g, game, (x, y, z, rx, ry, rz, sx, sy, sz) => T(11.9 + z, WHEEL[1] + y, WHEEL[2] + x, rx, ry + Math.PI / 2, rz, sx, sy, sz));
 
   // Das Rad: Kranz und Speichen drehen sich, Gondeln hängen gerade
   const wheelGeo = new Geo(rand);

@@ -76,3 +76,42 @@ export function buildHeldGeo(id) {
   }
   return g;
 }
+
+// Hand und Unterarm, die den Gegenstand halten. Ursprung = Mitte des Gegenstands (in Kameranähe, ungedreht).
+// Die Hand hält den Gegenstand von unten, der Arm läuft nach rechts unten aus dem Bild.
+const SKIN = [0.84, 0.64, 0.53], SKIN_D = [0.74, 0.54, 0.45], SLEEVE = [0.16, 0.18, 0.3], CUFF = [0.22, 0.25, 0.4];
+function along(a, b, w0, w1) {
+  // Matrix, die den Einheitszylinder (Achse +y, Höhe 1) von a nach b legt
+  const d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
+  const L = Math.hypot(...d); const y = d.map((v) => v / L);
+  const ref = Math.abs(y[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0];
+  let x = [ref[1] * y[2] - ref[2] * y[1], ref[2] * y[0] - ref[0] * y[2], ref[0] * y[1] - ref[1] * y[0]];
+  const lx = Math.hypot(...x); x = x.map((v) => v / lx);
+  const z = [x[1] * y[2] - x[2] * y[1], x[2] * y[0] - x[0] * y[2], x[0] * y[1] - x[1] * y[0]];
+  return new Float32Array([x[0] * w0, x[1] * w0, x[2] * w0, 0, y[0] * L, y[1] * L, y[2] * L, 0, z[0] * w1, z[1] * w1, z[2] * w1, 0, a[0], a[1], a[2], 1]);
+}
+export function buildHandGeo() {
+  const g = new Geo();
+  const C = cyl(8, 1, 1, 1);
+  const seg = (a, b, r, col, rb = r) => g.add(cyl(8, r, rb, 1), along(a, b, 1, 1), col);
+  // Handfläche unter dem Gegenstand, leicht schräg
+  g.add(BOX, T(0.012, -0.088, 0.008, 0.12, 0.25, -0.18, 0.095, 0.028, 0.105), SKIN);
+  // Vier Finger: von der Handfläche nach vorn und um den Gegenstand nach oben gekrümmt
+  for (let i = 0; i < 4; i++) {
+    const x = -0.03 + i * 0.022, len = i === 1 || i === 2 ? 1 : 0.88;
+    const p0 = [x, -0.085, -0.035], p1 = [x - 0.004, -0.07, -0.072 * len], p2 = [x - 0.008, -0.035, -0.085 * len];
+    seg(p0, p1, 0.0105, SKIN);
+    seg(p1, p2, 0.0095, SKIN_D, 0.0105);
+  }
+  // Daumen links, legt sich seitlich an
+  seg([-0.042, -0.085, 0.03], [-0.07, -0.06, 0.0], 0.012, SKIN);
+  seg([-0.07, -0.06, 0.0], [-0.072, -0.03, -0.02], 0.0105, SKIN_D, 0.012);
+  // Handgelenk und Unterarm nach rechts unten, zum Betrachter hin
+  const wrist = [0.045, -0.1, 0.05];
+  const elbow = [0.24, -0.5, 0.46];
+  seg(wrist, [0.075, -0.13, 0.085], 0.03, SKIN, 0.033);
+  seg([0.07, -0.124, 0.079], elbow, 0.06, SLEEVE, 0.046);
+  seg([0.066, -0.12, 0.074], [0.084, -0.142, 0.098], 0.05, CUFF, 0.05);
+  void C;
+  return g;
+}

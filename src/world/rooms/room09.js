@@ -202,6 +202,7 @@ export function buildRoom09(game) {
 
   // Archivar
   const arch = new Resident(scene, archivistGeo(), [0, 0, -23.6], 0);
+  scene.cyl(0, -23.6, 0.4, 0, 1.8);
   const anyName = () => NAMES.some((n) => S.flags[flag(n.id)]);
   scene.interact({
     pos: [0, 1.6, -23.6], r: 0.7, range: 3.4, label: 'E – mit dem Archivar reden',

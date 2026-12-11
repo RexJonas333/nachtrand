@@ -8,7 +8,7 @@ import { T, compose } from '../../core/math.js';
 import { mulberry32 } from '../../core/rng.js';
 import { drawSign } from '../../core/textures.js';
 import { Scene } from '../scene.js';
-import { kitTextures, addItems, addSand, addDigit, exitDoorGeo, faceBillboards, wrapPlayer, addReturnSpot, addThing, digitText } from '../roomKit.js';
+import { kitTextures, addItems, addSand, addDigit, exitDoorGeo, exitDoor, faceBillboards, wrapPlayer, addReturnSpot, addThing, digitText } from '../roomKit.js';
 import { buildSchattenmannGeo } from '../../npc/residents.js';
 import { UmbrellaWoman } from '../../npc/umbrellaWoman.js';
 
@@ -77,7 +77,7 @@ export function buildRoom05(game) {
   }
   // Torbogen
   { const [x, z] = cellPos(3, 7); g.add(BOX, T(x, 5.2, z, 0, 0, 0, 7, 1.2, 1.2), [0.55, 0.5, 0.45]); }
-  exitDoorGeo(g, (x, y, z, rx, ry, rz, sx, sy, sz) => T(x, y, 12 + z, rx, ry, rz, sx, sy, sz));
+  exitDoor(scene, g, game, (x, y, z, rx, ry, rz, sx, sy, sz) => T(x, y, 12 + z, rx, ry, rz, sx, sy, sz));
   for (const sx of [-0.7, 0.7]) scene.cyl(sx, 12, 0.14, 0, 2.6);
   const sign = scene.tex(drawSign([game.dialogue.get('room5.sign')], { w: 512, h: 110, bg: '#1d1a2a', border: '#b8a070', sizes: [34], color: '#ecd9a6' }));
   scene.add(new Geo().add(QUAD, T(2.6, 2.4, 7.5, 0, 0, 0, 1.8, 0.39, 1), [1, 1, 1]), { tex: sign, unlit: true });

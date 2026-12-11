@@ -6,7 +6,7 @@ import { T, compose } from '../../core/math.js';
 import { mulberry32 } from '../../core/rng.js';
 import { drawSign } from '../../core/textures.js';
 import { Scene } from '../scene.js';
-import { kitTextures, addItems, addSand, addDigit, exitDoorGeo, faceBillboards, wrapPlayer, addReturnSpot, addCapsule, digitText } from '../roomKit.js';
+import { kitTextures, addItems, addSand, addDigit, exitDoorGeo, exitDoor, faceBillboards, wrapPlayer, addReturnSpot, addCapsule, digitText } from '../roomKit.js';
 
 const WRAP = 150;
 const RISE = 0.38, DA = 0.5, STEP_R = 1.25, ENDLESS_H = 44, LOOP_AT = 36;
@@ -117,7 +117,7 @@ export function buildRoom03(game) {
     const x = 8 + (rand() - 0.5) * 6, z = -6 + (rand() - 0.5) * 6;
     g.add(BOX, T(x, 0.01, z, 0, rand() * 3, 0, 0.45, 0.01, 0.32), [0.85, 0.83, 0.76]);
   }
-  exitDoorGeo(g, (x, y, z, rx, ry, rz, sx, sy, sz) => T(x, y, 11 + z, rx, ry, rz, sx, sy, sz));
+  exitDoor(scene, g, game, (x, y, z, rx, ry, rz, sx, sy, sz) => T(x, y, 11 + z, rx, ry, rz, sx, sy, sz));
   for (const sx of [-0.7, 0.7]) scene.cyl(sx, 11, 0.14, 0, 2.6);
   const capsule = addCapsule(scene, game, g, [6, 0, -2], 'capsule_r3');
   scene.add(g, {});

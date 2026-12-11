@@ -2,7 +2,21 @@
 
 Für den Obsidian-Vault (`C:\ClaudeChatProgram\Claude-Gehirn`) gedacht.
 
-## Stand (29.11.2026)
+## Stand (11.12.2026) – Nachtrand 2.0, Phase 0 und 1 fertig (Version 1.1.0)
+- Masterplan 2.0 als Claude Doc: Bugs, Regie und Gefühl, Fundstücke neu, Traumtiefe, Multiplayer, Engine, Grafik, Steam (14 Phasen).
+- Phase 0 Testnetz: `tools/bots/` mit Sackgassen-, Türen- und Kollisions-Test pro Zimmer, Karten von oben, Hand- und Ende-Test. Beschreibung in `docs/testnetz.md`.
+- Phase 1 Bugs:
+  - Aufwachen-Tür ist jetzt ein Bauteil (`exitDoor` in `roomKit.js`): Grafik, Pfosten-Kollision und Aktion zusammen. Neu in den Zimmern 2 bis 6, Eingangstür neu in Zimmer 8, zweite Tür oben am Steg in Zimmer 6.
+  - Kollision ergänzt: stehende Zahnräder (Zimmer 6), Hecken und Baumstämme (Zimmer 10), Fischgast (Zimmer 10), Archivar (Zimmer 9).
+  - Gegenstand in der Hand: sichtbare Hand mit Daumen, vier Fingern und Schlafanzug-Ärmel.
+  - Auschecken funktioniert sofort. Wer vorher 8 Stunden Pause gemacht hat, bekommt den Merker `sleptSecret` (für das Geheimnis in Phase 2).
+- Alle Zimmer: Start → Aufwachen-Tür erreichbar, 0 Sackgassen.
+
+## Nächste Schritte
+- Phase 2 Regie und Gefühl: Licht, Nebel, Ton und Schlüsselmoment je Zimmer, neues Filmende „Auschecken“, Regler „Grusel“.
+- Danach Phase 3 Fundstücke neu (39 Modelle, Zimmer 0, Geschenke, Kuriositäten).
+
+## Stand (29.11.2026) – Version 1.0.0
 - Phase 0–6 fertig: Das Spiel ist vollständig (Version 1.0.0).
 - Akt I–III: Zimmer 1–12, Ziffern 1–12, die Uhr schlägt zwölf, eine 13 brennt sich ein, Tür 13 erscheint.
 - Zimmer 13: realistisches Jugendzimmer bei Nacht, ohne Nebel, Nachbearbeitung und Musik (nur Raumton und Lüfter). Am Schreibtisch schläft jemand, den Kopf auf der Tastatur, daneben der gewählte Gegenstand. Der Bildschirm zeigt die Lobby live (Bild im Bild), mit der eigenen Figur vor der Uhr. Spieler kann nur schauen, den Bildschirm berühren, dann zwei Lichtpunkte.

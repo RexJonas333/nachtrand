@@ -105,6 +105,19 @@ export function exitDoorGeo(g, M, frame = [0.3, 0.18, 0.12], light = [1, 0.82, 0
   g.add(BOX, M(0, 0.02, 0, 0, 0, 0, 1.6, 0.04, 0.6), [0.42, 0.08, 0.12]);
 }
 
+// Aufwachen-Tür als ein Bauteil: Grafik, Kollision der Pfosten und Aktion zusammen.
+// M ist dieselbe Transform-Funktion wie bei exitDoorGeo.
+export function exitDoor(scene, g, game, M, opts = {}) {
+  exitDoorGeo(g, M, opts.frame, opts.light);
+  const at = (x, y, z) => { const m = M(x, y, z, 0, 0, 0, 1, 1, 1); return [m[12], m[13], m[14]]; };
+  for (const sx of [-0.7, 0.7]) {
+    const a = at(sx, 0, 0), b = at(sx, 2.5, 0);
+    scene.cyl(a[0], a[2], 0.12, Math.min(a[1], b[1]), Math.max(a[1], b[1]));
+  }
+  const pos = at(0, 1.3, 0);
+  return scene.interact({ pos, r: 0.8, range: 2.6, label: 'E – aufwachen', use: () => game.wake('door'), ...(opts.interact || {}) });
+}
+
 // Billboards zur Kamera drehen
 export function faceBillboards(scene, cam) {
   for (const d of scene.drawables) if (d.bb && d.visible) billboard(d.model, d.bb.pos, cam.pos, cam.up, d.bb.s);

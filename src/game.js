@@ -45,7 +45,7 @@ import { Weather } from './systems/weather.js';
 import { setDigitLabel } from './world/roomKit.js';
 import { mulberry32 } from './core/rng.js';
 import { takeFromClock } from './systems/clock.js';
-import { buildHeldGeo } from './world/heldItem.js';
+import { buildHeldGeo, buildHandGeo } from './world/heldItem.js';
 
 const SCENES = {
   lobby: buildLobby, room1: buildRoom01, room2: buildRoom02, room3: buildRoom03, room4: buildRoom04, room5: buildRoom05,
@@ -233,6 +233,8 @@ export class Game {
     if (this.heldMesh) this.renderer.disposeMesh(this.heldMesh);
     this.heldMesh = this.renderer.mesh(buildHeldGeo(this.save.heldItem || 'laterne'));
     this.heldDraw = { mesh: this.heldMesh, model: m4(), visible: true };
+    if (!this.handMesh) this.handMesh = this.renderer.mesh(buildHandGeo());
+    this.handDraw = { mesh: this.handMesh, model: m4(), visible: true };
   }
 
   loadScene(name) {
@@ -1013,9 +1015,14 @@ export class Game {
     if (this.mode === 'play' && this.heldDraw && !this.notebook.active && !this.hotel.active && !this.scene.hideHeld) {
       const rm = this.save.settings.reduceMotion;
       const sway = rm ? 0 : Math.sin(this.bobPhase * 0.5) * 0.012;
-      const local = T(0.3 + sway, -0.27 + Math.abs(sway) * 0.6, -0.62, 0.15, -0.5 + Math.sin(t * 0.7) * (rm ? 0 : 0.04), 0.08, 0.72);
+      const hx = 0.3 + sway, hy = -0.27 + Math.abs(sway) * 0.6, hz = -0.62;
+      const local = T(hx, hy, hz, 0.15, -0.5 + Math.sin(t * 0.7) * (rm ? 0 : 0.04), 0.08, 0.72);
       multiply(this.heldDraw.model, this.cam.invView, local);
       held = [this.heldDraw];
+      if (this.handDraw) {
+        multiply(this.handDraw.model, this.cam.invView, T(hx, hy, hz, 0, 0, 0, 1));
+        held.push(this.handDraw);
+      }
     }
     if (this.scene.renderMonitor && this.mode === 'play') this.scene.renderMonitor(t);
     this.post.begin();
