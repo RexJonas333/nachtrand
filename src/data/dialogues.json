@@ -715,5 +715,15 @@
    "Geh schlafen. Oder erst frühstücken.",
    "sub"
   ]
- ]
+ ],
+  "film": {
+    "sign": "E halten – unterschreiben",
+    "leave": "Das Hotel räumt auf. Geh hinaus.",
+    "door": "E – hinausgehen",
+    "window": "E – Fenster öffnen",
+    "laptop": "E – Laptop zuklappen",
+    "note": "E – Zettel lesen",
+    "noteText": "In deiner eigenen Schrift: „Du hast geschlafen. Danke.“",
+    "bell": "Auf dem Bildschirm klingelt unten in der Lobby die Glocke. Ein neuer Gast."
+  }
 }

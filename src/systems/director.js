@@ -10,11 +10,11 @@ const MOODS = {
   corridor: { tint: [1.0, 0.99, 0.97], sat: 1.0, contrast: 1.03, drone: 0.06, horror: true },
   room1: { tint: [0.98, 0.98, 1.05], sat: 1.06, contrast: 1.05, shimmer: 0.12 },
   room2: { tint: [0.99, 1.02, 1.04], sat: 1.08, contrast: 1.0, drone: 0.1, horror: true },
-  room3: { tint: [1.05, 1.02, 0.92], sat: 1.12, contrast: 1.02 },
-  room4: { tint: [1.07, 0.99, 0.9], sat: 1.08, contrast: 1.0 },
+  room3: { tint: [1.05, 1.02, 0.92], sat: 1.12, contrast: 1.02, linger: true },
+  room4: { tint: [1.07, 0.99, 0.9], sat: 1.08, contrast: 1.0, linger: true },
   room5: { tint: [0.9, 0.95, 1.07], sat: 0.8, contrast: 1.09, drone: 0.45, vig: 0.15, grain: 0.015, horror: true },
   room6: { tint: [1.05, 0.98, 0.88], sat: 0.94, contrast: 1.1, drone: 0.3, horror: true },
-  room7: { tint: [1.08, 1.02, 0.9], sat: 1.16, contrast: 1.02, shimmer: 0.35, dream: 0.08 },
+  room7: { tint: [1.08, 1.02, 0.9], sat: 1.16, contrast: 1.02, shimmer: 0.35, dream: 0.08, linger: true },
   room8: { tint: [0.9, 0.95, 1.05], sat: 0.8, contrast: 1.12, drone: 0.6, vig: 0.2, grain: 0.015, horror: true },
   room9: { tint: [0.96, 0.96, 1.0], sat: 0.7, contrast: 1.04, drone: 0.3, vig: 0.1, horror: true },
   room10: { tint: [1.0, 0.96, 1.08], sat: 1.2, contrast: 1.02, shimmer: 0.4, dream: 0.1 },
@@ -45,7 +45,10 @@ export class Director {
   get flashProtect() { return !!this.g.save.settings.flashProtect; }
 
   setRoom(name) {
+    // Zurück in der Lobby nach einem Grusel-Zimmer: ein warmer Akkord, Geborgenheit
+    if (name === 'lobby' && this.mood.horror && this.mood !== MOODS.corridor) setTimeout(() => this.stinger('release'), 1600);
     this.mood = MOODS[name] || NEUTRAL;
+    this.stillT = 0; this.lingerDone = false;
     this.tension = 0; this.rauschBoost = 0; this.fovTarget = 0; this.tiltTarget = 0;
   }
 
@@ -162,6 +165,12 @@ export class Director {
     this.rauschBoost = lerp(this.rauschBoost, rTarget, Math.min(1, dt * (rTarget > this.rauschBoost ? 0.12 : 0.25)));
     c.dream = lerp(c.dream, (m.dream || 0) + this.rauschBoost, Math.min(1, dt * 0.5));
     c.shimmer = lerp(c.shimmer, m.silent ? 0 : Math.min(1, (m.shimmer || 0) + this.rauschBoost * 0.8), Math.min(1, dt * 0.5));
+    // Verweilen in der Idylle: Wer still steht und schaut, wird belohnt
+    if (m.linger && !this.lingerDone) {
+      const pl = this.g.player, sp = Math.hypot(pl.vel[0], pl.vel[2]);
+      this.stillT = pl.onGround && sp < 0.2 && !this.g.uiBlocking() ? this.stillT + dt : 0;
+      if (this.stillT > 8) { this.lingerDone = true; this.rausch(0.22, 16); this.stinger('awe'); }
+    }
     // Kamera
     const rm = this.g.save.settings.reduceMotion;
     this.fov = lerp(this.fov, rm ? 0 : this.fovTarget, Math.min(1, dt * this.fovRate));

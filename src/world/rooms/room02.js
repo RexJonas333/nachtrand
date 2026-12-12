@@ -188,6 +188,7 @@ export function buildRoom02(game) {
   const mirrorDraw = scene.add(bodyMesh, {});
   scene.onDispose = () => { game.player = mainPlayer; };
   const wander = { target: null, t: 2 };
+  let stare = 0, stareClock = 0, awayT = 0;
   const onPlate = (p, plate, flipped) => {
     if (p.flipped !== flipped) return false;
     const f = p.feetWorld();
@@ -291,6 +292,28 @@ export function buildRoom02(game) {
     // Körper zeichnen: der gesteuerte ist unsichtbar
     realDraw.visible = game.player !== real;
     mirrorDraw.visible = game.player !== mirror;
+    // Regie: Einmal pro Besuch bleibt das Spiegelbild stehen und sieht zu dir hoch.
+    // Schaust du weg, steht es danach direkt unter dir.
+    if (game.player === real && !game.uiBlocking()) {
+      stareClock += dt;
+      const looking = real.pitch < -0.45;
+      if (stare === 0 && stareClock > 25 && looking) { stare = 1; game.director.pushTension(0.3, 3); }
+      if (stare === 1) {
+        wander.t = 5; wander.target = null;
+        const f = real.feetWorld(), m = mirror.feetWorld();
+        mirror.yaw = Math.atan2(-(f[0] - m[0]), -(f[2] - m[2]));
+        awayT = looking ? 0 : awayT + dt;
+        if (awayT > 1.5) {
+          stare = 2;
+          if (game.save.settings.grusel !== 'sanft') mirror.place([f[0], 0, f[2]], -real.yaw, true);
+        }
+      } else if (stare === 2 && !looking) { wander.t = 5; } else if (stare === 2 && looking) {
+        stare = 3;
+        game.director.silence(0.8, () => game.director.stinger(game.save.settings.grusel === 'sanft' ? 'awe' : 'dread'));
+        game.director.pushTension(0.5, 4);
+        setTimeout(() => { wander.t = 0; }, 4000);
+      }
+    }
     bodyModel(realDraw.model, real);
     bodyModel(mirrorDraw.model, mirror);
 

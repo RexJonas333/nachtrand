@@ -294,13 +294,29 @@ export function buildRoom09(game) {
 
   scene.onEnter = () => { game.toastOnce('r9enter', game.dialogue.get('room9.enter')); };
 
+  let wasGround = true, fallV = 0, noiseCd = 6, stareT = 0;
   scene.update = (dt, t, cam) => {
     const pl = game.player;
     const pw = pl.feetWorld();
     const rm = S.settings.reduceMotion;
     const flee = game.fleeing();
+    // Regie: Lärm (Landung nach einem Sprung, Rennen) – alle Grauen drehen sich im selben Moment zu dir
+    const spd = Math.hypot(pl.vel[0], pl.vel[2]);
+    const landed = pl.onGround && !wasGround && fallV < -2.8;
+    wasGround = pl.onGround; fallV = pl.onGround ? 0 : Math.min(fallV, pl.vel[1]);
+    noiseCd -= dt; stareT -= dt;
+    if ((landed || spd > 5.6) && noiseCd <= 0) {
+      noiseCd = 14; stareT = 4.5;
+      game.director.silence(1.4);
+      game.director.pushTension(0.55, 4);
+      residents.forEach((res) => { res.baseYaw ??= res.yaw; res.yaw = Math.atan2(pw[0] - res.pos[0], pw[2] - res.pos[2]); });
+    }
     residents.forEach((res, i) => {
-      res.update(t, pw, rm, true, flee);
+      res.baseYaw ??= res.yaw;
+      const close = Math.hypot(res.pos[0] - pw[0], res.pos[2] - pw[2]) < 3.5;
+      if (stareT > 0) res.yaw = Math.atan2(pw[0] - res.pos[0], pw[2] - res.pos[2]);
+      else if (!close) { let d = res.baseYaw - res.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); res.yaw += d * Math.min(1, dt * 0.6); }
+      res.update(t, pw, rm, close, flee);
       res.ipos[0] = res.pos[0]; res.ipos[2] = res.pos[2];
       if (res.colorIn) { res.colorIn = Math.min(1, res.colorIn + dt * 0.5); res.d.sat = res.colorIn; }
       if (faded()) res.d.sat = Math.min(res.d.sat, 0.3);

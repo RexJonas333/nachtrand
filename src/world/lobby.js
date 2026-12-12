@@ -8,7 +8,7 @@ import { Portier, portierLines } from '../npc/portier.js';
 import { buildCorridor } from './corridor.js';
 import { formatClock } from '../core/time.js';
 import { addItems, addFallSpot, kitTextures, faceBillboards } from './roomKit.js';
-import { UmbrellaWoman } from '../npc/umbrellaWoman.js';
+import { UmbrellaWoman, buildUmbrellaWomanGeo } from '../npc/umbrellaWoman.js';
 
 const WOOD = [0.27, 0.15, 0.09];
 const WOOD_D = [0.17, 0.09, 0.06];
@@ -20,7 +20,8 @@ export const LOBBY_WAKE = { pos: [0, 0, 5.2], yaw: 0 };
 
 export function buildLobby(game, opts = {}) {
   // Auschecken: Nach 8 Stunden Pause ist der Portier fort, und in der Wand ist eine Holztür.
-  const pending = !opts.monitor && game.save.checkoutUnlocked && !game.save.flags.checkedOut;
+  const film = game.filmMode;   // 'checkout' (Filmende in der Lobby) oder 'morning' (Lobby auf dem Bildschirm, geschlossen)
+  const pending = !opts.monitor && !film && game.save.checkoutUnlocked && !game.save.flags.checkedOut;
   const checkedOut = !!game.save.flags.checkedOut;
   const r = game.renderer;
   const scene = new Scene(r, 'lobby');
@@ -334,7 +335,19 @@ export function buildLobby(game, opts = {}) {
   scene.add(corridorGeo, {});
 
   // Portier
-  const portier = pending ? null : new Portier(scene, [0, 0, -7.0]);
+  const closed = opts.monitor && film === 'morning';
+  if (film && !opts.monitor) { scene.noLaws = true; scene.noWeather = true; }
+  const portier = pending || closed ? null : new Portier(scene, [0, 0, -7.0]);
+  if (closed) {
+    // Am Morgen: Rezeption geschlossen
+    const sign = scene.tex(drawSign(['GESCHLOSSEN'], { w: 512, h: 128, bg: '#f2ead8', border: '#6b4a2a', sizes: [60], color: '#3a2412' }));
+    scene.add(new Geo().add(QUAD, T(0, 1.55, -5.55, 0, 0, 0, 1.2, 0.3, 1), [1, 1, 1]), { tex: sign });
+  }
+  // Filmende: Die Regenschirmfrau hält die Drehtür auf, im Gegenlicht
+  if (film === 'checkout' && !opts.monitor) {
+    scene.add(buildUmbrellaWomanGeo(), { model: T(1.5, 0, 6.3, 0, Math.PI, 0) });
+    scene.interact({ pos: [0, 1.5, 6.4], r: 1.2, range: 3.2, label: () => game.dialogue.get('film.door'), enabled: () => game.film.step === 'leave', use: () => game.film.leave() });
+  }
   if (portier) scene.box(-0.4, 0, -7.4, 0.4, 2.6, -6.6);
 
   // Die Holztür (nach dem Auschecken bleibt sie) und das Sonnen-Symbol
@@ -404,7 +417,7 @@ export function buildLobby(game, opts = {}) {
   scene.interact({ pos: [-0.6, 1.25, -5.7], r: 0.32, range: 2.6, label: 'E – Gästebuch lesen', use: () => game.openHotel('guestbook') });
 
   // Licht und Atmosphäre
-  scene.env = () => ({
+  const baseEnv = () => ({
     fog: { color: [0.05, 0.035, 0.06], near: 12, far: 44 },
     light: { dir: [0.18, -0.97, 0.12], color: [0.2, 0.16, 0.2], skyAmb: [0.24, 0.2, 0.27], groundAmb: [0.14, 0.1, 0.1] },
     sky: { zenith: [0.03, 0.02, 0.05], horizon: [0.06, 0.04, 0.08], nadir: [0.02, 0.02, 0.03], sunDir: [0, 1, 0], sunCol: [0, 0, 0], stars: 0 },
@@ -415,6 +428,18 @@ export function buildLobby(game, opts = {}) {
       { pos: [30, 2.9, 0], color: [1.05, 0.78, 0.66], range: 15 },
     ],
   });
+  // Filmende: Die Lichter gehen aus, nur das Licht hinter der Drehtür bleibt
+  scene.env = () => {
+    const e = baseEnv();
+    if (film !== 'checkout' || opts.monitor) return e;
+    const k = game.filmDark || 0;
+    e.points = e.points.map((p, i) => ({ ...p, color: p.color.map((v) => v * Math.max(0, 1 - k * (1.6 - i * 0.15))) }));
+    e.points.push({ pos: [0, 2.2, 8.6], color: [1.6 + k, 1.25 + k * 0.6, 0.85], range: 7 + k * 6 });
+    e.light = { ...e.light, color: e.light.color.map((v) => v * (1 - k)), skyAmb: e.light.skyAmb.map((v) => v * (1 - k * 0.85)), groundAmb: e.light.groundAmb.map((v) => v * (1 - k * 0.85)) };
+    e.fog = { color: e.fog.color.map((v) => v * (1 - k)), near: 12 - k * 8, far: 44 - k * 30 };
+    e.sky = { ...e.sky, stars: k };
+    return e;
+  };
 
   // ---------- Akt III: Die Uhr schlägt zwölf ----------
   let act3 = null;
@@ -469,6 +494,7 @@ export function buildLobby(game, opts = {}) {
   };
 
   const tmp = m4();
+  let revA = 0;
   scene.update = (dt, t) => {
     const rm = game.save.settings.reduceMotion;
     if (portier) portier.update(t, game.player.feetWorld(), rm);
@@ -487,7 +513,8 @@ export function buildLobby(game, opts = {}) {
     if (dyn.needle) compose(dyn.needle.model, -1.5, 1.225, -5.7, 0, t * 0.3 + Math.sin(t * 9) * 0.15, 0);
     if (dyn.dancer) compose(dyn.dancer.model, -0.35, 0.55, 2.6, 0, t * 2, 0);
     const calm = game.laws.is('nothingStrange');
-    compose(revolving.model, 0, 0, 7.2, 0, calm ? 0 : t * 0.25, 0);
+    revA += dt * (calm ? 0 : 0.25) * (game.filmSpin || 1);
+    compose(revolving.model, 0, 0, 7.2, 0, revA, 0);
     if (dyn.clouds) compose(dyn.clouds.model, -6.9, 1.5 + Math.sin(t * 0.5) * 0.05, -6.6, 0, t * 0.15, 0);
     if (dyn.flies) compose(dyn.flies.model, 0, 5.6, 0, 0, t * 0.2, 0);
     scene.clock.pulse = Math.max(0, scene.clock.pulse - dt * 0.4);

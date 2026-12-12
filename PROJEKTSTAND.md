@@ -2,11 +2,16 @@
 
 Für den Obsidian-Vault (`C:\ClaudeChatProgram\Claude-Gehirn`) gedacht.
 
+## Stand (12.12.2026) – Phase 2 komplett (Version 1.3.0)
+- Filmende „Auschecken“ (`src/systems/checkoutFilm.js`): Rechnung mit echten Spielwerten und Unterschrift (E halten), Montage an der Uhr mit 12 Zimmerfarben und Tönen, Hotel räumt ab (Lichter gehen aus, Sterne, Regenschirmfrau im Gegenlicht an der Drehtür), Drehtür mit Rausch und Weiß, Morgen in Zimmer 13 als die Person am Schreibtisch (Fenster öffnen oder Laptop zuklappen), Abspann, Glocke, zurück in die Lobby. Geheimnis: Zettel nach echten 8 Stunden Pause.
+- Neue Zähler: Blinzeln, Aufwachen.
+- Weitere Momente: Zimmer 2 (Spiegelbild bleibt stehen, steht dann unter dir), Zimmer 9 (Lärm: alle Grauen drehen sich zugleich zu dir), Zimmer 12 (Überwältigung beim Betreten), Verweilen in Zimmer 3, 4, 7 (still stehen wird belohnt), Lobby (warmer Akkord nach Grusel-Zimmern).
+- Test-Bot `tools/bots/film_ende.py` spielt das Filmende durch.
+
 ## Stand (12.12.2026) – Phase 2 Teil 1 fertig (Version 1.2.0)
 - Regie-System `src/systems/director.js`: Stimmung je Ort (Farbe, Sättigung, Kontrast, Vignette, Korn), Grusel-Brummen, Rausch-Klangfläche, Stille vor dem Moment, Akzente (Staunen, Grusel, Erlösung), Schritte mit Richtung, Vertigo-Zoom, Kamera kippen, Rausch mit Farbwandern, Glühen und Bildatmen.
 - Einstellungen: Grusel (sanft, normal, volle Nacht) und Schutz vor Lichtblitzen. Hinweis auf dem Titelbild.
 - Schlüsselmomente: Zimmer 1 (Ton reißt ab, Staunen beim Kippen), Zimmer 5 (der Wartende kommt mit jedem Blinzeln näher), Zimmer 6 (Gestalt am Horizont kommt nur beim Gehen näher), Zimmer 7 (Walgesang baut Rausch auf), Zimmer 8 (Scheinwerfer hinter dir, jede Runde näher), Zimmer 10 (Garten blüht in Licht und Klang), Zimmer 11 (Schritte hinter dir, die stoppen, wenn du stoppst).
-- Offen für Teil 2: Filmende „Auschecken“, Momente in Zimmer 2, 3, 4, 9, 12 und Lobby.
 
 ## Stand (11.12.2026) – Nachtrand 2.0, Phase 0 und 1 fertig (Version 1.1.0)
 - Masterplan 2.0 als Claude Doc: Bugs, Regie und Gefühl, Fundstücke neu, Traumtiefe, Multiplayer, Engine, Grafik, Steam (14 Phasen).
@@ -19,8 +24,8 @@ Für den Obsidian-Vault (`C:\ClaudeChatProgram\Claude-Gehirn`) gedacht.
 - Alle Zimmer: Start → Aufwachen-Tür erreichbar, 0 Sackgassen.
 
 ## Nächste Schritte
-- Phase 2 Regie und Gefühl: Licht, Nebel, Ton und Schlüsselmoment je Zimmer, neues Filmende „Auschecken“, Regler „Grusel“.
-- Danach Phase 3 Fundstücke neu (39 Modelle, Zimmer 0, Geschenke, Kuriositäten).
+- Phase 3 Fundstücke neu: 39 Modelle (3 pro Zimmer: Erinnerungsstück, Geschenk, Kuriosität), Betrachten und Drehen, Lobby als Vitrine, Geschenke an Figuren, Zimmer 0 hinter dem Schlüsselbrett.
+- Danach Phase 4 Traumtiefe 1 bis 3.
 
 ## Stand (29.11.2026) – Version 1.0.0
 - Phase 0–6 fertig: Das Spiel ist vollständig (Version 1.0.0).

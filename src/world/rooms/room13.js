@@ -43,6 +43,22 @@ function sleeperGeo() {
   return g;
 }
 
+// Fenster am Morgen: Himmel, Sonne, Dächer. Offen: heller, ohne Scheibe.
+function drawMorningWindow(open) {
+  const c = document.createElement('canvas'); c.width = c.height = 256;
+  const x = c.getContext('2d');
+  const gr = x.createLinearGradient(0, 0, 0, 256);
+  gr.addColorStop(0, open ? '#8fc3f2' : '#7fb0dc'); gr.addColorStop(0.7, '#f3d9b8'); gr.addColorStop(1, '#f7c99a');
+  x.fillStyle = gr; x.fillRect(0, 0, 256, 256);
+  x.fillStyle = 'rgba(255,245,220,0.95)'; x.beginPath(); x.arc(70, 170, 26, 0, Math.PI * 2); x.fill();
+  x.fillStyle = 'rgba(255,255,255,0.55)';
+  for (const [cx, cy, r] of [[170, 60, 22], [192, 64, 16], [150, 66, 14], [60, 90, 12], [78, 92, 10]]) { x.beginPath(); x.arc(cx, cy, r, 0, Math.PI * 2); x.fill(); }
+  x.fillStyle = '#6d5a55';
+  for (let i = 0; i < 8; i++) { const w = 26 + (i * 37) % 22, h = 20 + (i * 53) % 34; x.fillRect(i * 34 - 6, 256 - h, w, h); x.beginPath(); x.moveTo(i * 34 - 8, 256 - h); x.lineTo(i * 34 - 6 + w / 2, 240 - h); x.lineTo(i * 34 - 4 + w, 256 - h); x.fill(); }
+  if (!open) { x.fillStyle = 'rgba(255,255,255,0.08)'; x.fillRect(0, 0, 256, 256); }
+  return c;
+}
+
 export function buildRoom13(game) {
   const r = game.renderer;
   const scene = new Scene(r, 'room13');
@@ -57,6 +73,8 @@ export function buildRoom13(game) {
   const rand = mulberry32(1313);
   const g = new Geo(rand);
   const S = game.save;
+  // Filmende: Morgen. Du bist jetzt die Person am Schreibtisch.
+  const morning = game.filmMode === 'morning';
 
   // Boden: Laminat
   for (let z = -D; z < D; z += 0.2) {
@@ -79,8 +97,8 @@ export function buildRoom13(game) {
   g.add(BOX, T(0.9, 1.0, D - 0.04, 0, 0, 0, 0.86, 2.0, 0.04), [0.92, 0.91, 0.88]);
   g.add(BOX, T(0.58, 1.0, D - 0.08, 0, 0, 0, 0.12, 0.02, 0.04), [0.7, 0.7, 0.72]);
   // Fenster mit Nacht, Rahmen, Fensterbrett, Vorhänge
-  const nightTex = scene.tex(drawNightWindow(256, 256, 31));
-  scene.add(new Geo().add(QUAD, T(-W - 0.03, 1.55, -0.05, 0, Math.PI / 2, 0, 1.1, 1.1, 1), [1, 1, 1]), { tex: nightTex, unlit: true, emiBoost: 0.6 });
+  const nightTex = scene.tex(morning ? drawMorningWindow(false) : drawNightWindow(256, 256, 31));
+  const windowD = scene.add(new Geo().add(QUAD, T(-W - 0.03, 1.55, -0.05, 0, Math.PI / 2, 0, 1.1, 1.1, 1), [1, 1, 1]), { tex: nightTex, unlit: true, emiBoost: morning ? 1 : 0.6 });
   for (const z of [-0.6, 0.5]) g.add(BOX, T(-W + 0.02, 1.55, z, 0, 0, 0, 0.06, 1.12, 0.05), [0.95, 0.95, 0.94]);
   for (const y of [1.0, 2.1]) g.add(BOX, T(-W + 0.02, y, -0.05, 0, 0, 0, 0.06, 0.05, 1.12), [0.95, 0.95, 0.94]);
   g.add(BOX, T(-W + 0.02, 1.55, -0.05, 0, 0, 0, 0.04, 0.03, 1.1), [0.95, 0.95, 0.94]);
@@ -111,8 +129,10 @@ export function buildRoom13(game) {
   const held = buildHeldGeo(S.heldItem || 'laterne');
   scene.add(held, { model: T(-0.42, 0.85, -D + 0.55, 0, 0.6, 0.0, 1.0) });
   // Der Schlafende
-  scene.add(sleeperGeo(), { model: T(0, 0, -D + 0.98) });
-  scene.cyl(0, -D + 0.98, 0.35, 0, 1.3);
+  if (!morning) {
+    scene.add(sleeperGeo(), { model: T(0, 0, -D + 0.98) });
+    scene.cyl(0, -D + 0.98, 0.35, 0, 1.3);
+  }
   // Bett rechts, ungemacht
   g.add(BOX, T(W - 0.5, 0.2, 0.4, 0, 0, 0, 0.95, 0.3, 2.0), [0.4, 0.3, 0.22]);
   g.add(BOX, T(W - 0.5, 0.42, 0.4, 0, 0, 0, 0.9, 0.16, 1.95), [0.9, 0.9, 0.92]);
@@ -138,6 +158,9 @@ export function buildRoom13(game) {
   // ---------- Bildschirm: die Lobby, live ----------
   const lobby = buildLobby(game, { monitor: true });
   const dreamer = lobby.add(buildDreamerGeo(S.heldItem), { model: T(0.4, 0, 1.4, 0, Math.PI, 0) });
+  dreamer.visible = !morning;
+  let screenOff = false;
+  scene.filmScreenOn = () => { screenOff = false; screenD.visible = true; };
   const target = game.post.offscreen(512, 300);
   screenD.tex = target.tex;
   const mcam = { view: m4(), proj: m4(), pos: [0, 0, 0], up: [0, 1, 0], invView: m4() };
@@ -147,6 +170,7 @@ export function buildRoom13(game) {
     mcam.pos = [Math.sin(a) * 6.5, 5.6, 6.6];
     lookAt(mcam.view, mcam.pos, [0, 2.4, -3.5], [0, 1, 0]);
     invert(mcam.invView, mcam.view);
+    if (screenOff) return;
     compose(dreamer.model, 0.4, 0, 1.4, 0, Math.PI + Math.sin(t * 0.4) * 0.05, 0);
     const env = lobby.env();
     env.time = t;
@@ -179,7 +203,7 @@ export function buildRoom13(game) {
 
   scene.interact({
     pos: [0, 1.12, -D + 0.2], r: 0.4, range: 3.4, label: () => game.dialogue.get('room13.touch'),
-    enabled: () => !touched,
+    enabled: () => !touched && !morning,
     use: () => {
       touched = true;
       game.sfx.chime();
@@ -203,7 +227,29 @@ export function buildRoom13(game) {
     },
   });
 
-  scene.env = () => ({
+  // ---------- Morgen: Fenster öffnen oder Laptop zuklappen ----------
+  if (morning) {
+    let open = false;
+    scene.interact({ pos: [-W + 0.1, 1.5, -0.05], r: 0.6, range: 3.2, label: () => game.dialogue.get('film.window'), enabled: () => !game.film.ending, use: () => {
+      open = true;
+      windowD.tex = scene.tex(drawMorningWindow(true));
+      game.sfx.tone(240, 0.3, 0.04, 'triangle', 0.3);
+      scene.birds = true;
+      game.film.finish('window');
+    } });
+    scene.interact({ pos: [0, 1.12, -D + 0.2], r: 0.4, range: 3.0, label: () => game.dialogue.get('film.laptop'), enabled: () => !game.film.ending, use: () => {
+      screenOff = true; screenD.visible = false;
+      game.sfx.tone(120, 0.12, 0.08, 'square', 0.2);
+      game.film.finish('laptop');
+    } });
+    if (S.flags.sleptSecret) {
+      scene.add(new Geo().add(BOX, T(0.28, 0.758, -D + 0.6, 0, -0.3, 0, 0.1, 0.002, 0.075), [1, 0.95, 0.6]), {});
+      scene.interact({ pos: [0.28, 0.8, -D + 0.6], r: 0.25, range: 2.4, label: () => game.dialogue.get('film.note'), use: () => game.hud.toast(game.dialogue.get('film.noteText'), 6) });
+    }
+    void open;
+  }
+
+  const nightEnv = () => ({
     fog: { color: [0, 0, 0], near: 500, far: 1000 },
     light: { dir: [0.6, -0.5, 0.2], color: [0.14, 0.16, 0.24], skyAmb: [0.05, 0.055, 0.08], groundAmb: [0.03, 0.03, 0.04] },
     sky: { zenith: [0, 0, 0], horizon: [0, 0, 0], nadir: [0, 0, 0], sunDir: [0, 1, 0], sunCol: [0, 0, 0], stars: 0 },
@@ -215,15 +261,30 @@ export function buildRoom13(game) {
     ],
   });
 
+  scene.env = morning ? () => ({
+    fog: { color: [0.9, 0.85, 0.8], near: 500, far: 1000 },
+    light: { dir: [0.75, -0.45, 0.1], color: [1.25, 1.05, 0.82], skyAmb: [0.55, 0.56, 0.62], groundAmb: [0.32, 0.28, 0.24] },
+    sky: { zenith: [0.4, 0.6, 0.9], horizon: [1, 0.85, 0.7], nadir: [0.5, 0.45, 0.4], sunDir: [-0.7, 0.3, 0], sunCol: [1.3, 1.1, 0.8], stars: 0 },
+    points: [
+      { pos: [-W - 0.4, 1.7, -0.05], color: [2.2, 1.8, 1.25], range: 5.5 },
+      { pos: [0, 2.3, 0.6], color: [0.35, 0.33, 0.3], range: 6 },
+    ],
+  }) : nightEnv;
+
   scene.onEnter = () => {
+    if (morning) return;
     if (!S.room13SeenAt) S.room13SeenAt = Date.now();
     S.flags.room13 = true;
     if (plant && !S.items.r13_pflanze) setTimeout(() => { game.collectItem('r13_pflanze'); }, 6000);
     game.persist();
   };
 
-  let phoneT = 12;
+  let phoneT = 12, chirp = 2;
   scene.update = (dt, t, cam) => {
+    if (scene.birds) {
+      chirp -= dt;
+      if (chirp <= 0) { chirp = 1.2 + Math.random() * 3; const f = 2400 + Math.random() * 1200; game.sfx.tone(f, 0.12, 0.012, 'sine', 0.5); game.sfx.tone(f * 1.25, 0.1, 0.01, 'sine', 0.5, 0.13); }
+    }
     // Telefon: ab und zu eine Nachricht. Niemand liest sie.
     phoneT -= dt;
     if (phoneT <= 0) {

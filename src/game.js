@@ -46,6 +46,7 @@ import { setDigitLabel } from './world/roomKit.js';
 import { mulberry32 } from './core/rng.js';
 import { takeFromClock } from './systems/clock.js';
 import { Director } from './systems/director.js';
+import { CheckoutFilm } from './systems/checkoutFilm.js';
 import { buildHeldGeo, buildHandGeo } from './world/heldItem.js';
 
 const SCENES = {
@@ -69,6 +70,8 @@ export class Game {
     this.music = new MusicDirector(this.audio);
     this.sfx = new Sfx(this.audio);
     this.director = new Director(this);
+    this.film = new CheckoutFilm(this);
+    this.filmMode = null; this.filmDark = 0; this.filmSpin = 1;
     this.hud = new Hud();
     this.dialogue = new DialogueBook(data.dialogues);
     this.items = new ItemDB(data.items, data.lore);
@@ -247,7 +250,7 @@ export class Game {
     this.director.setRoom(name);
     this.rewindBuf = [];
     this.fallUpActive = false;
-    this.player.frozen = !!this.scene.frozen;
+    this.player.frozen = !!this.scene.frozen || (this.film && this.film.active && this.film.step !== 'leave');
     this.laws.onScene(this.scene);
     if (this.mode === 'play' && this.scene.onShow) setTimeout(() => this.scene.onShow && this.scene.onShow(), 1500);
     if (this.mode === 'play') this.music.play(this.scene.music);
@@ -361,6 +364,7 @@ export class Game {
 
   talk(lines, speaker, onDone = null) {
     if (!lines || !lines.length) return;
+    if (this.film && this.film.active) return;   // Im Filmende spricht niemand
     this.persist();
     const resident = !this.cutscene && speaker !== this.dialogue.get('portier.name');
     const shown = resident ? this.laws.transformLines(lines, speaker) : lines;
@@ -413,6 +417,7 @@ export class Game {
 
   wake(reason) {
     if (this.transition.busy) return;
+    this.save.stats.wakes = (this.save.stats.wakes || 0) + 1;
     this.sfx.chargeStop();
     this.transition.run(() => {
       // Aufwachen beendet die Nacht: neue Türen, neues Traumgesetz
@@ -645,6 +650,7 @@ export class Game {
   }
   startCheckout(again = false) {
     if (this.transition.busy) return;
+    if (!again) { this.film.start(); return; }
     this.transition.run(() => {
       this.laws.set(null);
       this.weather.set(null);
@@ -904,6 +910,7 @@ export class Game {
 
     this.transition.update(dt);
     this.director.update(dt);
+    this.film.update(dt);
     this.dlg.update(dt);
     this.hud.update(dt);
     if (this.sandSaveTimer > 0) { this.sandSaveTimer -= dt; if (this.sandSaveTimer <= 0) this.persist(); }
@@ -937,6 +944,7 @@ export class Game {
     if (inp.hit('KeyR') && !this.uiBlocking() && hasAbility(this.save, 'rewind')) this.startRewind();
     if (inp.hit('KeyF') && !this.uiBlocking()) this.fallUp();
     if (inp.hit('KeyQ') && !this.uiBlocking()) {
+      this.save.stats.blinks = (this.save.stats.blinks || 0) + 1;
       if (this.scene.onBlink) this.scene.onBlink();
       else if (hasAbility(this.save, 'blink')) this.doBlink();
     }
