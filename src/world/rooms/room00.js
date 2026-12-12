@@ -5,6 +5,7 @@ import { T, compose } from '../../core/math.js';
 import { mulberry32 } from '../../core/rng.js';
 import { Scene } from '../scene.js';
 import { exitDoorGeo } from '../roomKit.js';
+import { room0Detail } from '../detail.js';
 
 const W = 2.3, D = 2.3, H = 2.5;
 
@@ -87,15 +88,19 @@ export function buildRoom00(game) {
   // Zurück: die kleine Tür
   exitDoorGeo(g, (x, y, z, rx, ry, rz, sx, sy, sz) => T(x * 0.8, y * 0.85, D - 0.05 + z, rx, ry, rz, sx * 0.8, sy * 0.85, sz), [0.7, 0.55, 0.4], [1, 0.9, 0.75]);
   scene.interact({ pos: [0, 1.1, D - 0.3], r: 0.6, range: 2.4, label: () => game.dialogue.get('room0.back'), use: () => game.backToHotel() });
+  const detailLights = room0Detail(scene, g, W, D);
   scene.add(g, {});
 
+  scene.shadow = { range: 5 };
   scene.env = () => ({
     fog: { color: [0.05, 0.05, 0.1], near: 40, far: 80 },
-    light: { dir: [0.3, -0.9, 0.2], color: [0.2, 0.2, 0.32], skyAmb: [0.22, 0.22, 0.35], groundAmb: [0.12, 0.1, 0.12] },
+    // Mondlicht fällt durch das Fenster über dem Bett
+    light: { dir: [0.62, -0.72, 0.3], color: [0.3, 0.34, 0.58], skyAmb: [0.17, 0.17, 0.28], groundAmb: [0.1, 0.08, 0.1] },
     sky: { zenith: [0, 0, 0], horizon: [0, 0, 0], nadir: [0, 0, 0], sunDir: [0, 1, 0], sunCol: [0, 0, 0], stars: 0 },
     points: [
       { pos: [0.9, 0.4, 1.6], color: [1.4, 1.1, 0.7], range: 5.5 },
       { pos: [0.4, 2.0, -D + 0.8], color: [0.6, 0.6, 0.9], range: 4 },
+      ...detailLights,
     ],
   });
   scene.onEnter = () => {

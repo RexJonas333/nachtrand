@@ -25,3 +25,28 @@ Die Grafik-Phasen tauschen danach Zimmer für Zimmer die Materialien (Licht, Sch
 
 ## Test
 `python tools/bots/eingabe.py`
+
+# Grafik I (Phase 9)
+
+## Neu in der Darstellung
+- **Weiche Schatten** der Hauptlichtquelle (Sonne, Mond, Kronleuchter): Schattenkarte um die Kamera, gestreute Stichproben, am Rand ausgeblendet, nie ganz schwarz. Jede Szene kann `scene.shadow = { range }` setzen oder `false`.
+- **Umgebungsverdeckung** (Bildraum, halbe Auflösung): Ecken, Fugen und Kontaktstellen unter Möbeln werden weich dunkler. Je Szene abschwächbar mit `scene.ao`.
+- **Bis zu 8 Lampen** gleichzeitig (die nächsten zur Kamera), mit weicherem, natürlicherem Abfall.
+- **Randlicht**: Kanten leuchten leicht in der Himmelsfarbe (`scene.rim`).
+- **Leuchten in drei Weiten** (eng, mittel, weit) statt einer.
+- **Kantenglättung (FXAA)** auf dem fertigen Bild.
+- Gegenstand in der Hand: eigener Tiefenbereich ganz vorn, damit die Tiefe der Welt für die Umgebungsverdeckung erhalten bleibt.
+
+## Qualitätsstufen (`src/config.js`)
+| Stufe | Auflösung | Schatten | Verdeckung | Leuchten | Glättung |
+|---|---|---|---|---|---|
+| niedrig | 60 % | aus | aus | aus | aus |
+| mittel | 85 % | 1024, 8 Proben | 0,6 | 3 Weiten | an |
+| hoch | 100 % | 2048, 16 Proben | 0,8 | 3 Weiten | an |
+
+## Lobby, Flur, Zimmer 0 bis 6 (`src/world/detail.js`)
+- Lobby: Kronleuchter als Hauptlicht, Stuck- und Sockelleiste, vier Wandleuchten mit echtem Licht, zwei Palmen.
+- Flur: zwei zusätzliche Deckenlichter.
+- Zimmer 0: Fenster mit Mondlicht und Vorhang, Kissen, Teddy, Bauklötze, kleiner Tisch mit Stiften.
+- Zimmer 1 bis 6: Licht neu abgestimmt (Zimmer 2, 4), Schattenreichweite je Zimmer, Kleinkram am Boden: Salzkristalle (1), Gras, Laub, Pilze, Steine (3), lose Seiten und Knöpfe (4), Pfützen, Zeitungen, Pflaster (5), Kiesel, trockenes Gras, Zahnräder (6).
+- Vergleichsbilder: `python tools/bots/bilder.py <name>` und `test-shots/testnetz/bilder_alt/`.

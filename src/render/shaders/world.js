@@ -13,6 +13,7 @@ uniform float uRain;
 uniform vec3 uRainOrigin;
 uniform vec3 uRainVel;
 uniform float uTerrain;
+uniform float uHeld;
 out vec3 vWPos;
 // Dünen (gleiche Formel wie dune() in room06.js)
 float dune(vec2 p) {
@@ -52,6 +53,8 @@ void main() {
   vCol = aCol;
   vUv = aUv;
   gl_Position = uViewProj * wp;
+  // Gegenstand in der Hand: in einen schmalen Tiefenbereich ganz vorn (steht vor allem, Tiefe der Welt bleibt erhalten)
+  if (uHeld > 0.5) gl_Position.z = (-1.0 + (gl_Position.z / gl_Position.w + 1.0) * 0.004) * gl_Position.w;
 }`;
 
 export const WORLD_FS = `#version 300 es
@@ -69,9 +72,16 @@ uniform vec3 uLightCol;
 uniform vec3 uSkyAmb;
 uniform vec3 uGroundAmb;
 uniform int uPointCount;
-uniform vec3 uPointPos[4];
-uniform vec3 uPointCol[4];
-uniform float uPointRange[4];
+uniform vec3 uPointPos[8];
+uniform vec3 uPointCol[8];
+uniform float uPointRange[8];
+// Grafik I: weiche Schatten der Hauptlichtquelle, Randlicht
+uniform sampler2D uShadowMap;
+uniform mat4 uLightVP;
+uniform float uShadowOn;
+uniform float uShadowTexel;
+uniform float uShadowTaps;
+uniform float uRim;
 uniform float uSat;
 uniform float uAlpha;
 uniform float uEmiBoost;
@@ -88,6 +98,35 @@ float vnoise(vec2 p) {
   vec2 i = floor(p), f = fract(p);
   f = f * f * (3.0 - 2.0 * f);
   return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y);
+}
+
+// Weicher Schatten: gestreute Stichproben um den Punkt (Poisson-Scheibe), am Rand der Schattenkarte ausgeblendet
+const vec2 POISSON[16] = vec2[16](
+  vec2(-0.94, -0.40), vec2(0.95, -0.77), vec2(-0.09, -0.93), vec2(0.34, 0.29),
+  vec2(-0.92, 0.46), vec2(-0.82, -0.88), vec2(-0.38, 0.28), vec2(0.97, 0.19),
+  vec2(0.44, -0.97), vec2(0.54, 0.76), vec2(-0.26, 0.97), vec2(0.79, -0.41),
+  vec2(-0.66, -0.06), vec2(0.04, 0.58), vec2(-0.48, -0.61), vec2(0.18, -0.32));
+float shadowAt(vec3 wp, vec3 n, float ndl) {
+  if (uShadowOn < 0.5) return 1.0;
+  vec4 lp = uLightVP * vec4(wp + n * 0.05, 1.0);
+  vec3 p = lp.xyz / lp.w * 0.5 + 0.5;
+  if (p.x <= 0.0 || p.x >= 1.0 || p.y <= 0.0 || p.y >= 1.0 || p.z >= 1.0) return 1.0;
+  float bias = 0.0012 + 0.003 * (1.0 - ndl);
+  float rot = hash(wp.xz * 7.3 + wp.y) * 6.2831;
+  mat2 R = mat2(cos(rot), sin(rot), -sin(rot), cos(rot));
+  float lit = 0.0;
+  int taps = int(uShadowTaps);
+  for (int i = 0; i < 16; i++) {
+    if (i >= taps) break;
+    vec2 o = R * POISSON[i] * uShadowTexel * 2.2;
+    float d = texture(uShadowMap, p.xy + o).r;
+    lit += p.z - bias > d ? 0.0 : 1.0;
+  }
+  lit /= float(taps);
+  // Rand der Karte weich ausblenden
+  vec2 e = min(p.xy, 1.0 - p.xy);
+  float fade = smoothstep(0.0, 0.08, min(e.x, e.y));
+  return mix(1.0, lit, fade);
 }
 
 void main() {
@@ -141,14 +180,23 @@ void main() {
     float hemi = n.y * 0.5 + 0.5;
     vec3 amb = mix(uGroundAmb, uSkyAmb, hemi);
     float d = max(dot(n, -uLightDir), 0.0);
-    col = base * (amb + uLightCol * d);
-    for (int i = 0; i < 4; i++) {
+    float sh = d > 0.0 ? shadowAt(vWPos, n, d) : 1.0;
+    // Schatten nie ganz schwarz: etwas Himmelslicht bleibt (Traum, kein Krimi)
+    col = base * (amb + uLightCol * d * mix(0.22, 1.0, sh));
+    for (int i = 0; i < 8; i++) {
       if (i >= uPointCount) break;
       vec3 L = uPointPos[i] - vWPos;
       float dist = length(L);
-      float att = clamp(1.0 - dist / uPointRange[i], 0.0, 1.0);
-      att *= att;
-      col += base * uPointCol[i] * att * (max(dot(n, L / max(dist, 0.001)), 0.0) * 0.75 + 0.25);
+      float x = clamp(dist / uPointRange[i], 0.0, 1.0);
+      // Weicher Abfall: hell nah an der Lampe, sanft auslaufend
+      float att = (1.0 - x * x) * (1.0 - x * x) / (1.0 + 6.0 * x * x);
+      col += base * uPointCol[i] * att * 1.35 * (max(dot(n, L / max(dist, 0.001)), 0.0) * 0.75 + 0.25);
+    }
+    // Randlicht: Kanten leuchten leicht in der Farbe des Himmels (Tiefe, Traumglanz)
+    if (uRim > 0.0) {
+      vec3 v = normalize(uCamPos - vWPos);
+      float rim = pow(1.0 - max(dot(n, v), 0.0), 3.0);
+      col += base * uSkyAmb * rim * uRim;
     }
   }
   col += base * emi * uEmiBoost;
@@ -161,3 +209,9 @@ void main() {
   if (a < 0.003) discard;
   outColor = vec4(col, a);
 }`;
+
+// Tiefe aus Sicht der Hauptlichtquelle (Schattenkarte). Gleicher Vertex-Shader wie die Welt.
+export const DEPTH_FS = `#version 300 es
+precision highp float;
+out vec4 outColor;
+void main() { outColor = vec4(1.0); }`;

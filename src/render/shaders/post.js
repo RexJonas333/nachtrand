@@ -41,6 +41,12 @@ precision highp float;
 in vec2 vUv;
 uniform sampler2D uScene;
 uniform sampler2D uBloom;
+uniform sampler2D uBloom2;
+uniform sampler2D uBloom3;
+uniform float uBloomWide;
+uniform sampler2D uAO;
+uniform float uAOStrength;
+uniform float uDebugView;
 uniform float uBloomStrength;
 uniform float uTime;
 uniform float uAberration;
@@ -116,7 +122,11 @@ void main() {
     }
     col = acc / 5.0;
   }
-  col += texture(uBloom, vUv).rgb * uBloomStrength;
+  // Umgebungsverdeckung: Ecken, Fugen und Kontaktstellen werden weich dunkler
+  if (uAOStrength > 0.0) col *= mix(1.0, texture(uAO, uv0).r, uAOStrength);
+  // Leuchten in drei Weiten: eng und hell, mittel, weit und weich
+  vec3 bl = (texture(uBloom, vUv).rgb + (texture(uBloom2, vUv).rgb * 0.8 + texture(uBloom3, vUv).rgb * 0.6) * uBloomWide) / (1.0 + uBloomWide * 0.8);
+  col += bl * uBloomStrength;
   // Filmisches Tonemapping (ACES-Näherung): Lichter laufen weich aus statt auszubrennen
   col *= uExposure;
   col = (col * (2.51 * col + 0.03)) / (col * (2.43 * col + 0.59) + 0.14);
@@ -154,5 +164,78 @@ void main() {
     vec3 inkCol = uInkColor * (0.8 + 0.4 * n);
     col = mix(col, inkCol, m);
   }
+  if (uDebugView > 0.5) col = texture(uAO, uv0).rgb;
   o = vec4(col, 1.0);
+}`;
+
+// Umgebungsverdeckung im Bildraum (halbe Auflösung): Wie viel Geometrie umgibt einen Punkt?
+export const AO_FS = `#version 300 es
+precision highp float;
+in vec2 vUv;
+uniform sampler2D uDepth;
+uniform mat4 uInvProj;
+uniform mat4 uProj;
+uniform float uRadius;
+uniform float uStrength;
+out vec4 o;
+vec3 viewPos(vec2 uv) {
+  float d = texture(uDepth, uv).r;
+  vec4 p = uInvProj * vec4(uv * 2.0 - 1.0, d * 2.0 - 1.0, 1.0);
+  return p.xyz / p.w;
+}
+float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+void main() {
+  float d = texture(uDepth, vUv).r;
+  if (d >= 0.99999 || d < 0.003) { o = vec4(1.0); return; }
+  vec3 p = viewPos(vUv);
+  vec3 n = normalize(cross(dFdx(p), dFdy(p)));
+  if (dot(n, p) > 0.0) n = -n;
+  float rad = uRadius * (1.0 + max(0.0, -p.z - 12.0) * 0.04);
+  float sr = rad * uProj[1][1] * 0.5 / max(-p.z, 0.05);
+  sr = min(sr, 0.12);
+  float aspect = uProj[0][0] / uProj[1][1];
+  float rot = hash(vUv * 731.0) * 6.2831;
+  float ao = 0.0;
+  const int N = 12;
+  for (int i = 0; i < N; i++) {
+    float t = (float(i) + 0.5) / float(N);
+    float a = rot + t * 6.2831 * 2.618;
+    vec2 off = vec2(cos(a) * aspect, sin(a)) * sr * t;
+    if (texture(uDepth, vUv + off).r < 0.003) continue;
+    vec3 q = viewPos(vUv + off);
+    vec3 v = q - p;
+    float dist = length(v);
+    float occ = max(dot(n, v / max(dist, 0.0001)) - 0.2, 0.0);
+    occ *= 1.0 - smoothstep(rad * 0.7, rad * 1.6, dist);
+    ao += occ;
+  }
+  ao = clamp(1.0 - uStrength * ao / float(N) * 2.2, 0.0, 1.0);
+  o = vec4(vec3(ao), 1.0);
+}`;
+
+// Kantenglättung (FXAA) auf dem fertigen Bild: glättet Treppenstufen an Kanten
+export const FXAA_FS = `#version 300 es
+precision highp float;
+in vec2 vUv;
+uniform sampler2D uSrc;
+uniform vec2 uPx;
+out vec4 o;
+void main() {
+  const vec3 L = vec3(0.299, 0.587, 0.114);
+  vec3 nw = texture(uSrc, vUv + vec2(-1.0, -1.0) * uPx).rgb;
+  vec3 ne = texture(uSrc, vUv + vec2(1.0, -1.0) * uPx).rgb;
+  vec3 sw = texture(uSrc, vUv + vec2(-1.0, 1.0) * uPx).rgb;
+  vec3 se = texture(uSrc, vUv + vec2(1.0, 1.0) * uPx).rgb;
+  vec3 m = texture(uSrc, vUv).rgb;
+  float lnw = dot(nw, L), lne = dot(ne, L), lsw = dot(sw, L), lse = dot(se, L), lm = dot(m, L);
+  float lmin = min(lm, min(min(lnw, lne), min(lsw, lse)));
+  float lmax = max(lm, max(max(lnw, lne), max(lsw, lse)));
+  vec2 dir = vec2(-((lnw + lne) - (lsw + lse)), (lnw + lsw) - (lne + lse));
+  float reduce = max((lnw + lne + lsw + lse) * 0.03125, 1.0 / 128.0);
+  float rcp = 1.0 / (min(abs(dir.x), abs(dir.y)) + reduce);
+  dir = clamp(dir * rcp, vec2(-8.0), vec2(8.0)) * uPx;
+  vec3 a = 0.5 * (texture(uSrc, vUv + dir * (1.0 / 3.0 - 0.5)).rgb + texture(uSrc, vUv + dir * (2.0 / 3.0 - 0.5)).rgb);
+  vec3 b = a * 0.5 + 0.25 * (texture(uSrc, vUv - dir * 0.5).rgb + texture(uSrc, vUv + dir * 0.5).rgb);
+  float lb = dot(b, L);
+  o = vec4((lb < lmin || lb > lmax) ? a : b, 1.0);
 }`;

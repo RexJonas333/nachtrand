@@ -182,6 +182,7 @@ export function buildRoom06(game) {
 
   // Umgebung
   let fade = 1;
+  scene.shadow = { range: 40 };
   scene.env = () => ({
     fog: { color: [0.78, 0.52, 0.34], near: 20, far: 85 },
     light: { dir: [-0.6, -0.45, -0.66], color: [0.85, 0.6, 0.4], skyAmb: [0.48, 0.38, 0.36], groundAmb: [0.44, 0.3, 0.2] },

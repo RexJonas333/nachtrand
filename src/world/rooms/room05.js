@@ -271,6 +271,7 @@ export function buildRoom05(game) {
   const [ux, uz] = cellPos(6, -1);
   const umbrella = new UmbrellaWoman(scene, game, [ux, wallH.get('6,-1') + 2.4, uz], { key: 'umb5', near: 6, yaw: 0.3 });
 
+  scene.shadow = { range: 24 };
   scene.env = () => {
     const cam = game.cam.pos;
     const pts = lamps.filter((l) => l.lit)

@@ -215,7 +215,7 @@ export function buildRoom04(game) {
   // Atmosphäre
   scene.env = () => ({
     fog: { color: [0.55, 0.38, 0.42], near: 25, far: 95 },
-    light: { dir: [0.5, -0.6, 0.6], color: [0.7, 0.52, 0.42], skyAmb: [0.42, 0.32, 0.4], groundAmb: [0.34, 0.24, 0.24] },
+    light: { dir: [0.5, -0.6, 0.6], color: [0.86, 0.64, 0.5], skyAmb: [0.36, 0.27, 0.34], groundAmb: [0.3, 0.21, 0.21] },
     sky: {
       zenith: [0.22, 0.16, 0.36], horizon: [0.95, 0.58, 0.44], nadir: [0.4, 0.22, 0.26],
       sunDir: [-0.6, 0.08, -0.79], sunCol: [1.0, 0.62, 0.4], stars: 0.6,

@@ -61,6 +61,7 @@ import { Events } from './core/events.js';
 import { NetSession } from './net/session.js';
 import { NetUI } from './ui/netUI.js';
 import { addCoop } from './systems/coop.js';
+import { scatterDetail } from './world/detail.js';
 
 const SCENES = {
   lobby: buildLobby, room1: buildRoom01, room2: buildRoom02, room3: buildRoom03, room4: buildRoom04, room5: buildRoom05,
@@ -288,6 +289,9 @@ export class Game {
     this.director.setRoom(name);
     this.mutations = applyMutations(this, this.scene);
     this.coop = addCoop(this, this.scene);
+    // Grafik I: Kleinkram am Boden
+    const DETAIL = { room1: ['salt', { count: 170, radius: 26, seed: 11 }], room3: ['forest', { count: 220, radius: 24, seed: 13 }], room4: ['carpet', { count: 90, radius: 14, seed: 17, step: 1.2 }], room5: ['city', { count: 160, radius: 20, seed: 19 }], room6: ['desert', { count: 200, radius: 30, seed: 23 }] };
+    if (DETAIL[name]) scatterDetail(this.scene, DETAIL[name][0], DETAIL[name][1]);
     // Tiefe 4: Dieses Zimmer verschmilzt vielleicht mit einem anderen
     this.mergeWith = mergePartner(this, name);
     if (this.mergeWith && this.save.envCache) { this.mergeEnv = this.save.envCache[this.mergeWith]; const a = name.replace('room', ''), b = this.mergeWith.replace('room', ''); setTimeout(() => { if (this.sceneName === name) this.hud.toast(this.dialogue.fill(this.dialogue.get('depth.merged'), { a, b }), 4.5); }, 2500); }
@@ -792,6 +796,11 @@ export class Game {
     const q = QUALITY[s.quality] || QUALITY.mittel;
     const P = this.post.params;
     P.bloom = q.bloom;
+    // Grafik I: Schatten, Umgebungsverdeckung, weites Leuchten je nach Qualität
+    this.renderer.setShadowQuality(q.shadow || 0, q.shadowTaps || 8);
+    this.post.ao = q.ao || 0;
+    this.post.wideBloom = !!q.wideBloom;
+    this.post.fxaa = !!q.fxaa;
     this.qualityBloom = q.bloom;
     this.baseEdgeBlur = s.reduceMotion ? 0 : q.edgeBlur;
     this.baseAberration = s.reduceMotion ? 0 : 0.006;
@@ -1305,6 +1314,10 @@ export class Game {
     if (this.mode === 'play' && this.findEffect('light')) env.points = env.points.concat([{ pos: [this.cam.pos[0], this.cam.pos[1] - 0.3, this.cam.pos[2]], color: [0.7, 0.85, 1.25], range: 7 }]);
     env.time = t;
     env.wobbleScale = this.save.settings.reduceMotion ? 0 : 1;
+    // Schatten und Randlicht je Ort (Szene kann eigene Werte setzen)
+    if (env.shadow === undefined) env.shadow = this.scene.shadow ?? { range: 26 };
+    if (env.rim === undefined) env.rim = this.scene.rim ?? 0.35;
+    this.post.params.aoMul = this.scene.ao ?? 1;
     if (this.mode === 'play' && !this.scene.noLaws) { this.laws.modifyEnv(env, this.player); this.weather.modifyEnv(env); }
     if (this.scene.roomNo && this.isFaded(this.scene.roomNo) && !this.scene.noFade) this.fadeEnv(env);
     if (this.scene.envOverride) this.scene.envOverride(env);
@@ -1328,6 +1341,7 @@ export class Game {
       held = (held || []).filter((d) => d !== this.heldDraw && d !== this.handDraw).concat([I.draw]);
     }
     if (this.scene.renderMonitor && this.mode === 'play') this.scene.renderMonitor(t);
+    this.post.setCamera(this.cam.proj);
     this.post.begin();
     let extra = this.mode === 'play' && !this.scene.noLaws ? this.laws.extraDrawables().concat(this.weather.drawables()) : [];
     if (this.net.active) extra = extra.concat(this.net.drawables(this.cam));

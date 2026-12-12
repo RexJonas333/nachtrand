@@ -2,6 +2,11 @@
 
 Für den Obsidian-Vault (`C:\ClaudeChatProgram\Claude-Gehirn`) gedacht.
 
+## Stand (12.12.2026) – Phase 9 Grafik I (Version 1.10.0)
+- Weiche Schatten der Hauptlichtquelle, Umgebungsverdeckung, bis zu 8 Lampen, Randlicht, Leuchten in drei Weiten, Kantenglättung (FXAA). Stufen in den Grafikeinstellungen.
+- Lobby (Kronleuchter als Hauptlicht, Leisten, Wandleuchten, Palmen), Flur (mehr Licht), Zimmer 0 (Fenster mit Mondlicht, Spielzeug, Tisch), Zimmer 1 bis 6 (Licht abgestimmt, Kleinkram am Boden).
+- Beschreibung in `docs/engine.md`.
+
 ## Stand (12.12.2026) – Phase 8 Engine Three.js (Version 1.9.0)
 - Renderer und Nachbearbeitung laufen auf Three.js r187 (`vendor/three/`). Gleiche Shader, gleiches Aussehen (Vergleichsbilder aller 18 Orte).
 - Eingabe neu: Tasten frei belegbar, Gamepad komplett (auch Menüs), Aufforderungen zeigen die richtige Taste.

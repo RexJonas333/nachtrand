@@ -184,6 +184,7 @@ export function buildRoom13(game) {
     const env = lobby.env();
     env.time = t;
     env.wobbleScale = 0;
+    env.shadow = false;
     env.points = env.points.map((p) => ({ ...p, color: p.color.map((v) => v * 1.5) }));
     r.bindTarget(target);
     r.clear(true, true);

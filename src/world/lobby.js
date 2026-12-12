@@ -11,6 +11,7 @@ import { addItems, addFallSpot, kitTextures, faceBillboards } from './roomKit.js
 import { UmbrellaWoman, buildUmbrellaWomanGeo } from '../npc/umbrellaWoman.js';
 import { buildFindGeo } from './findModels.js';
 import { buildSchattenmannGeo } from '../npc/residents.js';
+import { lobbyDetail } from './detail.js';
 
 const WOOD = [0.27, 0.15, 0.09];
 const WOOD_D = [0.17, 0.09, 0.06];
@@ -410,7 +411,10 @@ export function buildLobby(game, opts = {}) {
   }
 
   // Statische Geometrie hochladen
+  // Grafik I: Leisten, Wandleuchten, Palmen
+  const detailLights = lobbyDetail(scene, g, S, H);
   scene.add(g, {});
+
 
   // Flur
   const corridorGeo = new Geo(rand);
@@ -502,16 +506,21 @@ export function buildLobby(game, opts = {}) {
   // Licht und Atmosphäre
   const baseEnv = () => ({
     fog: { color: [0.05, 0.035, 0.06], near: 12, far: 44 },
-    light: { dir: [0.18, -0.97, 0.12], color: [0.2, 0.16, 0.2], skyAmb: [0.24, 0.2, 0.27], groundAmb: [0.14, 0.1, 0.1] },
+    // Der Kronleuchter ist die Hauptlichtquelle: warm, von oben, mit weichen Schatten unter den Möbeln
+    light: { dir: [0.12, -0.98, 0.1], color: [0.46, 0.34, 0.24], skyAmb: [0.19, 0.16, 0.22], groundAmb: [0.11, 0.08, 0.08] },
     sky: { zenith: [0.03, 0.02, 0.05], horizon: [0.06, 0.04, 0.08], nadir: [0.02, 0.02, 0.03], sunDir: [0, 1, 0], sunCol: [0, 0, 0], stars: 0 },
     points: [
       game.upgrades.has(game.save, 'gluehwuermchen') ? { pos: [0, 5.4, 0], color: [1.6, 1.4, 0.7], range: 17 } : { pos: [0, 5.4, 0], color: [1.6, 1.12, 0.66], range: 15 },
       { pos: [-2.2, 1.65, -5.6], color: [1.1, 0.75, 0.42], range: 5.5 },
       pending ? { pos: [-5.6, 1.4, 7.0], color: [1.3, 1.0, 0.7], range: 6 } : { pos: [14, 2.9, 0], color: [1.15, 0.85, 0.62], range: 13 },
       { pos: [30, 2.9, 0], color: [1.05, 0.78, 0.66], range: 15 },
+      { pos: [22, 2.9, 0], color: [1.0, 0.74, 0.55], range: 9 },
+      { pos: [38, 2.9, 0], color: [1.0, 0.74, 0.55], range: 9 },
+      ...detailLights,
     ],
   });
   // Filmende: Die Lichter gehen aus, nur das Licht hinter der Drehtür bleibt
+  scene.shadow = { range: 18 };
   scene.env = () => {
     const e = baseEnv();
     if (film !== 'checkout' || opts.monitor) return e;
