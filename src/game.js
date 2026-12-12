@@ -2,7 +2,8 @@
 import { DEBUG, QUALITY, PLAYER, CLARITY } from './config.js';
 import { Renderer } from './core/renderer.js';
 import { PostFX } from './render/postfx.js';
-import { Input } from './core/input.js';
+import { Input, keyName, PAD_LABELS } from './core/input.js';
+import { PadNav } from './ui/padNav.js';
 import { Player, movePlayer } from './core/physics.js';
 import { m4, perspective, lookAt, invert, multiply, T, compose } from './core/math.js';
 import { loadSave, writeSave, defaultSave, clearSave } from './core/save.js';
@@ -145,6 +146,7 @@ export class Game {
     this.applySettings();
     setDigitLabel((n) => this.digitOf(n));
     this.netUI = new NetUI(this);
+    this.padNav = new PadNav(this);
     this.events.on('netEvent', (d) => {
       if (d.kind !== 'use' || !d.data || d.data.scene !== this.sceneName || this.mode !== 'play') return;
       const it = this.scene.interactables.find((i) => i.shared && i.key === d.data.key);
@@ -768,8 +770,25 @@ export class Game {
     this.roll = this.save.settings.reduceMotion ? 0 : Math.PI;
   }
 
+  // Aufforderungen zeigen die echte Taste (neu belegt oder Gamepad-Knopf)
+  keyLabel(lbl) {
+    if (!lbl || typeof lbl !== 'string') return lbl;
+    const m = /^([EF]) – /.exec(lbl);
+    if (!m) return lbl;
+    const def = m[1] === 'E' ? 'KeyE' : 'KeyF';
+    const inp = this.input;
+    const name = inp.lastDevice === 'pad' ? PAD_LABELS[def] : keyName(inp.bind[def] || def);
+    return name + lbl.slice(1);
+  }
+
   applySettings(fromMenu = false) {
     const s = this.save.settings;
+    this.input.setBindings(s.keys || {});
+    this.input.padSens = s.padSens ?? 1;
+    this.input.invertY = !!s.invertY;
+    this.input.toggleRun = !!s.toggleRun;
+    document.documentElement.style.setProperty('--ui', String(s.uiScale || 1));
+    document.body.classList.toggle('contrast', !!s.contrast);
     const q = QUALITY[s.quality] || QUALITY.mittel;
     const P = this.post.params;
     P.bloom = q.bloom;
@@ -788,8 +807,9 @@ export class Game {
     const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     const w = Math.floor(this.canvas.clientWidth * dpr), h = Math.floor(this.canvas.clientHeight * dpr);
     if (this.canvas.width !== w || this.canvas.height !== h) {
-      this.canvas.width = w;
-      this.canvas.height = h;
+      // Three.js führt die Größe selbst (ohne CSS zu ändern)
+      this.renderer.three.setPixelRatio(1);
+      this.renderer.three.setSize(w, h, false);
     }
     this.post.resize(w, h, this.renderScale || 0.85);
   }
@@ -1040,6 +1060,8 @@ export class Game {
     const inp = this.input;
 
     // Tasten
+    inp.poll(dt);
+    this.padNav.update();
     if (inp.hit('F3')) this.showFps = !this.showFps;
     if (inp.hit('F9') && DEBUG) this.debug.toggle();
     if (this.mode === 'play') this.handleKeys();
@@ -1066,9 +1088,11 @@ export class Game {
     if (this.mode === 'play') {
       const blocked = this.uiBlocking();
       const k = (c) => (!blocked && inp.down(c) ? 1 : 0);
+      const ax = blocked ? { x: 0, z: 0 } : inp.axis();
+      const clamp1 = (v) => Math.max(-1, Math.min(1, v));
       const move = {
-        fx: (k('KeyD') - k('KeyA') + k('ArrowRight') - k('ArrowLeft')) * (this.laws.is('mirrorWorld') !== this.upsideDown() ? -1 : 1),
-        fz: k('KeyW') - k('KeyS') + k('ArrowUp') - k('ArrowDown'),
+        fx: clamp1(k('KeyD') - k('KeyA') + k('ArrowRight') - k('ArrowLeft') + ax.x) * (this.laws.is('mirrorWorld') !== this.upsideDown() ? -1 : 1),
+        fz: clamp1(k('KeyW') - k('KeyS') + k('ArrowUp') - k('ArrowDown') + ax.z),
         run: !!k('ShiftLeft') || !!k('ShiftRight'),
         jump: !blocked && inp.hit('Space'),
         float: !!k('Space'),
@@ -1118,7 +1142,7 @@ export class Game {
       if (this.fallUpActive) lbl = this.dialogue.get('fallUp.back');
       else if (!this.player.flipped && this.nearFallSpot()) lbl = this.dialogue.get('fallUp.label');
     }
-    this.hud.setPrompt(lbl);
+    this.hud.setPrompt(this.keyLabel(lbl));
 
     // Klarheit
     if (this.mode === 'play' && this.scene.drainsClarity && !this.uiBlocking()) {

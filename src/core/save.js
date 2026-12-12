@@ -30,7 +30,7 @@ export function defaultSave() {
     clockOffset: 0,
     returnDigit: null,
     returned: {},
-    settings: { sens: 1, fov: 80, music: 0.7, sfx: 0.8, reduceMotion: false, quality: 'mittel', grusel: 'normal', flashProtect: false },
+    settings: { sens: 1, fov: 80, music: 0.7, sfx: 0.8, reduceMotion: false, quality: 'mittel', grusel: 'normal', flashProtect: false, keys: {}, padSens: 1, invertY: false, toggleRun: false, captions: false, uiScale: 1, contrast: false },
   };
 }
 

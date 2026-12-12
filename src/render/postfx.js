@@ -1,46 +1,34 @@
-// Nachbearbeitungs-Kette: Szene → Helligkeitsfilter → Unschärfe → Zusammensetzen.
-import { Program } from '../core/renderer.js';
+// Nachbearbeitungs-Kette auf Three.js: Szene → Helligkeitsfilter → Unschärfe → Zusammensetzen.
+// Gleiche Shader und Werte wie vorher, nur die Render-Ziele und das Zeichnen laufen über Three.js.
+import * as THREE from '../../vendor/three/three.module.js';
+import { rawMaterial, triangleGeometry } from '../core/renderer.js';
 import { FS_VS, BRIGHT_FS, BLUR_FS, COMPOSITE_FS } from './shaders/post.js';
-
-function makeTarget(gl, w, h, hdr, depth) {
-  const tex = gl.createTexture();
-  gl.bindTexture(gl.TEXTURE_2D, tex);
-  if (hdr) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, w, h, 0, gl.RGBA, gl.HALF_FLOAT, null);
-  else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-  const fb = gl.createFramebuffer();
-  gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
-  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
-  let rb = null;
-  if (depth) {
-    rb = gl.createRenderbuffer();
-    gl.bindRenderbuffer(gl.RENDERBUFFER, rb);
-    gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT24, w, h);
-    gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, rb);
-  }
-  const ok = gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE;
-  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-  return { tex, fb, rb, w, h, ok };
-}
-
-function freeTarget(gl, t) {
-  if (!t) return;
-  gl.deleteTexture(t.tex);
-  gl.deleteFramebuffer(t.fb);
-  if (t.rb) gl.deleteRenderbuffer(t.rb);
-}
 
 export class PostFX {
   constructor(renderer) {
     this.r = renderer;
-    const gl = renderer.gl;
-    this.gl = gl;
-    this.bright = new Program(gl, FS_VS, BRIGHT_FS, 'bright');
-    this.blur = new Program(gl, FS_VS, BLUR_FS, 'blur');
-    this.comp = new Program(gl, FS_VS, COMPOSITE_FS, 'composite');
+    this.gl = renderer.gl;
+    const v = (x) => ({ value: x });
+    this.uBright = { uSrc: v(null), uThreshold: v(0.95) };
+    this.uBlur = { uSrc: v(null), uDir: v(new THREE.Vector2()) };
+    this.uComp = {
+      uScene: v(null), uBloom: v(null), uBloomStrength: v(0.5), uTime: v(0), uAberration: v(0), uEdgeBlur: v(0), uGrain: v(0),
+      uVignette: v(0), uClarity: v(1), uClarityPulse: v(0), uRingStrength: v(0), uRingColor: v(new THREE.Vector3()),
+      uInk: v(0), uInkColor: v(new THREE.Vector3()), uFlash: v(0), uBlink: v(0), uFlashColor: v(new THREE.Vector3()),
+      uDesat: v(0), uExposure: v(1), uAspect: v(new THREE.Vector2(1, 1)), uTint: v(new THREE.Vector3(1, 1, 1)),
+      uSat: v(1), uContrast: v(1), uHue: v(0), uWarp: v(0), uDream: v(0), uMirror: v(0),
+    };
+    const pass = (fs, u) => {
+      const m = new THREE.Mesh(triangleGeometry(), rawMaterial(FS_VS, fs, u, { depthTest: false, depthWrite: false }));
+      m.frustumCulled = false;
+      const s = new THREE.Scene();
+      s.add(m);
+      return s;
+    };
+    this.passBright = pass(BRIGHT_FS, this.uBright);
+    this.passBlur = pass(BLUR_FS, this.uBlur);
+    this.passComp = pass(COMPOSITE_FS, this.uComp);
+    this.cam = new THREE.Camera();
     this.scene = null; this.bA = null; this.bB = null;
     this.params = {
       bloom: true, bloomStrength: 0.5, threshold: 0.95, ringStrength: 0,
@@ -54,91 +42,57 @@ export class PostFX {
   }
 
   resize(w, h, scale) {
-    const gl = this.gl;
     const sw = Math.max(2, Math.floor(w * scale)), sh = Math.max(2, Math.floor(h * scale));
     if (this.scene && this.scene.w === sw && this.scene.h === sh) return;
-    freeTarget(gl, this.scene); freeTarget(gl, this.bA); freeTarget(gl, this.bB);
-    let hdr = this.r.hdr;
-    this.scene = makeTarget(gl, sw, sh, hdr, true);
-    if (!this.scene.ok && hdr) {
-      freeTarget(gl, this.scene);
-      hdr = false;
-      this.scene = makeTarget(gl, sw, sh, false, true);
-    }
+    const r = this.r;
+    r.freeTarget(this.scene); r.freeTarget(this.bA); r.freeTarget(this.bB);
+    this.scene = r.target(sw, sh, { hdr: true, depth: true });
     const bw = Math.max(2, sw >> 2), bh = Math.max(2, sh >> 2);
-    this.bA = makeTarget(gl, bw, bh, hdr, false);
-    this.bB = makeTarget(gl, bw, bh, hdr, false);
+    this.bA = r.target(bw, bh, { hdr: true, depth: false });
+    this.bB = r.target(bw, bh, { hdr: true, depth: false });
   }
 
   // Kleines Ziel für Bilder im Bild (Bildschirm in Zimmer 13)
-  offscreen(w, h) { return makeTarget(this.gl, w, h, false, true); }
-  freeOffscreen(t) { freeTarget(this.gl, t); }
+  offscreen(w, h) { return this.r.target(w, h, { hdr: false, depth: true }); }
+  freeOffscreen(t) { this.r.freeTarget(t); }
 
   begin() {
-    const gl = this.gl;
-    gl.bindFramebuffer(gl.FRAMEBUFFER, this.scene.fb);
-    gl.viewport(0, 0, this.scene.w, this.scene.h);
-    gl.clearColor(0, 0, 0, 1);
-    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    this.r.bindTarget(this.scene);
+    this.r.clear(true, true);
+  }
+
+  run(scene, target) {
+    const R = this.r.three;
+    R.setRenderTarget(target ? target.rt : null);
+    R.render(scene, this.cam);
   }
 
   end(time, outW, outH) {
-    const gl = this.gl, P = this.params;
-    gl.disable(gl.DEPTH_TEST);
-    gl.disable(gl.BLEND);
-    gl.bindVertexArray(this.r.emptyVao);
-    gl.activeTexture(gl.TEXTURE0);
+    const P = this.params, R = this.r.three;
     if (P.bloom) {
-      gl.bindFramebuffer(gl.FRAMEBUFFER, this.bA.fb);
-      gl.viewport(0, 0, this.bA.w, this.bA.h);
-      this.bright.use();
-      this.bright.i1('uSrc', 0);
-      this.bright.f1('uThreshold', P.threshold);
-      gl.bindTexture(gl.TEXTURE_2D, this.scene.tex);
-      gl.drawArrays(gl.TRIANGLES, 0, 3);
-      this.blur.use();
-      this.blur.i1('uSrc', 0);
+      this.uBright.uSrc.value = this.scene.tex;
+      this.uBright.uThreshold.value = P.threshold;
+      this.run(this.passBright, this.bA);
       for (let i = 0; i < 2; i++) {
-        gl.bindFramebuffer(gl.FRAMEBUFFER, this.bB.fb);
-        this.blur.v2('uDir', (1 + i) / this.bA.w, 0);
-        gl.bindTexture(gl.TEXTURE_2D, this.bA.tex);
-        gl.drawArrays(gl.TRIANGLES, 0, 3);
-        gl.bindFramebuffer(gl.FRAMEBUFFER, this.bA.fb);
-        this.blur.v2('uDir', 0, (1 + i) / this.bA.h);
-        gl.bindTexture(gl.TEXTURE_2D, this.bB.tex);
-        gl.drawArrays(gl.TRIANGLES, 0, 3);
+        this.uBlur.uSrc.value = this.bA.tex; this.uBlur.uDir.value.set((1 + i) / this.bA.w, 0);
+        this.run(this.passBlur, this.bB);
+        this.uBlur.uSrc.value = this.bB.tex; this.uBlur.uDir.value.set(0, (1 + i) / this.bA.h);
+        this.run(this.passBlur, this.bA);
       }
     }
-    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-    gl.viewport(0, 0, outW, outH);
-    const c = this.comp.use();
-    gl.activeTexture(gl.TEXTURE0);
-    gl.bindTexture(gl.TEXTURE_2D, this.scene.tex);
-    c.i1('uScene', 0);
-    gl.activeTexture(gl.TEXTURE1);
-    gl.bindTexture(gl.TEXTURE_2D, this.bA.tex);
-    c.i1('uBloom', 1);
-    c.f1('uBloomStrength', P.bloom ? P.bloomStrength : 0);
-    c.f1('uTime', time);
-    c.f1('uAberration', P.aberration);
-    c.f1('uEdgeBlur', P.edgeBlur);
-    c.f1('uGrain', P.grain);
-    c.f1('uVignette', P.vignette);
-    c.f1('uClarity', P.clarity);
-    c.f1('uClarityPulse', P.clarityPulse);
-    c.f1('uRingStrength', P.ringStrength);
-    c.v3('uRingColor', P.ringColor);
-    c.f1('uInk', P.ink);
-    c.v3('uInkColor', P.inkColor);
-    c.f1('uFlash', P.flash);
-    c.f1('uBlink', P.blink);
-    c.v3('uFlashColor', P.flashColor);
-    c.f1('uDesat', P.desat);
-    c.f1('uExposure', P.exposure);
-    c.v2('uAspect', outW / Math.max(outH, 1), 1);
-    c.v3('uTint', P.tint); c.f1('uSat', P.sat); c.f1('uContrast', P.contrast);
-    c.f1('uHue', P.hue); c.f1('uWarp', P.warp); c.f1('uDream', P.dream); c.f1('uMirror', P.mirror || 0);
-    gl.drawArrays(gl.TRIANGLES, 0, 3);
-    gl.activeTexture(gl.TEXTURE0);
+    const c = this.uComp;
+    c.uScene.value = this.scene.tex;
+    c.uBloom.value = this.bA.tex;
+    c.uBloomStrength.value = P.bloom ? P.bloomStrength : 0;
+    c.uTime.value = time;
+    c.uAberration.value = P.aberration; c.uEdgeBlur.value = P.edgeBlur; c.uGrain.value = P.grain; c.uVignette.value = P.vignette;
+    c.uClarity.value = P.clarity; c.uClarityPulse.value = P.clarityPulse; c.uRingStrength.value = P.ringStrength;
+    c.uRingColor.value.fromArray(P.ringColor); c.uInk.value = P.ink; c.uInkColor.value.fromArray(P.inkColor);
+    c.uFlash.value = P.flash; c.uBlink.value = P.blink; c.uFlashColor.value.fromArray(P.flashColor);
+    c.uDesat.value = P.desat; c.uExposure.value = P.exposure;
+    c.uAspect.value.set(outW / Math.max(outH, 1), 1);
+    c.uTint.value.fromArray(P.tint); c.uSat.value = P.sat; c.uContrast.value = P.contrast;
+    c.uHue.value = P.hue; c.uWarp.value = P.warp; c.uDream.value = P.dream; c.uMirror.value = P.mirror || 0;
+    this.run(this.passComp, null);
   }
 }

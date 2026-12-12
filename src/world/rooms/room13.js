@@ -185,11 +185,8 @@ export function buildRoom13(game) {
     env.time = t;
     env.wobbleScale = 0;
     env.points = env.points.map((p) => ({ ...p, color: p.color.map((v) => v * 1.5) }));
-    const gl = r.gl;
-    gl.bindFramebuffer(gl.FRAMEBUFFER, target.fb);
-    gl.viewport(0, 0, target.w, target.h);
-    gl.clearColor(0, 0, 0, 1);
-    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    r.bindTarget(target);
+    r.clear(true, true);
     r.drawScene(lobby.drawables, mcam, env);
   };
   scene.onDispose = () => { lobby.dispose(); game.post.freeOffscreen(target); };

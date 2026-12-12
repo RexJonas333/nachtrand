@@ -113,6 +113,7 @@ export class Director {
 
   // Kurze Akzente
   stinger(kind) {
+    this.caption('st_' + kind, { dread: '[ein tiefes Dröhnen]', awe: '[ein heller Akkord]', release: '[ein warmer Klang]' }[kind] || '[ein Klang]');
     const A = this.g.audio; if (!A.ready) return;
     const ctx = A.ctx, t = ctx.currentTime;
     const out = A.out(A.sfx, kind === 'awe' ? 0.9 : 0.6);
@@ -136,7 +137,24 @@ export class Director {
   }
 
   // Schritt an einer Stelle der Welt, links/rechts nach Blickrichtung, leiser mit Abstand
+  // Untertitel, gedrosselt, damit es nicht flackert
+  caption(key, text) {
+    const g = this.g;
+    if (!g.save.settings.captions || g.mode !== 'play') return;
+    const now = performance.now();
+    this.capAt = this.capAt || {};
+    if (now - (this.capAt[key] || 0) < 2500) return;
+    this.capAt[key] = now;
+    g.hud.caption(text);
+  }
   step(pos, vol = 1) {
+    {
+      const cam = this.g.cam, f = this.g.player.forwardWorld();
+      const dx = pos[0] - cam.pos[0], dz = pos[2] - cam.pos[2], d = Math.hypot(dx, dz) || 1;
+      const side = (dx * -f[2] + dz * f[0]) / d, front = (dx * f[0] + dz * f[2]) / d;
+      const dir = front < -0.5 ? 'hinter dir' : side > 0.4 ? 'rechts' : side < -0.4 ? 'links' : 'vor dir';
+      this.caption('step', `[Schritte, ${dir}]`);
+    }
     const A = this.g.audio; if (!A.ready) return;
     const ctx = A.ctx, t = ctx.currentTime;
     const cam = this.g.cam, f = this.g.player.forwardWorld();

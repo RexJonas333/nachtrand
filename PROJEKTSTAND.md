@@ -2,6 +2,13 @@
 
 Für den Obsidian-Vault (`C:\ClaudeChatProgram\Claude-Gehirn`) gedacht.
 
+## Stand (12.12.2026) – Phase 8 Engine Three.js (Version 1.9.0)
+- Renderer und Nachbearbeitung laufen auf Three.js r187 (`vendor/three/`). Gleiche Shader, gleiches Aussehen (Vergleichsbilder aller 18 Orte).
+- Eingabe neu: Tasten frei belegbar, Gamepad komplett (auch Menüs), Aufforderungen zeigen die richtige Taste.
+- Barrierefreiheit: Untertitel für Geräusche, Textgröße, dunkler Hintergrund für Texte, Rennen umschalten, Blick umkehren.
+- Einstellungen in drei Bereichen: Bild und Ton, Steuerung, Barrierefreiheit.
+- Test-Bots `tools/bots/eingabe.py`, `tools/bots/bilder.py`. Beschreibung in `docs/engine.md`.
+
 ## Stand (12.12.2026) – Phase 7 Multiplayer komplett (Version 1.8.0)
 - Übers Internet: WebRTC (`src/net/webrtc.js`) mit dem öffentlichen PeerJS-Vermittler. Code mit 6 Buchstaben = Internet, 4 = dieser PC.
 - Geteilte Rätsel: Schalter und Funde über den Weltzustand, dazu Aktionen, die bei allen im Zimmer mitlaufen (Zimmer 4 Schublade, Zimmer 10 Summblumen).

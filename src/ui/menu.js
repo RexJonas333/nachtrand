@@ -96,7 +96,7 @@ export class Menus {
           <button data-a="title">Zum Titel</button>
         </div>
       </div>`;
-    buildSettings(this.pause.querySelector('.settings'), g.save.settings, () => g.applySettings(true));
+    buildSettings(this.pause.querySelector('.settings'), g.save.settings, () => g.applySettings(true), g.input);
     // Tiefe 5+: Das Menü verrutscht
     const inner = this.pause.querySelector('.pause-inner');
     if (inner) inner.style.transform = (g.save.depth || 0) >= 5 ? `rotate(${(Math.random() - 0.5) * 3}deg) translate(${(Math.random() - 0.5) * 30}px, ${(Math.random() - 0.5) * 20}px)` : '';

@@ -23,6 +23,21 @@ export class Hud {
     this.prompt.classList.toggle('on', !!text);
     this.cross.classList.toggle('active', !!text);
   }
+  // Untertitel für Geräusche (unten links)
+  caption(text, dur = 2.8) {
+    if (!this.cap) { this.cap = document.createElement('div'); this.cap.id = 'captions'; document.body.appendChild(this.cap); this.caps = []; }
+    const now = performance.now();
+    this.caps = this.caps.filter((c) => c.until > now && c.text !== text);
+    this.caps.push({ text, until: now + dur * 1000 });
+    if (this.caps.length > 3) this.caps.shift();
+    this.drawCaptions();
+    clearTimeout(this.capT);
+    this.capT = setTimeout(() => { this.caps = this.caps.filter((c) => c.until > performance.now()); this.drawCaptions(); }, dur * 1000 + 50);
+  }
+  drawCaptions() {
+    const esc = (t) => t.replace(/[&<>]/g, (x) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[x]));
+    this.cap.innerHTML = this.caps.map((c) => `<p>${esc(c.text)}</p>`).join('');
+  }
   toast(text, dur = 3.6) {
     if (!text) return;
     if (this.queue.some((q) => q.text === text)) return;

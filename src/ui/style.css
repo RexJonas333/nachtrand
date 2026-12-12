@@ -248,3 +248,23 @@ button { font-family: var(--serif); }
 .netpanel.title { border-top: 0; text-align: center; }
 .netpanel.title .row { justify-content: center; }
 .netpanel .msg { font-size: 13px; min-height: 1.2em; opacity: 0.85; margin: 4px 0 0; }
+
+/* Steuerung, Barrierefreiheit (Phase 8) */
+:root { --ui: 1; }
+#prompt { font-size: calc(17px * var(--ui)); }
+#toast { font-size: calc(21px * var(--ui)); }
+#dialogue .text { font-size: calc(23px * var(--ui)); }
+#dialogue .speaker { font-size: calc(13px * var(--ui)); }
+#captions { position: fixed; left: 34px; bottom: 70px; z-index: 6; pointer-events: none; font: italic calc(16px * var(--ui)) Georgia, serif; color: #f6ecd8; }
+#captions p { margin: 4px 0; padding: 3px 9px; background: rgba(10, 6, 16, 0.6); border-radius: 4px; display: inline-block; clear: both; float: left; }
+body.contrast #prompt, body.contrast #toast.on { background: rgba(8, 5, 12, 0.82); padding: 6px 14px; border-radius: 6px; }
+body.contrast #dialogue { background: rgba(6, 4, 10, 0.97); }
+.padfocus { outline: 2px solid #ffd58a !important; outline-offset: 2px; }
+.settings details { text-align: left; margin: 6px 0; border-top: 1px solid rgba(255, 240, 210, 0.15); padding-top: 6px; }
+.settings summary { cursor: pointer; font-size: 13px; text-transform: uppercase; letter-spacing: 0.2em; opacity: 0.85; margin-bottom: 6px; }
+.settings .krow { display: grid; grid-template-columns: 1fr 9em 3em; align-items: center; gap: 8px; margin: 3px 0; font-size: 14px; }
+.settings .krow button { padding: 3px 8px; font-size: 13px; }
+.settings .krow small { opacity: 0.6; text-align: center; }
+.settings .padhint { font-size: 12px; opacity: 0.65; line-height: 1.4; }
+.settings .krow button, .netpanel button:not(.primary) { background: rgba(255, 245, 225, 0.08); color: #f6ead4; border: 1px solid rgba(255, 240, 210, 0.3); border-radius: 6px; font-family: Georgia, serif; cursor: pointer; }
+.settings .krow button:hover { background: rgba(255, 245, 225, 0.16); }
