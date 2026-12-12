@@ -290,6 +290,8 @@ export function buildRoom13(game) {
     ],
   });
 
+  // Morgens fällt Licht in Strahlen durchs Fenster
+  scene.shafts = morning ? 0.5 : 0;
   scene.env = morning ? () => ({
     fog: { color: [0.9, 0.85, 0.8], near: 500, far: 1000 },
     light: { dir: [0.75, -0.45, 0.1], color: [1.25, 1.05, 0.82], skyAmb: [0.55, 0.56, 0.62], groundAmb: [0.32, 0.28, 0.24] },

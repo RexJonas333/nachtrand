@@ -47,6 +47,8 @@ uniform float uBloomWide;
 uniform sampler2D uAO;
 uniform float uAOStrength;
 uniform float uDebugView;
+uniform sampler2D uShafts;
+uniform float uShaftStrength;
 uniform float uBloomStrength;
 uniform float uTime;
 uniform float uAberration;
@@ -127,6 +129,7 @@ void main() {
   // Leuchten in drei Weiten: eng und hell, mittel, weit und weich
   vec3 bl = (texture(uBloom, vUv).rgb + (texture(uBloom2, vUv).rgb * 0.8 + texture(uBloom3, vUv).rgb * 0.6) * uBloomWide) / (1.0 + uBloomWide * 0.8);
   col += bl * uBloomStrength;
+  if (uShaftStrength > 0.0) col += texture(uShafts, uv0).rgb * uShaftStrength;
   // Filmisches Tonemapping (ACES-Näherung): Lichter laufen weich aus statt auszubrennen
   col *= uExposure;
   col = (col * (2.51 * col + 0.03)) / (col * (2.43 * col + 0.59) + 0.14);
@@ -238,4 +241,27 @@ void main() {
   vec3 b = a * 0.5 + 0.25 * (texture(uSrc, vUv - dir * 0.5).rgb + texture(uSrc, vUv + dir * 0.5).rgb);
   float lb = dot(b, L);
   o = vec4((lb < lmin || lb > lmax) ? a : b, 1.0);
+}`;
+
+// Lichtstrahlen (Gottesstrahlen): helle Bildteile werden zur Sonne hin verwischt.
+// Was vor der Sonne steht (Bäume, Säulen), schneidet dunkle Streifen hinein.
+export const SHAFTS_FS = `#version 300 es
+precision highp float;
+in vec2 vUv;
+uniform sampler2D uSrc;
+uniform vec2 uSun;
+uniform float uDecay;
+out vec4 o;
+void main() {
+  vec2 d = (vUv - uSun) / 40.0;
+  vec2 uv = vUv;
+  vec3 acc = vec3(0.0);
+  float w = 1.0, sum = 0.0;
+  for (int i = 0; i < 40; i++) {
+    uv -= d;
+    acc += texture(uSrc, uv).rgb * w;
+    sum += w;
+    w *= uDecay;
+  }
+  o = vec4(acc / sum, 1.0);
 }`;

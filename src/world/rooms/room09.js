@@ -283,7 +283,7 @@ export function buildRoom09(game) {
 
   scene.env = () => ({
     fog: { color: [0.12, 0.08, 0.05], near: 14, far: 58 },
-    light: { dir: [0.3, -0.9, 0.2], color: [0.5, 0.4, 0.28], skyAmb: [0.36, 0.28, 0.2], groundAmb: [0.18, 0.12, 0.08] },
+    light: { dir: [0.3, -0.9, 0.2], color: [0.64, 0.5, 0.34], skyAmb: [0.3, 0.23, 0.17], groundAmb: [0.15, 0.1, 0.07] },
     sky: { zenith: [0.04, 0.025, 0.015], horizon: [0.14, 0.09, 0.05], nadir: [0.05, 0.03, 0.02], sunDir: [0, 1, 0], sunCol: [0.4, 0.3, 0.2], stars: 0 },
     points: [
       { pos: [-1.8, 1.9, -22], color: [1.2, 0.85, 0.5], range: 9 },

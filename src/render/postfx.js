@@ -2,7 +2,7 @@
 // Gleiche Shader und Werte wie vorher, nur die Render-Ziele und das Zeichnen laufen über Three.js.
 import * as THREE from '../../vendor/three/three.module.js';
 import { rawMaterial, triangleGeometry } from '../core/renderer.js';
-import { FS_VS, BRIGHT_FS, BLUR_FS, COMPOSITE_FS, AO_FS, FXAA_FS } from './shaders/post.js';
+import { FS_VS, BRIGHT_FS, BLUR_FS, COMPOSITE_FS, AO_FS, FXAA_FS, SHAFTS_FS } from './shaders/post.js';
 
 export class PostFX {
   constructor(renderer) {
@@ -13,7 +13,7 @@ export class PostFX {
     this.uBlur = { uSrc: v(null), uDir: v(new THREE.Vector2()) };
     this.uAO = { uDepth: v(null), uInvProj: v(new THREE.Matrix4()), uProj: v(new THREE.Matrix4()), uRadius: v(1.0), uStrength: v(1) };
     this.uComp = {
-      uScene: v(null), uBloom: v(null), uBloom2: v(null), uBloom3: v(null), uBloomWide: v(1), uAO: v(null), uAOStrength: v(0), uDebugView: v(0), uBloomStrength: v(0.5), uTime: v(0), uAberration: v(0), uEdgeBlur: v(0), uGrain: v(0),
+      uScene: v(null), uBloom: v(null), uBloom2: v(null), uBloom3: v(null), uBloomWide: v(1), uAO: v(null), uAOStrength: v(0), uDebugView: v(0), uShafts: v(null), uShaftStrength: v(0), uBloomStrength: v(0.5), uTime: v(0), uAberration: v(0), uEdgeBlur: v(0), uGrain: v(0),
       uVignette: v(0), uClarity: v(1), uClarityPulse: v(0), uRingStrength: v(0), uRingColor: v(new THREE.Vector3()),
       uInk: v(0), uInkColor: v(new THREE.Vector3()), uFlash: v(0), uBlink: v(0), uFlashColor: v(new THREE.Vector3()),
       uDesat: v(0), uExposure: v(1), uAspect: v(new THREE.Vector2(1, 1)), uTint: v(new THREE.Vector3(1, 1, 1)),
@@ -32,6 +32,9 @@ export class PostFX {
     this.passAO = pass(AO_FS, this.uAO);
     this.uFxaa = { uSrc: v(null), uPx: v(new THREE.Vector2()) };
     this.passFxaa = pass(FXAA_FS, this.uFxaa);
+    this.uShafts = { uSrc: v(null), uSun: v(new THREE.Vector2(0.5, 0.5)), uDecay: v(0.965) };
+    this.passShafts = pass(SHAFTS_FS, this.uShafts);
+    this.shafts = 0;   // Stärke der Lichtstrahlen in dieser Szene (0 = aus), Sonne in Bildkoordinaten: sunUv
     this.fxaa = false;
     this.out = null;
     this.ao = 0;            // Stärke der Umgebungsverdeckung (0 = aus), kommt aus der Grafikqualität
@@ -114,6 +117,13 @@ export class PostFX {
         this.blur(this.bE, this.bF, this.bE.w, this.bE.h);
       }
     }
+    // Lichtstrahlen: aus dem verwischten Leuchten zur Sonne hin
+    const shafts = P.bloom ? this.shafts : 0;
+    if (shafts > 0 && this.sunUv) {
+      this.uShafts.uSrc.value = this.bA.tex;
+      this.uShafts.uSun.value.set(this.sunUv[0], this.sunUv[1]);
+      this.run(this.passShafts, this.bB);
+    }
     if (this.ao > 0) {
       this.uAO.uDepth.value = this.scene.rt.depthTexture;
       this.uAO.uStrength.value = 1;
@@ -125,6 +135,8 @@ export class PostFX {
     c.uBloom.value = this.bA.tex;
     c.uBloom2.value = this.bC.tex; c.uBloom3.value = this.bE.tex;
     c.uBloomWide.value = P.bloom && this.wideBloom ? 1 : 0;
+    c.uShafts.value = this.bB.tex;
+    c.uShaftStrength.value = shafts > 0 && this.sunUv ? shafts * this.sunUv[2] : 0;
     c.uAO.value = this.aoA.tex; c.uAOStrength.value = this.ao * (P.aoMul ?? 1);
     c.uBloomStrength.value = P.bloom ? P.bloomStrength : 0;
     c.uTime.value = time;

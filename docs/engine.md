@@ -50,3 +50,10 @@ Die Grafik-Phasen tauschen danach Zimmer für Zimmer die Materialien (Licht, Sch
 - Zimmer 0: Fenster mit Mondlicht und Vorhang, Kissen, Teddy, Bauklötze, kleiner Tisch mit Stiften.
 - Zimmer 1 bis 6: Licht neu abgestimmt (Zimmer 2, 4), Schattenreichweite je Zimmer, Kleinkram am Boden: Salzkristalle (1), Gras, Laub, Pilze, Steine (3), lose Seiten und Knöpfe (4), Pfützen, Zeitungen, Pflaster (5), Kiesel, trockenes Gras, Zahnräder (6).
 - Vergleichsbilder: `python tools/bots/bilder.py <name>` und `test-shots/testnetz/bilder_alt/`.
+
+# Grafik II (Phase 10)
+- **Lichtstrahlen** (Gottesstrahlen): helle Bildteile werden zur Sonne hin verwischt, davor stehende Dinge schneiden dunkle Streifen hinein. Stärke je Ort (`scene.shafts`): Wald, Weizen, Rückwärts-Straße, Mondgarten, Sonnenaufgang, Morgen in Zimmer 13. Bei „Schutz vor Lichtblitzen“ schwächer, bei „niedrig“ aus.
+- **Sonnenaufgang** neu: Die Sonne steigt in 50 Sekunden, Rot wird Gold, Nebelbänke lösen sich auf, Sterne verblassen, Schatten werden kürzer.
+- **Licht abgestimmt**: Archiv (Zimmer 9), Schulflur (Zimmer 11), weiße Ebene (Zimmer 14, jetzt mit leisen Schatten).
+- **Kleinkram am Boden**: Mohn und Kornblumen (7), Katzenaugen und Laub (8), Karteikarten und Bücherstapel (9), leuchtende Kiesel und Mondblumen (10), Papierkugeln und Kreide (11), Rosenblätter (12), Zeitungen und Pfützen (15), Laub, Blütenblätter und Pfützen im Wintergarten.
+- Zimmer 13 (Schlafzimmer) und Zimmer 14 bleiben bewusst leer.

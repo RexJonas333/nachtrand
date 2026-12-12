@@ -2,6 +2,12 @@
 
 Für den Obsidian-Vault (`C:\ClaudeChatProgram\Claude-Gehirn`) gedacht.
 
+## Stand (12.12.2026) – Phase 10 Grafik II (Version 1.11.0)
+- Lichtstrahlen zur Sonne hin, je Ort abgestimmt.
+- Sonnenaufgang neu: steigende Sonne, Farbwechsel, Nebelbänke, Lichtstrahlen. Morgenlicht in Zimmer 13 mit Strahlen durchs Fenster.
+- Zimmer 7 bis 15 und Wintergarten: Licht abgestimmt, Kleinkram am Boden.
+- Beschreibung in `docs/engine.md`.
+
 ## Stand (12.12.2026) – Phase 9 Grafik I (Version 1.10.0)
 - Weiche Schatten der Hauptlichtquelle, Umgebungsverdeckung, bis zu 8 Lampen, Randlicht, Leuchten in drei Weiten, Kantenglättung (FXAA). Stufen in den Grafikeinstellungen.
 - Lobby (Kronleuchter als Hauptlicht, Leisten, Wandleuchten, Palmen), Flur (mehr Licht), Zimmer 0 (Fenster mit Mondlicht, Spielzeug, Tisch), Zimmer 1 bis 6 (Licht abgestimmt, Kleinkram am Boden).

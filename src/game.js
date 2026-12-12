@@ -290,8 +290,14 @@ export class Game {
     this.mutations = applyMutations(this, this.scene);
     this.coop = addCoop(this, this.scene);
     // Grafik I: Kleinkram am Boden
-    const DETAIL = { room1: ['salt', { count: 170, radius: 26, seed: 11 }], room3: ['forest', { count: 220, radius: 24, seed: 13 }], room4: ['carpet', { count: 90, radius: 14, seed: 17, step: 1.2 }], room5: ['city', { count: 160, radius: 20, seed: 19 }], room6: ['desert', { count: 200, radius: 30, seed: 23 }] };
+    const DETAIL = { room1: ['salt', { count: 170, radius: 26, seed: 11 }], room3: ['forest', { count: 220, radius: 24, seed: 13 }], room4: ['carpet', { count: 90, radius: 14, seed: 17, step: 1.2 }], room5: ['city', { count: 160, radius: 20, seed: 19 }], room6: ['desert', { count: 200, radius: 30, seed: 23 }],
+      room7: ['wheat', { count: 220, radius: 26, seed: 29 }], room8: ['road', { count: 140, radius: 30, seed: 31 }], room9: ['archive', { count: 150, radius: 22, seed: 37 }],
+      room10: ['moon', { count: 120, radius: 22, seed: 41 }], room11: ['school', { count: 90, radius: 20, seed: 43 }], room12: ['cloud', { count: 120, radius: 20, seed: 47 }],
+      room15: ['city', { count: 120, radius: 24, seed: 53 }], garden: ['garden', { count: 70, radius: 7, seed: 59, step: 0.6 }] };
     if (DETAIL[name]) scatterDetail(this.scene, DETAIL[name][0], DETAIL[name][1]);
+    // Grafik II: Lichtstrahlen je Ort (Szene kann selbst setzen)
+    const SHAFTS = { room1: 0.3, room2: 0.25, room3: 0.55, room5: 0.3, room6: 0.35, room7: 0.5, room10: 0.4, room12: 0.3, room15: 0.55 };
+    if (this.scene.shafts === undefined) this.scene.shafts = SHAFTS[name] || 0;
     // Tiefe 4: Dieses Zimmer verschmilzt vielleicht mit einem anderen
     this.mergeWith = mergePartner(this, name);
     if (this.mergeWith && this.save.envCache) { this.mergeEnv = this.save.envCache[this.mergeWith]; const a = name.replace('room', ''), b = this.mergeWith.replace('room', ''); setTimeout(() => { if (this.sceneName === name) this.hud.toast(this.dialogue.fill(this.dialogue.get('depth.merged'), { a, b }), 4.5); }, 2500); }
@@ -1318,6 +1324,21 @@ export class Game {
     if (env.shadow === undefined) env.shadow = this.scene.shadow ?? { range: 26 };
     if (env.rim === undefined) env.rim = this.scene.rim ?? 0.35;
     this.post.params.aoMul = this.scene.ao ?? 1;
+    // Lichtstrahlen: Wo steht die Sonne auf dem Bild?
+    this.post.shafts = (this.scene.shafts || 0) * (this.save.settings.flashProtect ? 0.6 : 1);
+    this.post.sunUv = null;
+    if (this.post.shafts > 0 && env.sky && env.sky.sunDir) {
+      const s = env.sky.sunDir, c = this.cam.pos, vp = multiply(this._sunVP || (this._sunVP = m4()), this.cam.proj, this.cam.view);
+      const p = [c[0] + s[0] * 500, c[1] + s[1] * 500, c[2] + s[2] * 500];
+      const cw = vp[3] * p[0] + vp[7] * p[1] + vp[11] * p[2] + vp[15];
+      if (cw > 0) {
+        const u = ((vp[0] * p[0] + vp[4] * p[1] + vp[8] * p[2] + vp[12]) / cw) * 0.5 + 0.5;
+        const v = ((vp[1] * p[0] + vp[5] * p[1] + vp[9] * p[2] + vp[13]) / cw) * 0.5 + 0.5;
+        const off = Math.max(Math.abs(u - 0.5), Math.abs(v - 0.5));
+        const fade = Math.max(0, Math.min(1, (1.1 - off) / 0.5));
+        if (fade > 0) this.post.sunUv = [u, v, fade];
+      }
+    }
     if (this.mode === 'play' && !this.scene.noLaws) { this.laws.modifyEnv(env, this.player); this.weather.modifyEnv(env); }
     if (this.scene.roomNo && this.isFaded(this.scene.roomNo) && !this.scene.noFade) this.fadeEnv(env);
     if (this.scene.envOverride) this.scene.envOverride(env);

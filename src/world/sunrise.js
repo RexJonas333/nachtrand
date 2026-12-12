@@ -52,15 +52,36 @@ export function buildSunrise(game) {
   const birds = [];
   for (let i = 0; i < 9; i++) birds.push({ d: scene.add(birdMesh, {}), ph: i * 0.7, r: 20 + i * 3, h: 14 + (i % 3) * 3 });
 
-  scene.env = () => ({
-    fog: { color: [0.98, 0.82, 0.66], near: 30, far: 220 },
-    light: { dir: [-0.15, -0.35, 0.92], color: [1.25, 0.95, 0.7], skyAmb: [0.6, 0.58, 0.62], groundAmb: [0.38, 0.34, 0.26] },
-    sky: { zenith: [0.36, 0.52, 0.82], horizon: [1.0, 0.78, 0.55], nadir: [0.7, 0.6, 0.45], sunDir: [0.15, 0.08, -0.98], sunCol: [1.4, 1.05, 0.7], stars: 0 },
-    points: [],
-  });
+  // Nebelbänke über der Wiese: lösen sich auf, während die Sonne steigt
+  const mists = [];
+  for (let i = 0; i < 7; i++) {
+    const m = scene.add(new Geo().add(BOX, T(0, 0, 0, 0, 0, 0, 40 + rand() * 30, 0.02, 10 + rand() * 8), [1, 0.92, 0.85]), { transparent: true, alpha: 0.2, model: T(0, 0, 0) });
+    mists.push({ m, x: (rand() - 0.5) * 80, z: -15 - i * 14 - rand() * 6, y: 0.4 + rand() * 1.2, ph: rand() * 6 });
+  }
+  // Der Sonnenaufgang läuft: Die Sonne steigt in 50 Sekunden vom Horizont, Rot wird Gold, Nebel geht
+  scene.shafts = 0.7;
+  const L = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k);
+  const sunK = () => Math.min(1, (game.sceneTime || 0) / 50);
+  scene.env = () => {
+    const k = sunK(), e = k * k * (3 - 2 * k);
+    const elev = -0.02 + e * 0.26, sd = [0.15, elev, -0.98], n = Math.hypot(...sd);
+    const sunDir = sd.map((v) => v / n);
+    return {
+      fog: { color: L([0.9, 0.52, 0.42], [0.96, 0.8, 0.64], e), near: 45 + e * 15, far: 230 + e * 60 },
+      light: { dir: [-sunDir[0], -Math.max(sunDir[1], 0.1) - 0.22, -sunDir[2]], color: L([1.3, 0.62, 0.4], [1.45, 1.12, 0.8], e), skyAmb: L([0.3, 0.27, 0.4], [0.46, 0.46, 0.54], e), groundAmb: L([0.2, 0.16, 0.15], [0.3, 0.27, 0.21], e) },
+      sky: { zenith: L([0.16, 0.18, 0.4], [0.36, 0.54, 0.84], e), horizon: L([1.0, 0.46, 0.3], [1.0, 0.8, 0.56], e), nadir: L([0.5, 0.36, 0.32], [0.7, 0.6, 0.45], e), sunDir, sunCol: L([1.6, 0.7, 0.4], [1.5, 1.12, 0.74], e), stars: Math.max(0, 0.4 - e * 1.5) },
+      points: [],
+    };
+  };
 
   let chirp = 3;
   scene.update = (dt, t) => {
+    const fade = 1 - sunK();
+    for (const m of mists) {
+      m.m.alpha = 0.22 * fade * (0.7 + 0.3 * Math.sin(t * 0.2 + m.ph));
+      m.m.visible = m.m.alpha > 0.01;
+      compose(m.m.model, m.x + Math.sin(t * 0.03 + m.ph) * 6, m.y + fade * 0.3, m.z, 0, 0, 0, 1);
+    }
     for (const b of birds) {
       const a = t * 0.12 + b.ph;
       compose(b.d.model, Math.cos(a) * b.r, b.h + Math.sin(t * 0.5 + b.ph) * 1.5, -60 + Math.sin(a) * b.r * 0.5, 0, -a, Math.sin(t * 6 + b.ph) * 0.4);
