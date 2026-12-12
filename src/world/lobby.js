@@ -342,6 +342,12 @@ export function buildLobby(game, opts = {}) {
     for (const y of [0.6, 1.2, 1.8]) g.add(BOX, T(-7.86, y, -6.1, 0, 0, 0, 0.03, 0.04, 1.12), [0.3, 0.2, 0.12]);
     scene.interact({ pos: [-7.6, 1.2, -6.1], r: 0.8, range: 2.6, label: () => game.dialogue.get('garden.door'), use: () => game.enterPlace('garden') });
   }
+  if (!opts.monitor && !game.filmMode && depth >= 6) {
+    // Eine Luke im Boden. Darunter: Tiefschlaf
+    g.add(BOX, T(2.4, 0.01, 2.6, 0, 0, 0, 1.4, 0.02, 1.4), [0.12, 0.08, 0.06]);
+    g.add(BOX, T(2.4, 0.02, 2.6, 0, 0, 0, 1.2, 0.02, 1.2), [0.55, 0.45, 1.0], 1.6);
+    scene.interact({ pos: [2.4, 0.4, 2.6], r: 0.9, range: 2.6, label: () => game.dialogue.fill(game.dialogue.get('deep.hatch'), { best: game.save.deepBest || 0 }), use: () => game.enterDeep() });
+  }
   // Tiefe 3: Etwas ist dir in die Lobby gefolgt. Es steht nur da, wo du nicht hinsiehst.
   let follower = null;
   if (!opts.monitor && !game.filmMode && depth >= 3 && game.save.settings.grusel !== 'sanft' && game.director.mood && game.director.mood.horror) {

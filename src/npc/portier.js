@@ -57,9 +57,15 @@ export function portierLines(game) {
   }
   if ((s.depth || 0) >= 1 && !s.flags.ngGreet) {
     s.flags.ngGreet = true;
-    const key = `depth.portier${Math.min(3, s.depth)}`;
+    const key = `depth.portier${Math.min(7, s.depth)}`;
     if (book.get(key)) return book.get(key);
     return book.get('portier.ngGreet').map((l) => book.fill(l, { run: s.run }));
+  }
+  // Tiefe 5+: Er kennt deine echte Uhrzeit
+  if ((s.depth || 0) >= 5 && Math.random() < 0.5) {
+    const h = Math.floor(s.playTime / 3600), m = Math.floor((s.playTime % 3600) / 60);
+    const d = new Date();
+    return [book.fill(book.pickVariant('depth.fourthWall')[0], { time: `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`, play: h ? `${h} Stunden und ${m} Minuten` : `${m} Minuten` })];
   }
   if (s.carrying) return book.get('portier.carrying');
   if (game.laws.is('nothingStrange')) return book.pickVariant('portier.nervous');

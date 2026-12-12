@@ -2,6 +2,14 @@
 
 Für den Obsidian-Vault (`C:\ClaudeChatProgram\Claude-Gehirn`) gedacht.
 
+## Stand (12.12.2026) – Phase 5 Traumtiefe 4 bis 7 (Version 1.6.0)
+- Tiefe 4: Zimmer verschmelzen (die Stimmung eines zweiten Zimmers fließt von einer Seite herein, mit Hinweis). Die Lobby steht auf dem Kopf, Steuerung passend gedreht. Gäste erinnern sich an dich. Drei Gesetze pro Nacht. Im Wintergarten die Tür „51“: Zimmer 15 „Rückwärts“ (`rooms/room15.js`): Straße, auf der alles rückwärts läuft (Uhr, Vase aus Scherben, Regen steigt, Regenschirmfrau geht rückwärts, Fußspuren zeigen, wohin du gleich gehst, der Tag läuft vom Abend zum Morgen).
+- Tiefe 5, die vierte Wand: Der Portier kennt deine echte Uhrzeit und Spielzeit. Zimmer 13 ist bei jedem Besuch etwas anders. Das Pausenmenü verrutscht und zeigt deine Uhrzeit.
+- Tiefe 6, Tiefschlaf (`rooms/deep.js`): Luke in der Lobby. Endlose Ebenen aus Böden, Bausteinen, riesigen Fundstücken, geliehenen Zimmerstimmungen und zwei Zufallsgesetzen. Leuchtende Tür nach unten, tiefste Ebene wird gespeichert.
+- Tiefe 7, Ende „Wach“: dritter Lichtpunkt in Zimmer 13. Mit allen 18 Tiefen-Stücken: Kinderzimmer, Abschiedsabspann aller Figuren, am Ende deine echte Uhrzeit. Danach neuer Titelbildtext.
+- 9 neue Tiefen-Stücke (t4 bis t6, t6 auf Tiefschlaf-Ebene 5, 10, 15) und 6 neue Lore-Teile mit der Auflösung der Geschichte.
+- Test-Bot `tools/bots/tiefe2.py`. Testnetz prüft mit `NR_DEPTH=6` auch die Mutationen.
+
 ## Stand (12.12.2026) – Phase 4 Traumtiefe 1 bis 3 (Version 1.5.0)
 - `src/systems/depth.js`: Traumtiefe statt Durchgangsnummer. „Weiterträumen“ senkt die Tiefe um eins (bis 3). Im Pausenmenü lässt sich jede erreichte Tiefe wählen. Grusel wird mit jeder Tiefe stärker, Idylle schöner.
 - Tiefe 1: Ziffern neu verteilt, zwei Gesetze pro Nacht, eigene Begrüßung, Messingschild „TIEFE n“ unter der Uhr.

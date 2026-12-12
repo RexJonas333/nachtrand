@@ -573,6 +573,150 @@
     1
    ],
    "loreId": null
+  },
+  {
+   "id": "t4a",
+   "room": 15,
+   "kind": "depth",
+   "depth": 4,
+   "slot": "r15_bank",
+   "name": "Uhr, die rückwärts schlägt",
+   "line": "Sie schlägt dreizehn. Dann zwölf. Dann wieder dreizehn.",
+   "model": "hourglass",
+   "tint": [
+    0.8,
+    0.7,
+    1.1
+   ],
+   "loreId": "d_a"
+  },
+  {
+   "id": "t4b",
+   "room": 3,
+   "kind": "depth",
+   "depth": 4,
+   "slot": "r3_feder",
+   "name": "Stufe nach unten",
+   "line": "Wer auf sie tritt, ist eine Stufe tiefer, als er dachte.",
+   "model": "carvedStep",
+   "tint": [
+    0.5,
+    0.4,
+    0.6
+   ],
+   "loreId": null
+  },
+  {
+   "id": "t4c",
+   "room": 6,
+   "kind": "depth",
+   "depth": 4,
+   "slot": "r6_minute",
+   "name": "Minute ohne Uhr",
+   "line": "Sie fehlt seitdem jeden Tag. Niemand merkt es.",
+   "model": "gearHeart",
+   "tint": [
+    0.6,
+    0.6,
+    0.7
+   ],
+   "loreId": "d_b"
+  },
+  {
+   "id": "t5a",
+   "room": 9,
+   "kind": "depth",
+   "depth": 5,
+   "slot": "r9_flügel",
+   "name": "Seite mit deiner echten Uhrzeit",
+   "line": "Wer das liest, ist wach genug, um es zu lesen.",
+   "model": "newspaper",
+   "tint": [
+    1.1,
+    0.9,
+    0.7
+   ],
+   "loreId": "d_c"
+  },
+  {
+   "id": "t5b",
+   "room": 0,
+   "kind": "depth",
+   "depth": 5,
+   "slot": "h_decke",
+   "name": "Spielstand, ausgedruckt",
+   "line": "Ganz unten steht: Er weiß es.",
+   "model": "letter",
+   "tint": [
+    0.8,
+    0.9,
+    1.1
+   ],
+   "loreId": "d_d"
+  },
+  {
+   "id": "t5c",
+   "room": 11,
+   "kind": "depth",
+   "depth": 5,
+   "slot": "r11_entschuldigung",
+   "name": "Entschuldigung, unterschrieben",
+   "line": "„Ich war nicht da. Ich habe geträumt.“",
+   "model": "report",
+   "tint": [
+    0.9,
+    0.6,
+    0.6
+   ],
+   "loreId": null
+  },
+  {
+   "id": "t6a",
+   "room": 16,
+   "kind": "depth",
+   "depth": 6,
+   "slot": "deep5",
+   "name": "Kiesel aus Ebene 5",
+   "line": "Er ist warm, als hätte ihn jemand lange gehalten.",
+   "model": "moonStone",
+   "tint": [
+    0.9,
+    0.8,
+    1.2
+   ],
+   "loreId": "d_e"
+  },
+  {
+   "id": "t6b",
+   "room": 16,
+   "kind": "depth",
+   "depth": 6,
+   "slot": "deep10",
+   "name": "Kiesel aus Ebene 10",
+   "line": "Er ist schwerer, als er aussieht.",
+   "model": "moonStone",
+   "tint": [
+    0.6,
+    0.7,
+    1.2
+   ],
+   "loreId": null
+  },
+  {
+   "id": "t6c",
+   "room": 16,
+   "kind": "depth",
+   "depth": 6,
+   "slot": "deep15",
+   "name": "Kiesel aus Ebene 15",
+   "line": "Er leuchtet wie ein Fenster am Morgen.",
+   "model": "moonStone",
+   "tint": [
+    1.3,
+    1.1,
+    0.7
+   ],
+   "loreId": "d_f"
   }
  ],
  "merchant": []

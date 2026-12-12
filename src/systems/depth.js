@@ -5,8 +5,8 @@ import { Geo, BOX, cyl, sphere, torus } from '../core/geometry.js';
 import { T, compose } from '../core/math.js';
 import { mulberry32 } from '../core/rng.js';
 
-export const MAX_DEPTH_NOW = 3;
-export const DEPTH_COLORS = [[1, 0.85, 0.6], [0.75, 0.8, 1], [0.85, 0.6, 1], [0.6, 1, 0.85]];
+export const MAX_DEPTH_NOW = 7;
+export const DEPTH_COLORS = [[1, 0.85, 0.6], [0.75, 0.8, 1], [0.85, 0.6, 1], [0.6, 1, 0.85], [1, 0.6, 0.6], [0.9, 0.9, 0.9], [0.5, 0.5, 1], [1, 1, 1]];
 
 export function depthOf(save) {
   if (save.depth === undefined) save.depth = Math.max(0, Math.min(MAX_DEPTH_NOW, (save.run || 1) - 1));
@@ -77,7 +77,7 @@ export function applyMutations(game, scene) {
     if (y === null) continue;
     const k = Math.floor(rand() * PROPS.length);
     scene.add(PROPS[k](), { model: T(x, y, z, 0, rand() * 6, (rand() - 0.5) * 0.25) });
-    const rad = [0.8, 0.2, 0.35, 0][k];
+    const rad = [0.8, 0.2, 0.45, 0][k];
     if (rad) scene.cyl(x, z, rad, y, y + [1.0, 1.8, 2.0, 0][k]);
     props.push([x, y, z]);
   }
@@ -113,4 +113,42 @@ export function lieLabel(game, label, key) {
 export function lieLine(game, line) {
   if (depthOf(game.save) < 3 || game.save.settings.grusel === 'sanft') return line;
   return Math.random() < 0.12 ? game.dialogue.pickVariant('depth.lies') : line;
+}
+
+// ---------- Tiefe 4: Zimmer verschmelzen ----------
+// Jedes besuchte Zimmer hinterlässt seine Stimmung (Himmel, Nebel, Licht). Ab Tiefe 4 trägt ein Zimmer
+// auf der einen Hälfte seine eigene Stimmung, auf der anderen die eines anderen Zimmers.
+export function rememberEnv(game, name, env) {
+  if (!/^room([1-9]|1[0-2])$/.test(name) || !env) return;
+  const S = game.save;
+  S.envCache = S.envCache || {};
+  if (S.envCache[name]) return;
+  S.envCache[name] = { fog: env.fog, light: env.light, sky: env.sky };
+}
+export function mergePartner(game, name) {
+  const S = game.save;
+  if ((S.depth || 0) < 4 || !/^room([1-9]|1[0-2])$/.test(name) || !S.envCache) return null;
+  const others = Object.keys(S.envCache).filter((k) => k !== name);
+  if (!others.length) return null;
+  let h = 0; for (const c of name + S.nights) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  if (h % 3 === 0) return null;   // nicht jedes Zimmer verschmilzt
+  return others[h % others.length];
+}
+const mix = (a, b, k) => (Array.isArray(a) ? a.map((v, i) => v + ((b && b[i] !== undefined ? b[i] : v) - v) * k) : typeof a === 'number' && typeof b === 'number' ? a + (b - a) * k : a);
+export function mergeEnv(env, other, k) {
+  if (!other || k <= 0) return env;
+  const out = { ...env };
+  for (const part of ['fog', 'light', 'sky']) {
+    if (!env[part] || !other[part]) continue;
+    const o = { ...env[part] };
+    for (const key of Object.keys(o)) if (other[part][key] !== undefined) o[key] = mix(o[key], other[part][key], k);
+    out[part] = o;
+  }
+  return out;
+}
+
+// ---------- Tiefe 5: Die vierte Wand ----------
+export function realTimeText() {
+  const d = new Date();
+  return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
 }

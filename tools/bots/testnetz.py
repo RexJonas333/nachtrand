@@ -41,6 +41,10 @@ def open_game(p):
         __nr.laws.set(null); __nr.debugAct2();
         __nr.save.flags.act3 = true; __nr.persist();
     }""")
+    depth = int(os.environ.get("NR_DEPTH", "0"))
+    if depth:
+        # Traumtiefe: Mutationen (Möbel, Schwerkraft-Inseln) mitprüfen
+        pg.evaluate(f"__nr.save.depth={depth}; __nr.save.maxDepth=Math.max(__nr.save.maxDepth||0,{depth}); __nr.save.deepLevel=5; __nr.persist()")
     return b, pg, errs
 
 
@@ -75,6 +79,7 @@ def main():
                 t0 = time.time()
                 res = check_room(pg, r)
                 rc = res["reach"]
+                if os.environ.get("NR_DEPTH"): res["name"] = f"{res['name']}@T{os.environ['NR_DEPTH']}"
                 print(f"{r:7s} Aufwachen: {len(res['wake'])}  Knoten: {rc.get('nodes')}{'+' if rc.get('capped') else ''}"
                       f"  Start->Tür: {rc.get('spawnCanReachGoal')}  Sackgassen-Punkte: {rc.get('traps')}"
                       f"  ohne Kollision: {len(res['ghosts'])}  ({time.time()-t0:.1f}s)")

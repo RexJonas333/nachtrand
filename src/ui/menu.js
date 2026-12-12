@@ -22,9 +22,9 @@ export class Menus {
     this.title.innerHTML = `
       <div class="title-inner">
         <h1>NACHTRAND</h1>
-        <p class="tag">Ein Hotel am Rand der Nacht</p>
+        <p class="tag">${this.game.save && this.game.save.flags && this.game.save.flags.awake ? 'Ein Hotel am Rand des Morgens' : 'Ein Hotel am Rand der Nacht'}</p>
         <div class="buttons">
-          ${hasSave ? '<button data-a="continue" class="primary">Weiter träumen</button>' : ''}
+          ${hasSave ? `<button data-a="continue" class="primary">${this.game.save && this.game.save.flags && this.game.save.flags.awake ? 'Noch einmal einschlafen' : 'Weiter träumen'}</button>` : ''}
           <button data-a="new" class="${hasSave ? '' : 'primary'}">${hasSave ? 'Neu einchecken' : 'Einchecken'}</button>
         </div>
         <p class="confirm hidden">Der alte Traum wird vergessen. Sicher?
@@ -82,8 +82,8 @@ export class Menus {
     const g = this.game;
     this.pause.innerHTML = `
       <div class="pause-inner">
-        <h2>Pause</h2>
-        <p class="sub">Die Uhr steht auf ${g.clockText()}. Sie stand schon vorher.</p>
+        <h2>${(g.save.depth || 0) >= 5 ? ['Pause', 'Pause?', 'Wach?', 'Bleib', 'Nicht jetzt'][Math.floor(Math.random() * 5)] : 'Pause'}</h2>
+        <p class="sub">${(g.save.depth || 0) >= 5 ? `Bei dir ist es ${new Date().getHours()}:${String(new Date().getMinutes()).padStart(2, '0')}. Hier steht die Uhr auf ${g.clockText()}.` : `Die Uhr steht auf ${g.clockText()}. Sie stand schon vorher.`}</p>
         <div class="settings"></div>
         <div class="buttons">
           <button data-a="resume" class="primary">Weiter</button>
@@ -92,6 +92,9 @@ export class Menus {
         </div>
       </div>`;
     buildSettings(this.pause.querySelector('.settings'), g.save.settings, () => g.applySettings(true));
+    // Tiefe 5+: Das Menü verrutscht
+    const inner = this.pause.querySelector('.pause-inner');
+    if (inner) inner.style.transform = (g.save.depth || 0) >= 5 ? `rotate(${(Math.random() - 0.5) * 3}deg) translate(${(Math.random() - 0.5) * 30}px, ${(Math.random() - 0.5) * 20}px)` : '';
     // Traumtiefe wählen (nur erreichte Stufen), gilt ab der nächsten Nacht
     if ((g.save.maxDepth || 0) >= 1) {
       const lab = document.createElement('label');

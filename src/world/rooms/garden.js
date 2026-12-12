@@ -81,6 +81,14 @@ export function buildGarden(game) {
     scene.add(new Geo().add(QUAD, T(0, 2.0, -D + 0.17, 0, 0, 0, 0.26, 0.26, 1), [1, 1, 1]), { tex: p14, unlit: true });
     scene.interact({ pos: [0, 1.25, -D + 0.4], r: 0.8, range: 2.6, label: 'E – Zimmer 14', use: () => game.enterRoom(14) });
   }
+  // Ab Tiefe 4: Tür 15 in der linken Glaswand
+  if ((S.depth || 0) >= 4) {
+    g.add(BOX, T(-W + 0.08, 1.15, -3.5, 0, 0, 0, 0.1, 2.4, 1.3), [0.75, 0.6, 0.45]);
+    g.add(BOX, T(-W + 0.14, 1.1, -3.5, 0, 0, 0, 0.04, 2.15, 1.0), [0.95, 0.75, 0.55], 0.4);
+    const p15 = scene.tex(drawSign(['51'], { w: 128, h: 128, bg: '#f4ead8', border: '#b08a5a', sizes: [72], color: '#3a2412' }));
+    scene.add(new Geo().add(QUAD, T(-W + 0.17, 2.0, -3.5, 0, Math.PI / 2, 0, 0.26, 0.26, 1), [1, 1, 1]), { tex: p15, unlit: true });
+    scene.interact({ pos: [-W + 0.4, 1.25, -3.5], r: 0.8, range: 2.6, label: 'E – Zimmer 15', use: () => game.enterRoom(15) });
+  }
   scene.add(g, {});
 
   // Tiefen-Stück: auf der Bank

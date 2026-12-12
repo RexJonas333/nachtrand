@@ -83,6 +83,18 @@
    "digit": null,
    "available": false,
    "music": "room13"
+  },
+  "15": {
+   "name": "Rückwärts",
+   "digit": null,
+   "available": false,
+   "music": "room4"
+  },
+  "16": {
+   "name": "Tiefschlaf",
+   "digit": null,
+   "available": false,
+   "music": "room1"
   }
  },
  "lockedDoorLines": [

@@ -62,7 +62,12 @@ export function computeNight(save, roomsData, lawsData, buildable, doorSlots = 3
     const p2 = pool.filter((l) => l.id !== law.id && l.id !== 'nothingStrange');
     law2 = p2[Math.floor(rand() * p2.length)];
   }
-  const laws = law2 ? [law, law2] : [law];
+  let law3 = null;
+  if (law2 && depth >= 4) {
+    const p3 = pool.filter((l) => l.id !== law.id && l.id !== law2.id && l.id !== 'nothingStrange');
+    law3 = p3[Math.floor(rand() * p3.length)];
+  }
+  const laws = [law, law2, law3].filter(Boolean);
   // Traumwetter und der wandernde Händler
   const weatherChance = extras.weatherChance ?? 0.15;
   const wr = rand(), wt = rand();

@@ -155,6 +155,13 @@ export function buildRoom13(game) {
     g.add(cyl(12, 0.07, 0.055, 0.12), T(-W + 0.14, 1.0, 0.25), [0.7, 0.42, 0.3]);
     for (let i = 0; i < 7; i++) { const a = i * 0.9; g.add(sphere(8, 5), T(-W + 0.14 + Math.cos(a) * 0.05, 1.2 + (i % 3) * 0.04, 0.25 + Math.sin(a) * 0.05, a, a, 0.4, 0.06, 0.015, 0.035), [0.25, 0.55, 0.3]); }
   }
+  if ((S.depth || 0) >= 5 && !morning) {
+    const v = ((S.stats.visits && S.stats.visits[13]) || S.nights || 0) % 4;
+    if (v === 0) { g.add(BOX, T(-0.9, 0.04, 0.6, 0, 0.4, 0, 0.42, 0.06, 0.42), [0.85, 0.75, 0.55]); g.add(BOX, T(-0.9, 0.08, 0.6, 0, 0.4, 0, 0.36, 0.01, 0.36), [0.75, 0.25, 0.2]); }
+    if (v === 1) for (let i = 0; i < 5; i++) g.add(BOX, T(W - 0.5, 0.62 + i * 0.05, 0.9, 0, i * 0.3, 0, 0.22, 0.045, 0.3), [0.3 + i * 0.1, 0.3, 0.5 - i * 0.05]);
+    if (v === 2) g.add(BOX, T(-W + 0.1, 1.55, -0.05, 0, 0, 0, 0.05, 1.15, 1.2), [0.3, 0.36, 0.48]);
+    if (v === 3) { g.add(BOX, T(0.9, 0.45, 0.9, 0, Math.PI * 0.8, 0, 0.45, 0.05, 0.45), [0.2, 0.2, 0.22]); g.add(BOX, T(0.95, 0.8, 1.1, 0, Math.PI * 0.8, 0, 0.45, 0.6, 0.05), [0.2, 0.2, 0.22]); }
+  }
   scene.add(g, {});
 
   // ---------- Bildschirm: die Lobby, live ----------
@@ -213,6 +220,18 @@ export function buildRoom13(game) {
     },
   });
   scene.interact({ pos: A, r: 0.3, range: 3.4, label: () => game.dialogue.get('room13.endA'), enabled: () => touched, use: () => game.endingA() });
+  // Tiefe 7: ein dritter Lichtpunkt, weiß, über den beiden. Er öffnet sich nur mit allen Tiefen-Stücken.
+  const C = [0.02, 1.9, -0.75];
+  const deep7 = (S.depth || 0) >= 7 && !morning;
+  const orbC = orb([1, 1, 1]);
+  scene.interact({
+    pos: C, r: 0.3, range: 3.6, enabled: () => touched && deep7,
+    label: () => game.depthPiecesFound() >= game.depthPiecesTotal() ? game.dialogue.get('awake.orb') : game.dialogue.get('awake.notYet'),
+    use: () => {
+      if (game.depthPiecesFound() >= game.depthPiecesTotal()) game.endingAwake();
+      else game.hud.toast(game.dialogue.fill(game.dialogue.get('awake.missing'), { n: game.depthPiecesFound(), total: game.depthPiecesTotal() }), 5);
+    },
+  });
   scene.interact({
     pos: B, r: 0.3, range: 3.4, label: () => game.dialogue.get('room13.endB'),
     enabled: () => touched && !shatter && reform <= 0,
@@ -304,6 +323,8 @@ export function buildRoom13(game) {
       phoneT = phone.visible ? 4 : 30 + Math.random() * 20;
       if (phone.visible) { game.sfx.tone(880, 0.25, 0.015, 'sine', 0.2); game.toastOnce('r13phone', game.dialogue.get('room13.phone')); }
     }
+    orbC.visible = touched && deep7;
+    if (orbC.visible) compose(orbC.model, C[0], C[1] + Math.sin(t * 0.9) * 0.04, C[2], 0, 0, 0, game.depthPiecesFound() >= game.depthPiecesTotal() ? 1.3 : 0.6);
     for (const [o, h, p] of [[orbA, haloA, A], [orbB, haloB, B]]) {
       const show = touched && !(o === orbB && (shatter || reform > 0));
       o.visible = h.visible = show;

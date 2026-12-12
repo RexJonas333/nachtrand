@@ -24,6 +24,8 @@ const MOODS = {
   room0: { tint: [1.04, 1.0, 1.06], sat: 1.05, contrast: 1.0, shimmer: 0.25, linger: true },
   garden: { tint: [1.0, 1.04, 1.02], sat: 1.12, contrast: 1.02, shimmer: 0.2, linger: true },
   room14: { tint: [0.97, 0.98, 1.03], sat: 0.6, contrast: 1.06, drone: 0.25, shimmer: 0.15, horror: true },
+  room15: { tint: [1.06, 0.98, 0.94], sat: 1.1, contrast: 1.02, shimmer: 0.3, dream: 0.06, linger: true },
+  deep: { tint: [0.98, 0.96, 1.05], sat: 1.05, contrast: 1.08, drone: 0.2, shimmer: 0.25, dream: 0.05 },
   sunrise: { tint: [1.08, 1.0, 0.9], sat: 1.1, contrast: 1.0, shimmer: 0.2 },
 };
 const NEUTRAL = { tint: [1, 1, 1], sat: 1, contrast: 1 };

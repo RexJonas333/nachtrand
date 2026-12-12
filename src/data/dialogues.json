@@ -732,7 +732,7 @@
     "curioHint": "Eine Kuriosität. In der Lobby an der Vitrine kannst du sie in die Hand nehmen.",
     "memoryHint": "Ein Erinnerungsstück. {n} von 13. Es hängt jetzt am Schlüsselbrett hinter dem Tresen.",
     "firstHint": "Alles, was du findest, steht ab jetzt sichtbar in der Lobby.",
-    "depthHint": "Ein Tiefen-Stück. Es gibt sie nur auf tieferen Ebenen des Traums. {n} gefunden.",
+    "depthHint": "Ein Tiefen-Stück. Es gibt sie nur auf tieferen Ebenen des Traums. {n} von {total} gefunden. Mit allen öffnet sich in Tiefe 7 ein drittes Licht.",
     "board": "Das Schlüsselbrett. {n} von 13 Haken tragen eine Erinnerung.",
     "vitrineEmpty": "Die Vitrine wartet. Kuriositäten, die du findest, kannst du hier in die Hand nehmen.",
     "inHand": "In der Hand: {name}"
@@ -784,17 +784,55 @@
     "lies": ["Du solltest nicht hier sein.", "Das habe ich nie gesagt.", "Wach auf.", "Wer liest das gerade?", "Ich sehe dich auch."],
     "menu": "Traumtiefe",
     "chosen": "Die gewählte Traumtiefe gilt ab dem nächsten Aufwachen.",
+    "merged": "Zimmer {a} ist heute halb Zimmer {b}.",
+    "remember": ["Du warst schon einmal hier. Ich erinnere mich an dich.", "Wir kennen uns. Tiefe {n}, nicht wahr?", "Letztes Mal hast du etwas anderes gesagt.", "Ich habe auf dich gewartet. Wieder."],
+    "fourthWall": ["Bei Ihnen ist es {time}. Sie sind seit {play} hier.", "Es ist {time}, dort, wo Ihr Körper sitzt. Haben Sie etwas getrunken?", "{play}. So lange träumen Sie schon mit uns.", "Ihre Uhr sagt {time}. Unsere sagt, was sie will."],
+    "start4": "Traumtiefe 4. Die Zimmer haben angefangen, ineinander zu wachsen. Die Lobby steht auf dem Kopf. Im Wintergarten gibt es eine Tür mit einer verdrehten Zahl.",
+    "start5": "Traumtiefe 5. Das Hotel weiß jetzt, wie spät es bei dir ist.",
+    "start6": "Traumtiefe 6. In der Lobby ist eine Luke im Boden. Darunter hört der Traum nicht mehr auf.",
+    "start7": "Traumtiefe 7. Tiefer geht es nicht. In Zimmer 13 wartet ein dritter Lichtpunkt.",
     "portier1": ["Willkommen zurück. Die Ziffern sind wieder ausgezogen. Diesmal in andere Zimmer."],
     "portier2": ["Haben Sie es bemerkt? Das Haus ist gewachsen. Links, hinter dem Glas. Ich war noch nicht drin. Ich darf hier nicht weg."],
-    "portier3": ["Wenn Sie heute etwas lesen, das ich nicht gesagt habe, dann habe ich es nicht gesagt.", "Und wenn Sie sich umdrehen und niemand da ist: gut."]
+    "portier3": ["Wenn Sie heute etwas lesen, das ich nicht gesagt habe, dann habe ich es nicht gesagt.", "Und wenn Sie sich umdrehen und niemand da ist: gut."],
+    "portier4": ["Sie sind spät. Oder früh. Die Zimmer haben heute Nacht beschlossen, sich zu teilen.", "Halten Sie sich an der Decke fest, falls Ihnen schwindelig wird. Sie ist jetzt unten."],
+    "portier5": ["Ich muss Ihnen etwas gestehen. Ich weiß, wie spät es bei Ihnen ist.", "Nicht hier. Dort, wo Sie sitzen."],
+    "portier6": ["Unter dem Teppich ist eine Luke. Ich habe sie nie geöffnet.", "Wer hinuntergeht, kommt immer wieder herauf. Nur nicht immer derselbe."],
+    "portier7": ["Tiefer geht es nicht. Ich habe es nachgemessen.", "Im Zimmer 13 brennt ein drittes Licht. Ich glaube, es ist für Sie."]
   },
   "garden": {
     "door": "E – Wintergarten",
     "back": "E – zurück in die Lobby",
     "enter": "Ein Glashaus voller Regen. Es war immer schon da. Du hast es nur nie gesehen."
   },
+  "room15": {
+    "enter": "Hier läuft alles rückwärts. Die Spuren auf dem Boden zeigen, wohin du gleich gehen wirst."
+  },
   "room14": {
     "enter": "Ein weißer Raum. Dinge stehen nur dort, wohin du schaust.",
     "ghost": "Jemand ist an dir vorbeigegangen. Er ging wie du."
+  },
+  "deep": {
+    "hatch": "E – hinunter in den Tiefschlaf (tiefste Ebene bisher: {best})",
+    "down": "E – weiter hinunter, Ebene {n}",
+    "enter": "Tiefschlaf, Ebene {n}. Tiefste Ebene bisher: {best}. Boden aus {style}."
+  },
+  "awake": {
+    "orb": "E – wach werden",
+    "notYet": "E – noch nicht",
+    "missing": "Noch nicht. {n} von {total} Tiefen-Stücken. Der Rest liegt tiefer im Traum.",
+    "now": "Es ist {time}. Du bist wach.",
+    "last": "Danke, dass du hier geträumt hast. Mach das Licht aus. Oder geh raus.",
+    "credits": [["WACH", "title"], ["Alle, die im Hotel gewohnt haben, sagen gute Nacht", "sub"], ["", ""],
+      ["Der Portier", "head"], ["„Ich bleibe, bis du schläfst. Jetzt darf ich gehen.“", ""],
+      ["Die Regenschirmfrau", "head"], ["„Es hat aufgehört zu regnen. Schon lange.“", ""],
+      ["Der Angler", "head"], ["„Ich habe nie etwas gefangen. Ich wollte nur am Wasser sitzen.“", ""],
+      ["Der Laternenanzünder", "head"], ["„Alle Laternen brennen. Du kannst sie ausmachen.“", ""],
+      ["Der Archivar", "head"], ["„Ich trage deinen Namen ein. Unter: Angekommen.“", ""],
+      ["Der Fischgast", "head"], ["„Die Blumen schlafen jetzt auch.“", ""],
+      ["Der Kreidelehrer", "head"], ["„Keine Prüfung mehr. Du warst da. Das reicht.“", ""],
+      ["Die Schnecke", "head"], ["„Langsam ist auch eine Richtung.“", ""],
+      ["Die Grauen", "head"], ["„Wir haben unsere Namen wieder.“", ""],
+      ["Der Wartende", "head"], ["„Ich wollte dir nie etwas tun. Ich wollte nur nicht allein sein.“", ""],
+      ["", ""], ["Und du", "head"], ["„Gute Nacht. Und guten Morgen.“", ""], ["", ""], ["NACHTRAND", "title"]]
   }
 }

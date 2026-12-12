@@ -124,6 +124,36 @@
    "id": "r13",
    "room": 13,
    "text": "Er hat sie gegossen. Manchmal."
+  },
+  {
+   "id": "d_a",
+   "room": 0,
+   "text": "Niemand hat das Hotel gebaut. Es ist gewachsen, jede Nacht ein Zimmer, aus Dingen, die jemand nicht loslassen konnte."
+  },
+  {
+   "id": "d_b",
+   "room": 0,
+   "text": "Der Portier war nie angestellt. Er ist die Stimme, die einem Kind einmal gesagt hat: Ich bleibe, bis du schläfst."
+  },
+  {
+   "id": "d_c",
+   "room": 0,
+   "text": "Die Ziffern fliehen nicht. Sie werden jede Nacht zurückgegeben, damit morgen wieder etwas fehlt."
+  },
+  {
+   "id": "d_d",
+   "room": 0,
+   "text": "Du bist nicht die Person am Schreibtisch. Du bist der Teil von ihr, der noch nicht aufwachen will."
+  },
+  {
+   "id": "d_e",
+   "room": 0,
+   "text": "Wer ganz unten ankommt, findet kein Zimmer mehr. Nur einen Morgen, der wartet."
+  },
+  {
+   "id": "d_f",
+   "room": 0,
+   "text": "Die Regenschirmfrau hält den Schirm nicht gegen den Regen. Sie hält ihn, damit du nicht siehst, dass es aufgehört hat."
   }
  ]
 }
