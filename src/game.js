@@ -40,6 +40,7 @@ import { buildRoom10 } from './world/rooms/room10.js';
 import { buildRoom11 } from './world/rooms/room11.js';
 import { buildRoom12 } from './world/rooms/room12.js';
 import { buildRoom13 } from './world/rooms/room13.js';
+import { buildRoom00 } from './world/rooms/room00.js';
 import { buildSunrise } from './world/sunrise.js';
 import { Weather } from './systems/weather.js';
 import { setDigitLabel } from './world/roomKit.js';
@@ -47,12 +48,13 @@ import { mulberry32 } from './core/rng.js';
 import { takeFromClock } from './systems/clock.js';
 import { Director } from './systems/director.js';
 import { CheckoutFilm } from './systems/checkoutFilm.js';
-import { buildHeldGeo, buildHandGeo } from './world/heldItem.js';
+import { buildFindGeo } from './world/findModels.js';
+import { buildHeldGeo, buildHandGeo, HELD_ITEMS } from './world/heldItem.js';
 
 const SCENES = {
   lobby: buildLobby, room1: buildRoom01, room2: buildRoom02, room3: buildRoom03, room4: buildRoom04, room5: buildRoom05,
   room6: buildRoom06, room7: buildRoom07, room8: buildRoom08, room9: buildRoom09,
-  room10: buildRoom10, room11: buildRoom11, room12: buildRoom12, room13: buildRoom13, sunrise: buildSunrise,
+  room10: buildRoom10, room11: buildRoom11, room12: buildRoom12, room13: buildRoom13, room0: buildRoom00, sunrise: buildSunrise,
 };
 const BUILDABLE = new Set([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
 const FALLUP = { maxAir: 7 };
@@ -94,6 +96,7 @@ export class Game {
     this.hadSave = !!this.save;
     if (!this.save) this.save = defaultSave();
     checkCheckout(this.save);
+    this.migrateFinds();
     this.refreshNight();
     startHeartbeat(() => (!this.noHeartbeat && (this.mode === 'play' || this.hadSave) ? this.save : null), (s) => writeSave(s));
 
@@ -234,6 +237,17 @@ export class Game {
     this.menus.showTitle(true, () => this.continueGame(), () => this.newGame());
   }
 
+  setHeldItem(id) {
+    this.save.heldItem = id;
+    this.buildHeld();
+    this.persist();
+    this.sfx.pickup();
+    const it = this.items.get(id);
+    const name = it ? it.name : (HELD_ITEMS.find((h) => h.id === id) || {}).name;
+    this.hud.toast(this.dialogue.fill(this.dialogue.get('finds.inHand'), { name: name || id }), 3.5);
+    if (this.findEffect('radio') && this.sceneName === 'lobby') this.music.play('sunrise');
+  }
+
   buildHeld() {
     if (this.heldMesh) this.renderer.disposeMesh(this.heldMesh);
     this.heldMesh = this.renderer.mesh(buildHeldGeo(this.save.heldItem || 'laterne'));
@@ -253,7 +267,7 @@ export class Game {
     this.player.frozen = !!this.scene.frozen || (this.film && this.film.active && this.film.step !== 'leave');
     this.laws.onScene(this.scene);
     if (this.mode === 'play' && this.scene.onShow) setTimeout(() => this.scene.onShow && this.scene.onShow(), 1500);
-    if (this.mode === 'play') this.music.play(this.scene.music);
+    if (this.mode === 'play') this.music.play(name === 'lobby' && this.findEffect('radio') ? 'sunrise' : this.scene.music);
   }
 
   // ---------- Akt II: Verblassen, Rückgabe, Fliehen ----------
@@ -313,7 +327,7 @@ export class Game {
   clockText() { return formatClock(this.clockMinutes()); }
   nightRand() { return nightRandom(this.save); }
   roomAvailable(i) { return roomAvailable(this.save, this.roomsData, i); }
-  uiBlocking() { return this.mode !== 'play' || this.dlg.active || this.notebook.active || this.hotel.active || this.menus.pauseOpen || this.transition.busy || !!this.rewinding || !!this.cutscene; }
+  uiBlocking() { return this.mode !== 'play' || !!this.inspect || this.dlg.active || this.notebook.active || this.hotel.active || this.menus.pauseOpen || this.transition.busy || !!this.rewinding || !!this.cutscene; }
 
   // ---------- Zurückspulen ----------
   recordRewind(dt) {
@@ -507,12 +521,96 @@ export class Game {
   }
 
   collectItem(id) {
+    if (!this.items.get(id)) {
+      // Alte Belohnungen (vor den neuen Fundstücken) werden zu Schlafsand
+      if (this.save.items[id]) return;
+      this.save.items[id] = Date.now();
+      this.collectSand(10);
+      this.hud.toast(this.dialogue.get('finds.reward'), 3.2);
+      this.persist();
+      return;
+    }
     const it = this.items.collect(this.save, id);
     if (!it) return;
     this.persist();
     this.sfx.pickup();
-    this.hud.toast(`Gefunden: ${it.name}`, 3.2);
-    this.toastOnce('notebookHint', 'Tab öffnet das Notizbuch.');
+    this.openInspect(it, true);
+  }
+
+  // Alte Spielstände: Die 150 alten Fundstücke werden zu Schlafsand (3 pro Stück)
+  migrateFinds() {
+    const S = this.save;
+    if (S.findsVersion === 2) return;
+    const old = Object.keys(S.items || {}).filter((id) => !this.items.get(id));
+    if (old.length) { S.sand += old.length * 3; S.migratedFinds = old.length; }
+    if (S.items.r13_pflanze) S.items.m13 = S.items.r13_pflanze;
+    S.findsVersion = 2;
+  }
+
+  // ---------- Fundstück betrachten ----------
+  openInspect(it, fresh = false) {
+    if (this.inspect) this.closeInspect();
+    this.findMeshes = this.findMeshes || {};
+    const mesh = this.findMeshes[it.model] || (this.findMeshes[it.model] = this.renderer.mesh(buildFindGeo(it.model)));
+    this.inspect = { it, mesh, draw: { mesh, model: m4(), visible: true }, yaw: 0.6, pitch: 0.35, t: 0 };
+    const kinds = { memory: 'Erinnerungsstück', gift: 'Geschenk', curio: 'Kuriosität' };
+    const el = document.getElementById('inspect') || Object.assign(document.createElement('div'), { id: 'inspect' });
+    document.body.appendChild(el);
+    const extra = it.kind === 'gift' ? this.dialogue.get('finds.giftHint')
+      : it.kind === 'curio' ? this.dialogue.get('finds.curioHint')
+      : this.dialogue.fill(this.dialogue.get('finds.memoryHint'), { n: this.items.ofKind('memory').filter((m) => this.save.items[m.id]).length });
+    const esc = (t) => String(t).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+    el.innerHTML = `<div class="card"><p class="kind ${it.kind}">${fresh ? 'Gefunden · ' : ''}${kinds[it.kind]}</p><h2>${esc(it.name)}</h2><p class="line">${esc(it.line)}</p><p class="extra">${esc(extra)}</p><p class="keys">Maus bewegen: drehen · E oder Esc: weglegen</p></div>`;
+    el.classList.remove('hidden');
+    if (it.loreId) this.save.lore[it.loreId] = true;
+  }
+  closeInspect() {
+    if (!this.inspect) return;
+    this.inspect = null;
+    const el = document.getElementById('inspect');
+    if (el) el.classList.add('hidden');
+    if (!this.save.flags.findsHint) { this.save.flags.findsHint = true; this.hud.toast(this.dialogue.get('finds.firstHint'), 6); }
+  }
+  // Ist gerade eine Kuriosität mit dieser Wirkung in der Hand?
+  findEffect(effect) {
+    const it = this.items.get(this.save.heldItem);
+    return !!(it && it.kind === 'curio' && it.effect === effect);
+  }
+  // Geschenk an eine Figur. Liefert true, wenn ein Geschenk übergeben wurde.
+  giveGift(npc) {
+    const S = this.save;
+    S.gifts = S.gifts || {};
+    const g = this.items.ofKind('gift').find((x) => x.npc === npc && S.items[x.id] && !S.gifts[x.id]);
+    if (!g) return false;
+    S.gifts[g.id] = Date.now();
+    const level = this.items.ofKind('gift').filter((x) => x.npc === npc && S.gifts[x.id]).length;
+    this.persist();
+    this.sfx.chime();
+    const lines = this.dialogue.get(`gifts.${npc}`) || {};
+    const say = (lines[g.id] || []).concat(lines[`level${level}`] || []);
+    const names = { portier: this.dialogue.get('portier.name'), angler: 'Der Angler', archivar: 'Der Archivar', umbrella: 'Die Regenschirmfrau', laterne: 'Der Laternenanzünder', schnecke: 'Die Schnecke', fisch: 'Der Fischgast', lehrer: 'Der Kreidelehrer' };
+    this.talk(say.length ? say : [this.dialogue.get('gifts.default')], names[npc] || '');
+    if (npc === 'angler' || npc === 'fisch' || npc === 'schnecke') this.collectSand(15);
+    return true;
+  }
+  // Kompass-Kuriosität: Pfeil zum nächsten noch nicht gefundenen Stück
+  updateFinder() {
+    let el = this.finderEl;
+    const on = this.mode === 'play' && this.findEffect('finder') && this.scene.findTargets && !this.uiBlocking();
+    const targets = on ? this.scene.findTargets() : [];
+    if (!targets.length) { if (el) el.style.display = 'none'; return; }
+    if (!el) { el = this.finderEl = document.createElement('div'); el.id = 'finder'; el.innerHTML = '<b>➤</b><span></span>'; document.body.appendChild(el); }
+    const f = this.player.feetWorld(), fw = this.player.forwardWorld();
+    let best = null, bd = 1e9;
+    for (const p of targets) { const d = Math.hypot(p[0] - f[0], p[2] - f[2]); if (d < bd) { bd = d; best = p; } }
+    const a = Math.atan2(best[0] - f[0], best[2] - f[2]) - Math.atan2(fw[0], fw[2]);
+    el.style.display = 'flex';
+    el.querySelector('b').style.transform = `rotate(${(-a * 180) / Math.PI - 90}deg)`;
+    el.querySelector('span').textContent = `${Math.round(bd)} m`;
+  }
+  giftLevel(npc) {
+    const S = this.save; if (!S.gifts) return 0;
+    return this.items.ofKind('gift').filter((x) => x.npc === npc && S.gifts[x.id]).length;
   }
 
   collectSand(n) {
@@ -662,6 +760,10 @@ export class Game {
         this.hud.toast(this.dialogue.get('checkout.done'), 6);
       }), 4000);
     }, 3.0);
+  }
+  enterRoom0() {
+    if (this.transition.busy) return;
+    this.transition.run(() => { this.loadScene('room0'); this.placeAt(this.scene.spawn); }, 2.4);
   }
   backToHotel() {
     if (this.transition.busy) return;
@@ -828,6 +930,11 @@ export class Game {
       pl.pitch -= inp.mdy * sens;
       pl.pitch = Math.max(-1.52, Math.min(1.52, pl.pitch));
     }
+    if (this.inspect) {
+      this.inspect.yaw += inp.mdx * 0.008; this.inspect.pitch += inp.mdy * 0.008; this.inspect.t += dt;
+      if ((inp.hit('KeyE') || inp.hit('Escape')) && this.inspect.t > 0.4) this.closeInspect();
+    }
+    this.updateFinder();
     this.laws.noteLook(inp.mdx, inp.mdy, dt);
     const ts = this.mode === 'play' && this.scene.roomNo ? this.laws.timeScale() : 1;
     this.sceneTime += dt * ts;
@@ -844,17 +951,22 @@ export class Game {
         float: !!k('Space'),
       };
       move.speedMul = this.laws.speedMul(move.fz);
-      pl.canFloat = hasAbility(this.save, 'float');
+      // Kuriositäten in der Hand
+      if (this.findEffect('speed') && this.sceneName !== 'room11') move.speedMul *= 1.35;
+      const moon = this.findEffect('moonjump');      pl.canFloat = hasAbility(this.save, 'float');
       pl.floatMax = this.upgrades.has(this.save, 'haengematte') ? 4.5 : 3;
-      pl.lawGravity = this.laws.gravityMul();
+      pl.lawGravity = this.laws.gravityMul() * (moon ? 0.55 : 1);
       const wasGround = pl.onGround;
       const info = movePlayer(pl, move, dt, this.scene.getColliders(pl.flipped));
-      if (move.jump && wasGround && !pl.onGround) this.laws.onJump(pl);
+      if (this.findEffect('glide') && !pl.onGround && !pl.flipped && pl.vel[1] < -2.4) pl.vel[1] = -2.4;      if (move.jump && wasGround && !pl.onGround) this.laws.onJump(pl);
       if (pl.floating && this.scene.drainsClarity) this.clarity.value = Math.max(0, this.clarity.value - ABILITIES.float.cost * dt);
       if (pl.onGround && info.moved > 0) {
         this.stepAcc += info.moved;
         this.bobPhase += info.moved * 3.2;
-        if (this.stepAcc > (move.run ? 2.3 : 1.8)) { this.stepAcc = 0; if (!this.laws.onStep()) this.sfx.step(); }
+        if (this.stepAcc > (move.run ? 2.3 : 1.8)) {
+          this.stepAcc = 0; if (!this.laws.onStep()) this.sfx.step();
+          if (this.findEffect('steps')) { const P5 = [0, 2, 4, 7, 9, 12, 14]; this.stepNote = ((this.stepNote || 0) + 1 + Math.floor(Math.random() * 2)) % P5.length; this.sfx.tone(440 * Math.pow(2, (P5[this.stepNote] - 9) / 12), 0.9, 0.035, 'sine', 0.7); }
+        }
       }
       if (info.landed && info.landSpeed > 4) this.sfx.land();
       this.save.playTime += dt;
@@ -880,7 +992,7 @@ export class Game {
 
     // Klarheit
     if (this.mode === 'play' && this.scene.drainsClarity && !this.uiBlocking()) {
-      if (this.clarity.update(dt * ts * (this.scene.clarityScale ?? 1))) this.wake('clarity');
+      if (this.clarity.update(dt * ts * (this.scene.clarityScale ?? 1) * (this.findEffect('clarity') ? 0.6 : 1))) this.wake('clarity');
     }
     const P = this.post.params;
     const c = this.scene.drainsClarity ? this.clarity.ratio : 1;
@@ -1024,6 +1136,7 @@ export class Game {
 
   render(t) {
     const env = this.scene.env();
+    if (this.mode === 'play' && this.findEffect('light')) env.points = env.points.concat([{ pos: [this.cam.pos[0], this.cam.pos[1] - 0.3, this.cam.pos[2]], color: [0.7, 0.85, 1.25], range: 7 }]);
     env.time = t;
     env.wobbleScale = this.save.settings.reduceMotion ? 0 : 1;
     if (this.mode === 'play' && !this.scene.noLaws) { this.laws.modifyEnv(env, this.player); this.weather.modifyEnv(env); }
@@ -1041,6 +1154,12 @@ export class Game {
         multiply(this.handDraw.model, this.cam.invView, T(hx, hy, hz, 0, 0, 0, 1));
         held.push(this.handDraw);
       }
+    }
+    if (this.inspect) {
+      // Fundstück groß vor der Kamera, mit der Maus drehbar
+      const I = this.inspect, k = Math.min(1, I.t * 3), e = k * k * (3 - 2 * k);
+      multiply(I.draw.model, this.cam.invView, multiply(m4(), T(0.08 * (1 - e), 0.02 - 0.07 * (1 - e), -0.75, 0, 0, 0, 0.5 + e * 0.55), T(0, 0, 0, I.pitch, I.yaw, 0)));
+      held = (held || []).filter((d) => d !== this.heldDraw && d !== this.handDraw).concat([I.draw]);
     }
     if (this.scene.renderMonitor && this.mode === 'play') this.scene.renderMonitor(t);
     this.post.begin();

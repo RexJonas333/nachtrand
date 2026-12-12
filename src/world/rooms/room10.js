@@ -98,6 +98,7 @@ export function buildRoom10(game) {
     pos: [16, 1.0, 4], r: 0.7, range: 3.2, label: 'E – ansprechen',
     use: () => {
       const book = game.dialogue;
+      if (game.giveGift('fisch')) return;
       if (game.isFaded(10)) return game.talk([book.get('faded.fisch')], book.get('room10.fishName'));
       const n = (S.quests.fisch || 0);
       S.quests.fisch = n + 1;

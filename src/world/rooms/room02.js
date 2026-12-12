@@ -202,6 +202,7 @@ export function buildRoom02(game) {
     pos: [JETTY_X, 1.6, -7.3], r: 0.6, range: 2.8, label: 'E – ansprechen',
     enabled: () => !game.player.flipped,
     use: () => {
+      if (game.giveGift('angler')) return;
       if (game.isFaded(2)) { game.talk([game.dialogue.get('faded.angler')], game.dialogue.get('angler.name')); return; }
       const q = game.save.quests.angler || 0;
       game.save.quests.angler = 1;

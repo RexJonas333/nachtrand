@@ -173,6 +173,7 @@ export function buildRoom05(game) {
     use: () => {
       const s = game.save, book = game.dialogue;
       const q = s.quests.schatten || 0;
+      if (game.giveGift('laterne')) return;
       if (game.isFaded(5)) { game.talk([book.get('faded.schatten')], book.get('schatten.name')); return; }
       if (q >= 1 && q < 3) {
         s.quests.schatten = 3;
@@ -209,7 +210,7 @@ export function buildRoom05(game) {
   function watcherBlink() {
     watcher.blinks++;
     if (watcher.rest > 0) { watcher.rest--; watcher.d.visible = false; return; }
-    if (watcher.blinks < 3) return;                      // erst die Regel lernen lassen
+    if (watcher.blinks < 3 || (game.save.gifts && game.save.gifts.g5)) return;                      // erst die Regel lernen lassen
     const minD = WATCH_MIN[game.save.settings.grusel] ?? 6;
     if (watcher.d.visible && Math.max(minD, 30 - watcher.step * 6) <= minD) {
       // Er war ganz nah. Jetzt ist er fort, und die Laterne neben dir geht aus.

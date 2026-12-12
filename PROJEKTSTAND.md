@@ -2,6 +2,16 @@
 
 Für den Obsidian-Vault (`C:\ClaudeChatProgram\Claude-Gehirn`) gedacht.
 
+## Stand (12.12.2026) – Phase 3 Fundstücke neu (Version 1.4.0)
+- 39 Fundstücke statt 150 (`src/data/finds.json`, Modelle in `src/world/findModels.js`): pro Zimmer ein Erinnerungsstück, ein Geschenk, eine Kuriosität. Sie liegen an den besten alten Fundorten, mit deren Bedingungen (nur beim Blinzeln, nur nach dem Zurückspulen …).
+- Aufheben öffnet das Betrachten: Modell groß vor der Kamera, mit der Maus drehbar, ein Satz Text.
+- Lobby: Schlüsselbrett hinter dem Tresen (13 Haken für die Erinnerungen), Vitrine an der rechten Wand (Geschenke oben, Kuriositäten unten). An der Vitrine nimmt man Kuriositäten in die Hand.
+- Kuriositäten wirken in der Hand: Kompass zeigt zum nächsten Fund, Mondwasser leuchtet, Pantoffeln schneller, Schirm bremst Fallen, kalte Laterne dämpft das Brummen, Sanduhr spart Klarheit, Weizenglöckchen läutet bei jedem Schritt, Kassette spielt in der Lobby ein anderes Lied, Brille zeigt Verstecktes, Mondstein halbiert das Gewicht, Pausenklingel erlaubt Rennen in der Schule, Kristall bringt Rausch, Kopfhörer schalten die Musik ab.
+- Geschenke an 8 Figuren (Portier, Angler, Archivar, Regenschirmfrau, Laternenanzünder, Schnecke, Fischgast, Kreidelehrer): eigene Sätze und Gegenleistungen (Portier nennt seinen Namen und verrät Zimmer 0, keine Gestalt mehr in Zimmer 5, keine Schritte in Zimmer 11, die Grauen drehen sich nicht mehr, kürzerer Schulflur, Schlafsand).
+- Zimmer 0 (`room00.js`): Sind alle 13 Erinnerungen am Brett, wird es zur Tür. Dahinter das Kinderzimmer mit den 13 echten Dingen. Danach stehen sie im Filmende auf dem Fensterbrett, mit einer zusätzlichen letzten Szene.
+- Alte Spielstände: alte Fundstücke werden zu Schlafsand (3 pro Stück), alte Belohnungen zu 10 Schlafsand.
+- Test-Bot `tools/bots/funde.py`.
+
 ## Stand (12.12.2026) – Phase 2 komplett (Version 1.3.0)
 - Filmende „Auschecken“ (`src/systems/checkoutFilm.js`): Rechnung mit echten Spielwerten und Unterschrift (E halten), Montage an der Uhr mit 12 Zimmerfarben und Tönen, Hotel räumt ab (Lichter gehen aus, Sterne, Regenschirmfrau im Gegenlicht an der Drehtür), Drehtür mit Rausch und Weiß, Morgen in Zimmer 13 als die Person am Schreibtisch (Fenster öffnen oder Laptop zuklappen), Abspann, Glocke, zurück in die Lobby. Geheimnis: Zettel nach echten 8 Stunden Pause.
 - Neue Zähler: Blinzeln, Aufwachen.
@@ -24,8 +34,7 @@ Für den Obsidian-Vault (`C:\ClaudeChatProgram\Claude-Gehirn`) gedacht.
 - Alle Zimmer: Start → Aufwachen-Tür erreichbar, 0 Sackgassen.
 
 ## Nächste Schritte
-- Phase 3 Fundstücke neu: 39 Modelle (3 pro Zimmer: Erinnerungsstück, Geschenk, Kuriosität), Betrachten und Drehen, Lobby als Vitrine, Geschenke an Figuren, Zimmer 0 hinter dem Schlüsselbrett.
-- Danach Phase 4 Traumtiefe 1 bis 3.
+- Phase 4 Traumtiefe 1 bis 3: Mutationen, neue Traumgesetze, Tiefen-Stücke, Zimmer 14.
 
 ## Stand (29.11.2026) – Version 1.0.0
 - Phase 0–6 fertig: Das Spiel ist vollständig (Version 1.0.0).

@@ -2,6 +2,7 @@
 import { Geo, BOX, OCTA, QUAD } from '../core/geometry.js';
 import { T, compose } from '../core/math.js';
 import { drawGlyph, drawHalo } from '../core/textures.js';
+import { buildFindGeo } from './findModels.js';
 import { billboard } from './scene.js';
 
 export function kitTextures(scene) {
@@ -16,38 +17,39 @@ export function kitTextures(scene) {
 
 // Fundstücke eines Zimmers. reachable(pos, it) entscheidet, ob es gerade erreichbar ist;
 // hidden[id]() kann ein Fundstück ganz verbergen (z. B. bis ein Ding gesprochen hat).
+// Fundstücke (39, drei pro Zimmer): echte Modelle an den Stellen der alten Fundorte (positions[slot]).
+// reachable(pos, {id: slot}) und hidden[slot]() gelten wie bisher.
 export function addItems(scene, game, room, positions, kit, rand, reachable = () => true, hidden = {}) {
-  const cores = {
-    'gewöhnlich': scene.mesh(new Geo().add(OCTA, null, [1, 0.88, 0.6], 1.4)),
-    'selten': scene.mesh(new Geo().add(OCTA, null, [0.55, 0.95, 0.9], 1.6)),
-    'traumhaft': scene.mesh(new Geo().add(OCTA, null, [1, 0.6, 0.85], 2.0)),
-  };
-  const halos = { 'gewöhnlich': kit.gold, 'selten': kit.cool, 'traumhaft': kit.rose };
   const list = [];
   for (const it of game.items.byRoom(room)) {
-    const pos = positions[it.id];
+    const pos = it.slot && positions[it.slot];
     if (!pos) continue;
-    const core = scene.add(cores[it.rarity], {});
-    const halo = scene.add(kit.quad, { tex: halos[it.rarity], additive: true, unlit: true, alpha: 0.4, sortBias: 0.5, bb: { pos, s: 1.1 } });
-    list.push({ it, pos, core, halo, phase: rand() * 6 });
+    const slot = { id: it.slot };
+    const isHidden = () => !!(hidden[it.slot] && hidden[it.slot]()) && !game.findEffect('reveal');
+    const core = scene.add(buildFindGeo(it.model), {});
+    const halo = scene.add(kit.quad, { tex: it.kind === 'memory' ? kit.rose : it.kind === 'gift' ? kit.warm : kit.cool, additive: true, unlit: true, alpha: 0.3, sortBias: 0.5, bb: { pos, s: 0.8 } });
+    list.push({ it, pos, core, halo, phase: rand() * 6, isHidden });
     scene.interact({
       pos, r: 0.45, range: 2.7, label: 'E – aufheben',
-      enabled: () => !game.save.items[it.id] && reachable(pos, it) && !(hidden[it.id] && hidden[it.id]()),
+      enabled: () => !game.save.items[it.id] && reachable(pos, slot) && !isHidden(),
       use: () => game.collectItem(it.id),
     });
   }
-  scene.whisperTargets = () => list.filter((e) => !game.save.items[e.it.id]).map((e) => e.pos);
+  scene.whisperTargets = () => list.filter((e) => !game.save.items[e.it.id] && !e.isHidden()).map((e) => e.pos);
+  scene.findTargets = () => list.filter((e) => !game.save.items[e.it.id]).map((e) => e.pos);
   return {
     list,
     update(t) {
+      const reveal = game.findEffect('reveal');
       for (const e of list) {
-        const got = !!game.save.items[e.it.id] || !!(hidden[e.it.id] && hidden[e.it.id]());
+        const got = !!game.save.items[e.it.id] || e.isHidden();
         e.core.visible = e.halo.visible = !got;
         if (got) continue;
-        const by = Math.sin(t * 1.4 + e.phase) * 0.07;
-        compose(e.core.model, e.pos[0], e.pos[1] + by, e.pos[2], t * 0.6, t * 0.9 + e.phase, 0, 0.13);
+        const by = Math.sin(t * 1.4 + e.phase) * 0.05;
+        compose(e.core.model, e.pos[0], e.pos[1] + by, e.pos[2], Math.sin(t * 0.7 + e.phase) * 0.25, t * 0.5 + e.phase, 0, 1.25);
         e.halo.bb.pos = [e.pos[0], e.pos[1] + by, e.pos[2]];
-        e.halo.alpha = 0.32 + Math.sin(t * 2 + e.phase) * 0.08;
+        e.halo.alpha = (reveal ? 0.7 : 0.22) + Math.sin(t * 2 + e.phase) * 0.06;
+        e.halo.bb.s = reveal ? 1.6 : 0.8;
       }
     },
   };

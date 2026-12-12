@@ -208,6 +208,7 @@ export function buildRoom09(game) {
     pos: [0, 1.6, -23.6], r: 0.7, range: 3.4, label: 'E – mit dem Archivar reden',
     use: () => {
       const book = game.dialogue;
+      if (game.giveGift('archivar')) return;
       if (!anyName()) return game.talk(book.get('room9.archivistBefore'), book.get('room9.archivist'));
       game.talk(book.get('room9.archivistAfter'), book.get('room9.archivist'), () => { S.flags.r9_archiv = true; game.persist(); game.sfx.chime(); });
     },
@@ -305,7 +306,7 @@ export function buildRoom09(game) {
     const landed = pl.onGround && !wasGround && fallV < -2.8;
     wasGround = pl.onGround; fallV = pl.onGround ? 0 : Math.min(fallV, pl.vel[1]);
     noiseCd -= dt; stareT -= dt;
-    if ((landed || spd > 5.6) && noiseCd <= 0) {
+    if ((landed || spd > 5.6) && noiseCd <= 0 && !(S.gifts && S.gifts.g9)) {
       noiseCd = 14; stareT = 4.5;
       game.director.silence(1.4);
       game.director.pushTension(0.55, 4);

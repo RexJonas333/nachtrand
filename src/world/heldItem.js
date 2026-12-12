@@ -2,6 +2,7 @@
 // und tauchen später in Zimmer 13 wieder auf.
 import { Geo, BOX, cyl, sphere, torus, disc } from '../core/geometry.js';
 import { T } from '../core/math.js';
+import { buildFindGeo, CURIO_MODELS } from './findModels.js';
 
 export const HELD_ITEMS = [
   { id: 'laterne', name: 'Laterne', line: 'Leuchtet nur, wenn niemand hinsieht.' },
@@ -17,6 +18,7 @@ const DARK = [0.12, 0.1, 0.11];
 
 // Größe etwa 0,2 m, Ursprung in der Mitte
 export function buildHeldGeo(id) {
+  if (CURIO_MODELS[id]) return buildFindGeo(CURIO_MODELS[id]);
   const g = new Geo();
   switch (id) {
     case 'laterne':

@@ -39,6 +39,7 @@ export class UmbrellaWoman {
     this.gone = true;
     this.d.visible = false;
     const g = this.game;
+    if (g.giveGift('umbrella')) return;
     g.sfx.chime();
     g.toastOnce(this.key + 'Gone', g.dialogue.get(this.goneLine));
     g.save.flags.umbrellaSightings = (g.save.flags.umbrellaSightings || 0) + 1;

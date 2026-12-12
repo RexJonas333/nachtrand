@@ -30,25 +30,18 @@ export class Notebook {
       html += `<h3>${room === 0 ? 'Hotel und Unterwegs' : `Zimmer ${room}${rd ? ' – ' + rd.name : ''}`}</h3><div class="grid">`;
       for (const it of items.byRoom(room)) {
         const got = !!save.items[it.id];
-        if (got && game.isFaded(room)) {
-          const washed = it.description.split(' ').map((w, k) => (k % 3 === 1 ? '…' : w)).join(' ');
-          html += `<div class="card faded ${rarityClass(it.rarity)}"><div class="rar">verwaschen</div><div class="name">${esc(it.name)}</div><div class="desc">${esc(washed)}</div></div>`;
-          continue;
-        }
+        const kind = KINDS[it.kind] || '';
         if (got) {
           const lore = it.loreId && save.lore[it.loreId] ? items.lore.get(it.loreId) : null;
-          html += `<div class="card ${rarityClass(it.rarity)}">
-            <div class="rar">${it.rarity}</div>
+          const given = it.kind === 'gift' && save.gifts && save.gifts[it.id];
+          html += `<div class="card ${KCLASS[it.kind] || 'common'}">
+            <div class="rar">${kind}${given ? ' · verschenkt' : ''}</div>
             <div class="name">${esc(it.name)}</div>
-            <div class="desc">${esc(it.description)}</div>
+            <div class="desc">${esc(it.line)}</div>
             ${lore ? `<div class="lore">${esc(lore.text)}</div>` : ''}
           </div>`;
         } else {
-          html += `<div class="card missing">
-            <div class="rar">?</div>
-            <div class="name">· · ·</div>
-            <div class="desc">${esc(it.hint || '')}</div>
-          </div>`;
+          html += `<div class="card missing"><div class="rar">${kind}</div><div class="name">· · ·</div><div class="desc"></div></div>`;
         }
       }
       html += '</div>';
@@ -66,5 +59,7 @@ export class Notebook {
   }
 }
 
+const KINDS = { memory: 'Erinnerung', gift: 'Geschenk', curio: 'Kuriosität' };
+const KCLASS = { memory: 'dream', gift: 'common', curio: 'rare' };
 const rarityClass = (r) => ({ 'gewöhnlich': 'common', 'selten': 'rare', 'traumhaft': 'dream' }[r] || 'common');
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));

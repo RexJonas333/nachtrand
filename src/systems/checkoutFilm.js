@@ -191,6 +191,15 @@ export class CheckoutFilm {
   }
   after() {
     const g = this.g;
+    // Zusätzliche letzte Szene, wenn Zimmer 0 gesehen wurde: Blick zum Fensterbrett
+    if (g.save.flags.room0 && !this.sillDone) {
+      this.sillDone = true;
+      this.step = 'sill'; this.t = 0;
+      g.director.stinger('awe');
+      setTimeout(() => g.hud.toast(g.dialogue.get('room0.allThings'), 5), 2600);
+      setTimeout(() => this.after(), 7500);
+      return;
+    }
     if (g.scene.filmScreenOn) g.scene.filmScreenOn();
     g.sfx.bell();
     g.hud.toast(g.dialogue.get('film.bell'), 5);
@@ -212,5 +221,10 @@ export class CheckoutFilm {
     else if (this.step === 'leave') this.updateLeave(dt);
     else if (this.step === 'door') this.updateDoor(dt);
     else if (this.step === 'morning') this.updateMorning(dt);
+    else if (this.step === 'sill') {
+      const pl = this.g.player, k = Math.min(1, this.t / 3), e = k * k * (3 - 2 * k);
+      if (this.sillFrom === undefined) this.sillFrom = [pl.yaw, pl.pitch];
+      pl.yaw = this.sillFrom[0] + (-1.35 - this.sillFrom[0]) * e; pl.pitch = this.sillFrom[1] + (-0.12 - this.sillFrom[1]) * e;
+    }
   }
 }

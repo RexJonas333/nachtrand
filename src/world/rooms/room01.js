@@ -9,7 +9,7 @@ import { drawGlyph, drawHalo } from '../../core/textures.js';
 import { Scene, billboard } from '../scene.js';
 import { Resident, buildSchattenmannGeo, schattenmannLines } from '../../npc/residents.js';
 import { PLAYER } from '../../config.js';
-import { addReturnSpot, addThing, addCapsule, digitText } from '../roomKit.js';
+import { addReturnSpot, addThing, addCapsule, digitText, addItems, kitTextures } from '../roomKit.js';
 
 const TX = 0, TZ = -26;             // Turm
 const RISE = 0.465, STEPS = 35, STEP_R = 4.3, STEP_DA = 0.33, STEP_A0 = Math.PI / 2;
@@ -294,20 +294,7 @@ export function buildRoom01(game) {
     'traumhaft': scene.mesh(new Geo().add(OCTA, null, [1, 0.6, 0.85], 2.0)),
   };
   const haloFor = { 'gewöhnlich': haloGold, 'selten': haloCool, 'traumhaft': haloRose };
-  const items = [];
-  for (const it of game.items.byRoom(1)) {
-    const pos = itemPos[it.id];
-    if (!pos) continue;
-    const core = scene.add(coreMeshes[it.rarity], {});
-    const halo = scene.add(quadMesh, { tex: haloFor[it.rarity], additive: true, unlit: true, alpha: 0.4, sortBias: 0.5, bb: { pos, s: 1.1 } });
-    const entry = { it, pos, core, halo, phase: rand() * 6 };
-    items.push(entry);
-    scene.interact({
-      pos, r: 0.45, range: 2.7, label: 'E – aufheben',
-      enabled: () => !game.save.items[it.id] && !(hiddenUntil[it.id] && hiddenUntil[it.id]()),
-      use: () => game.collectItem(it.id),
-    });
-  }
+  const items = addItems(scene, game, 1, itemPos, kitTextures(scene), rand, () => true, hiddenUntil);
   // Akt II: Rückgabe, sprechende Dinge, Zeitkapsel
   addReturnSpot(scene, game, 1, digitPos, () => game.player.flipped);
   addThing(scene, game, [7, 0.7, -10], 'stuhl');
@@ -316,7 +303,6 @@ export function buildRoom01(game) {
   const capsule = addCapsule(scene, game, capGeo, [-9, 0, -4], 'capsule_r1');
   scene.add(capGeo, {});
 
-  scene.whisperTargets = () => items.filter((e) => !game.save.items[e.it.id] && !(hiddenUntil[e.it.id] && hiddenUntil[e.it.id]())).map((e) => e.pos);
 
   // ---------- Schlafsand ----------
   const sandGeo = new Geo(rand);
@@ -415,15 +401,7 @@ export function buildRoom01(game) {
 
     // Fundstücke
     capsule.update();
-    for (const e of items) {
-      const got = !!game.save.items[e.it.id] || !!(hiddenUntil[e.it.id] && hiddenUntil[e.it.id]());
-      e.core.visible = e.halo.visible = !got;
-      if (got) continue;
-      const by = Math.sin(t * 1.4 + e.phase) * 0.07;
-      compose(e.core.model, e.pos[0], e.pos[1] + by, e.pos[2], t * 0.6, t * 0.9 + e.phase, 0, 0.13);
-      e.halo.bb.pos = [e.pos[0], e.pos[1] + by, e.pos[2]];
-      e.halo.alpha = 0.32 + Math.sin(t * 2 + e.phase) * 0.08;
-    }
+    items.update(t);
 
     // Schlafsand
     const body = pl.toWorld([pl.pos[0], pl.pos[1] + 0.9, pl.pos[2]]);

@@ -8,6 +8,8 @@ import { mulberry32 } from '../../core/rng.js';
 import { drawSign, drawNightWindow } from '../../core/textures.js';
 import { Scene } from '../scene.js';
 import { buildHeldGeo } from '../heldItem.js';
+import { buildFindGeo } from '../findModels.js';
+import { buildRealGeo } from './room00.js';
 import { buildDreamerGeo } from '../dreamer.js';
 import { buildLobby } from '../lobby.js';
 
@@ -227,6 +229,14 @@ export function buildRoom13(game) {
     },
   });
 
+  // ---------- Fundstücke in Zimmer 13: das Handy und die Kopfhörer ----------
+  if (!morning) {
+    scene.interact({ pos: [0.55, 0.8, -D + 0.3], r: 0.25, range: 2.6, label: 'E – Handy nehmen', enabled: () => phone.visible && !S.items.g13, use: () => game.collectItem('g13') });
+    const hp = scene.add(buildFindGeo('headphones'), { model: T(W - 0.55, 0.62, 1.05, 0.2, 0.6, 0, 1.3) });
+    hp.visible = !S.items.c13;
+    scene.interact({ pos: [W - 0.55, 0.65, 1.05], r: 0.3, range: 2.6, label: 'E – Kopfhörer nehmen', enabled: () => !S.items.c13, use: () => { game.collectItem('c13'); hp.visible = false; } });
+  }
+
   // ---------- Morgen: Fenster öffnen oder Laptop zuklappen ----------
   if (morning) {
     let open = false;
@@ -247,6 +257,8 @@ export function buildRoom13(game) {
       scene.interact({ pos: [0.28, 0.8, -D + 0.6], r: 0.25, range: 2.4, label: () => game.dialogue.get('film.note'), use: () => game.hud.toast(game.dialogue.get('film.noteText'), 6) });
     }
     void open;
+    // Wer Zimmer 0 gesehen hat: Auf dem Fensterbrett stehen die dreizehn echten Dinge
+    if (S.flags.room0) game.items.ofKind('memory').forEach((it, i) => scene.add(buildRealGeo(it.id), { model: T(-W + 0.14, 1.06, -0.66 + i * 0.105, 0, Math.PI / 2 + (i % 3 - 1) * 0.3, 0, 0.55) }));
   }
 
   const nightEnv = () => ({
@@ -275,7 +287,7 @@ export function buildRoom13(game) {
     if (morning) return;
     if (!S.room13SeenAt) S.room13SeenAt = Date.now();
     S.flags.room13 = true;
-    if (plant && !S.items.r13_pflanze) setTimeout(() => { game.collectItem('r13_pflanze'); }, 6000);
+    if (plant && !S.items.m13) setTimeout(() => { game.collectItem('m13'); }, 6000);
     game.persist();
   };
 

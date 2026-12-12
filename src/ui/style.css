@@ -212,3 +212,16 @@ button { font-family: var(--serif); }
 #bill .sign { position: absolute; bottom: 14%; color: #eee; font: 15px sans-serif; text-align: center; width: 260px; }
 #bill .sign i { display: block; height: 3px; margin-top: 8px; background: #e9c46a; width: 0; }
 #bill .hidden { display: none; }
+
+/* Fundstück betrachten */
+#inspect { position: fixed; left: 0; right: 0; bottom: 7%; display: flex; justify-content: center; pointer-events: none; z-index: 30; }
+#inspect.hidden { display: none; }
+#inspect .card { max-width: 520px; padding: 14px 22px; background: rgba(14, 10, 20, 0.72); border: 1px solid rgba(233, 196, 106, 0.35); color: #eee6d6; text-align: center; font-family: Georgia, serif; }
+#inspect h2 { margin: 2px 0 6px; font-size: 22px; font-weight: normal; color: #f3e2b8; }
+#inspect .kind { margin: 0; font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; opacity: 0.8; }
+#inspect .kind.memory { color: #f2a6c6; } #inspect .kind.gift { color: #f2c98a; } #inspect .kind.curio { color: #a9d2ff; }
+#inspect .line { margin: 0 0 6px; font-style: italic; }
+#inspect .extra { margin: 0 0 6px; font-size: 13px; opacity: 0.85; }
+#inspect .keys { margin: 0; font-size: 11px; opacity: 0.55; font-family: sans-serif; }
+#finder { position: fixed; top: 18px; left: 50%; transform: translateX(-50%); display: none; align-items: center; gap: 8px; color: #f3e2b8; font: 14px Georgia, serif; text-shadow: 0 1px 3px #000; pointer-events: none; z-index: 20; }
+#finder b { display: inline-block; font-size: 22px; color: #e9c46a; }

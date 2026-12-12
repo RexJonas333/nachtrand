@@ -9,6 +9,7 @@ import { buildCorridor } from './corridor.js';
 import { formatClock } from '../core/time.js';
 import { addItems, addFallSpot, kitTextures, faceBillboards } from './roomKit.js';
 import { UmbrellaWoman, buildUmbrellaWomanGeo } from '../npc/umbrellaWoman.js';
+import { buildFindGeo } from './findModels.js';
 
 const WOOD = [0.27, 0.15, 0.09];
 const WOOD_D = [0.17, 0.09, 0.06];
@@ -326,6 +327,58 @@ export function buildLobby(game, opts = {}) {
   const revolving = scene.add(revGeo, { transparent: true, alpha: 0.35 });
   scene.cyl(0, 7.2, 1.25, 0, 3);
 
+  // ---------- Fundstücke sichtbar in der Lobby ----------
+  if (!opts.monitor) {
+    const S = game.save;
+    // Schlüsselbrett hinter dem Tresen: 13 Haken für die Erinnerungsstücke
+    g.add(BOX, T(-3.3, 2.3, -7.86, 0, 0, 0, 3.0, 1.1, 0.06), [0.32, 0.2, 0.12]);
+    g.add(BOX, T(-3.3, 2.3, -7.82, 0, 0, 0, 2.86, 0.96, 0.02), [0.45, 0.3, 0.18]);
+    const memories = game.items.ofKind('memory');
+    memories.forEach((it, i) => {
+      const x = -4.6 + (i % 7) * 0.43 + (i >= 7 ? 0.21 : 0), y = i < 7 ? 2.62 : 2.08;
+      g.add(cyl(6, 0.012, 0.012, 0.08), T(x, y, -7.79, Math.PI / 2, 0, 0), BRASS);
+      if (S.items[it.id]) scene.add(buildFindGeo(it.model), { model: T(x, y - 0.19, -7.7, 0, 0.3, 0, 0.95) });
+      else g.add(BOX, T(x, y - 0.12, -7.8, 0, 0, 0, 0.05, 0.08, 0.005), [0.85, 0.8, 0.65]);
+    });
+    const nMem = memories.filter((it) => S.items[it.id]).length;
+    const open0 = nMem >= 13;
+    if (open0) {
+      // Alle Haken voll: Das Brett ist eine Tür. Dahinter Licht.
+      for (const [dx, dy, sx, sy] of [[0, 0.55, 2.9, 0.03], [0, -0.55, 2.9, 0.03], [-1.45, 0, 0.03, 1.1], [1.45, 0, 0.03, 1.1]]) g.add(BOX, T(-3.3 + dx, 2.3 + dy, -7.8, 0, 0, 0, sx, sy, 0.02), [1, 0.9, 0.7], 3);
+    }
+    scene.interact({ pos: [-3.3, 2.0, -7.6], r: 1.2, range: 3.6, label: () => open0 ? game.dialogue.get('room0.enter') : 'E – Schlüsselbrett ansehen',
+      use: () => open0 ? game.enterRoom0() : game.hud.toast(game.dialogue.fill(game.dialogue.get('finds.board'), { n: nMem }), 4.5) });
+
+    // Vitrine an der rechten Wand: oben Geschenke, unten Kuriositäten
+    const VX = 7.62, Z0 = 2.9, Z1 = 7.5;
+    g.add(BOX, T(VX, 0.45, (Z0 + Z1) / 2, 0, 0, 0, 0.6, 0.9, Z1 - Z0), [0.3, 0.19, 0.11]);
+    for (const y of [1.25, 1.8]) g.add(BOX, T(VX, y, (Z0 + Z1) / 2, 0, 0, 0, 0.56, 0.03, Z1 - Z0 - 0.1), [0.75, 0.85, 0.9], 0.15);
+    g.add(BOX, T(VX, 2.4, (Z0 + Z1) / 2, 0, 0, 0, 0.62, 0.06, Z1 - Z0), [0.3, 0.19, 0.11]);
+    for (const z of [Z0, Z1]) g.add(BOX, T(VX, 1.4, z, 0, 0, 0, 0.62, 2.0, 0.06), [0.3, 0.19, 0.11]);
+    scene.box(VX - 0.32, 0, Z0, 8, 2.45, Z1);
+    const shelf = (list, y) => list.forEach((it, i) => {
+      const z = Z0 + 0.25 + i * ((Z1 - Z0 - 0.5) / 12);
+      if (S.items[it.id]) scene.add(buildFindGeo(it.model), { model: T(VX - 0.05, y + 0.14, z, 0, -Math.PI / 2 + 0.4, 0, 0.8) });
+      else g.add(BOX, T(VX - 0.05, y + 0.03, z, 0, 0, 0, 0.08, 0.02, 0.08), [0.2, 0.2, 0.22]);
+    });
+    shelf(game.items.ofKind('gift'), 1.8);
+    shelf(game.items.ofKind('curio'), 1.25);
+    scene.add(new Geo().add(BOX, T(VX - 0.3, 1.5, (Z0 + Z1) / 2, 0, 0, 0, 0.01, 1.7, Z1 - Z0 - 0.08), [0.75, 0.88, 1.0], 0.2), { transparent: true, alpha: 0.12 });
+    // Kuriosität in die Hand nehmen: jedes Drücken nimmt das nächste Stück
+    const handOptions = () => [S.startItem || S.heldItem].concat(game.items.ofKind('curio').filter((c) => S.items[c.id]).map((c) => c.id)).filter((v, i, a) => v && a.indexOf(v) === i);
+    scene.interact({
+      pos: [VX - 0.4, 1.4, (Z0 + Z1) / 2], r: 1.4, range: 2.8,
+      label: () => handOptions().length > 1 ? 'E – anderen Gegenstand in die Hand nehmen' : 'E – Vitrine ansehen',
+      use: () => {
+        const o = handOptions();
+        if (o.length < 2) { game.hud.toast(game.dialogue.get('finds.vitrineEmpty'), 4); return; }
+        if (!S.startItem) S.startItem = S.heldItem;
+        const next = o[(o.indexOf(S.heldItem) + 1) % o.length];
+        game.setHeldItem(next);
+      },
+    });
+  }
+
   // Statische Geometrie hochladen
   scene.add(g, {});
 
@@ -397,12 +450,12 @@ export function buildLobby(game, opts = {}) {
     sg.add(cyl(5, 0.012, 0.014, 0.07), T(0.07, 0.2, 0.24), [0.07, 0.08, 0.17]);
     sg.add(sphere(4, 3), T(0.07, 0.29, 0.24, 0, 0, 0, 0.014), [0.01, 0.01, 0.01]);
     snail = { d: scene.add(sg, {}), pos: [2.4, 0, 5.0] };
-    scene.interact({ pos: snail.pos, r: 0.7, range: 2.6, label: 'E – mit der Schnecke handeln', use: () => { game.sfx.tinyBell(); game.openHotel('merchant'); } });
+    scene.interact({ pos: snail.pos, r: 0.7, range: 2.6, label: 'E – mit der Schnecke handeln', use: () => { if (game.giveGift('schnecke')) return; game.sfx.tinyBell(); game.openHotel('merchant'); } });
   }
 
   // Interaktionen
   if (portier) {
-    scene.interact({ pos: [0, 2.2, -7.0], r: 0.9, range: 3.8, label: 'E – mit dem Portier sprechen', use: () => game.talk(portierLines(game), game.dialogue.get('portier.name')) });
+    scene.interact({ pos: [0, 2.2, -7.0], r: 0.9, range: 3.8, label: 'E – mit dem Portier sprechen', use: () => { if (!game.giveGift('portier')) game.talk(portierLines(game), game.dialogue.get('portier.name')); } });
     scene.interact({ pos: [1.6, 1.25, -5.75], r: 0.3, range: 2.4, label: 'E – Glocke läuten', use: () => { game.sfx.bell(); game.talk(game.dialogue.get('portier.bell'), game.dialogue.get('portier.name')); } });
   }
   if (pending) scene.onShow = () => game.toastOnce('checkoutEmpty', game.dialogue.get('checkout.empty'));

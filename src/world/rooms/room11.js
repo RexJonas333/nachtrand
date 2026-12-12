@@ -155,6 +155,7 @@ export function buildRoom11(game) {
     enabled: () => reached,
     use: () => {
       const book = game.dialogue;
+      if (game.giveGift('lehrer')) return;
       if (game.isFaded(11)) return game.talk([book.get('faded.lehrer')], book.get('room11.teacherName'));
       const n = S.quests.lehrer || 0;
       S.quests.lehrer = n + 1;
@@ -204,14 +205,14 @@ export function buildRoom11(game) {
     // Steht man vor der Tür, hält der Flur still
     const atDoor = L + f[2] < 3;
     if (!reached && !busy && !atDoor) {
-      if (sp > 5.4) { L += sp * 1.35 * dt; runT += dt; if (runT > 1.5) game.toastOnce('r11run', game.dialogue.get('room11.run')); }
-      else if (sp > 0.5) { L = Math.max(L - 2.6 * dt, -f[2] + 1.5); walkT += dt; if (walkT > 6) game.toastOnce('r11walk', game.dialogue.get('room11.walk')); }
+      if (sp > 5.4 && !game.findEffect('bell')) { L += sp * 1.35 * dt; runT += dt; if (runT > 1.5) game.toastOnce('r11run', game.dialogue.get('room11.run')); }
+      else if (sp > 0.5) { L = Math.max(L - (game.save.gifts && game.save.gifts.g11 ? 4.5 : 2.6) * (game.findEffect('bell') && sp > 5.4 ? 2 : 1) * dt, -f[2] + 1.5); walkT += dt; if (walkT > 6) game.toastOnce('r11walk', game.dialogue.get('room11.walk')); }
       // Das Ende kommt nie hinter dich: Es bleibt vor dir stehen, bis du hindurchgehst.
       L = Math.max(MINL, Math.min(MAXL, L));
     }
     if (!reached && f[2] < -L - 0.6) { reached = true; game.toastOnce('r11exam', game.dialogue.get('room11.exam')); game.director.stinger('release'); }
     // Regie: Hinter dir ein Schritt, der stoppt, wenn du stoppst. Er wird mit der Zeit näher.
-    if (!reached && !busy && f[2] < -8) {
+    if (!reached && !busy && f[2] < -8 && !(S.gifts && S.gifts.g6)) {
       if (sp > 0.5) {
         echoT -= dt;
         echoNear = Math.min(1, echoNear + dt * 0.012);

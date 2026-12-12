@@ -22,7 +22,7 @@ function showError(err) {
   try {
     const base = new URL('./data/', import.meta.url);
     const [items, lore, rooms, dialogues, dreamLaws, upgrades] = await Promise.all([
-      loadJSON(new URL('items.json', base)),
+      loadJSON(new URL('finds.json', base)),
       loadJSON(new URL('lore.json', base)),
       loadJSON(new URL('rooms.json', base)),
       loadJSON(new URL('dialogues.json', base)),

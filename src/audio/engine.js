@@ -31,6 +31,7 @@ export class AudioEngine {
   resume() { if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume(); }
 
   setVolumes(music, sfx) {
+    this.musicLevel = music;
     if (!this.ctx) return;
     const t = this.ctx.currentTime;
     this.music.gain.setTargetAtTime(music, t, 0.1);

@@ -725,5 +725,55 @@
     "note": "E – Zettel lesen",
     "noteText": "In deiner eigenen Schrift: „Du hast geschlafen. Danke.“",
     "bell": "Auf dem Bildschirm klingelt unten in der Lobby die Glocke. Ein neuer Gast."
+  },
+  "finds": {
+    "reward": "Als Dank: 10 Schlafsand.",
+    "giftHint": "Ein Geschenk. Es gehört jemandem im Traum. Sprich mit der Figur, wenn du es dabeihast.",
+    "curioHint": "Eine Kuriosität. In der Lobby an der Vitrine kannst du sie in die Hand nehmen.",
+    "memoryHint": "Ein Erinnerungsstück. {n} von 13. Es hängt jetzt am Schlüsselbrett hinter dem Tresen.",
+    "firstHint": "Alles, was du findest, steht ab jetzt sichtbar in der Lobby.",
+    "board": "Das Schlüsselbrett. {n} von 13 Haken tragen eine Erinnerung.",
+    "vitrineEmpty": "Die Vitrine wartet. Kuriositäten, die du findest, kannst du hier in die Hand nehmen.",
+    "inHand": "In der Hand: {name}"
+  },
+  "gifts": {
+    "default": "Danke. Das hatte ich vergessen.",
+    "portier": {
+      "g1": ["Diese Schrift … Die kenne ich.", "Meine Mutter hat so geschrieben. Ich habe sie lange nicht gesehen. Ich darf hier nicht weg."],
+      "g8": ["Ein Strafzettel fürs Träumen? Auf meinen Namen?", "Er lacht. Zum ersten Mal hörst du ihn lachen."],
+      "g12": ["Der Schlüssel zu allem. Er passt nirgends, weil hier nichts verschlossen ist.", "Außer einer Tür. Aber die öffnest nicht du mit einem Schlüssel."],
+      "g13": ["„Komm nach Hause.“", "Er legt das Telefon lange nicht weg."],
+      "level2": ["Übrigens: Ich heiße Anton. Das hat mich in all den Nächten niemand gefragt."],
+      "level4": ["Hinter dem Schlüsselbrett war früher ein Zimmer. Zimmer null. Es gehörte einem Kind.", "Wenn alle Haken voll sind, geht es wieder auf."]
+    },
+    "angler": {
+      "g2": ["Ein goldener Köder. Zu schön, um ihn ins Wasser zu werfen.", "Ich behalte ihn. Hier, für deinen Weg."]
+    },
+    "archivar": {
+      "g3": ["Eine Zeitung von morgen. Ich lege sie unter M wie Möglich."],
+      "g9": ["Die Mahnung. Endlich. Ich trage sie ein.", "Die Grauen werden sich nicht mehr nach dir umdrehen. Sie wissen jetzt, dass du zu uns gehörst."]
+    },
+    "umbrella": {
+      "g4": ["Auf jedem Bild regnet es.", "Ja. So erinnere ich mich auch."],
+      "g6": ["Eine Fahrkarte nach gestern.", "Ich fahre nicht. Aber ich gehe ab jetzt hinter dir, wenn es dunkel wird."]
+    },
+    "laterne": {
+      "g5": ["Ein Streichholz, das nicht ausgeht.", "Dann muss in meiner Stadt niemand mehr im Dunkeln warten."]
+    },
+    "schnecke": {
+      "g7": ["Eine Muschel mit Zügen darin. Ich höre sie mir langsam an. Sehr langsam.", "Dafür: Schlafsand. Ohne Handel."]
+    },
+    "fisch": {
+      "g10": ["Mondlicht zum Gießen. Die Blumen danken es dir.", "Wenn du summst, summen sie mit."]
+    },
+    "lehrer": {
+      "g11": ["Neue Kreide!", "Dann muss ich nicht mehr so viel reden. Der Flur wird dich schneller durchlassen."]
+    }
+  },
+  "room0": {
+    "enter": "E – durch das Schlüsselbrett gehen",
+    "back": "E – zurück ins Hotel",
+    "real": "Im Traum: {dream}. In Wirklichkeit: {real}.",
+    "allThings": "Auf dem Fensterbrett stehen dreizehn Dinge. Alle noch da."
   }
 }

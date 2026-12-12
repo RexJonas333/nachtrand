@@ -21,6 +21,7 @@ const MOODS = {
   room11: { tint: [0.88, 0.98, 1.02], sat: 0.72, contrast: 1.15, drone: 0.8, vig: 0.25, grain: 0.03, horror: true },
   room12: { tint: [1.02, 1.0, 1.05], sat: 1.1, contrast: 1.06, shimmer: 0.3, dream: 0.05 },
   room13: { tint: [1, 1, 1], sat: 1, contrast: 1, silent: true },
+  room0: { tint: [1.04, 1.0, 1.06], sat: 1.05, contrast: 1.0, shimmer: 0.25, linger: true },
   sunrise: { tint: [1.08, 1.0, 0.9], sat: 1.1, contrast: 1.0, shimmer: 0.2 },
 };
 const NEUTRAL = { tint: [1, 1, 1], sat: 1, contrast: 1 };
@@ -157,13 +158,13 @@ export class Director {
     c.vig = lerp(c.vig, (m.vig || 0) * hor, k); c.grain = lerp(c.grain, (m.grain || 0) * hor, k);
     // Ereignis-Spannung klingt ab
     if (this.tensionT > 0) this.tensionT -= dt; else this.tension = Math.max(0, this.tension - dt * 0.15);
-    const drone = m.silent ? 0 : Math.min(1, ((m.drone || 0) + this.tension) * I);
+    const drone = m.silent ? 0 : Math.min(1, ((m.drone || 0) + this.tension) * I) * (this.g.findEffect('calm') ? 0.3 : 1);
     c.drone = lerp(c.drone, drone, Math.min(1, dt * 0.6));
     // Rausch: langsamer Aufbau (etwa 20 s), langsames Ausklingen
     if (this.rauschT > 0) this.rauschT -= dt; else this.rauschTarget = 0;
     const rTarget = (this.rauschTarget || 0);
     this.rauschBoost = lerp(this.rauschBoost, rTarget, Math.min(1, dt * (rTarget > this.rauschBoost ? 0.12 : 0.25)));
-    c.dream = lerp(c.dream, (m.dream || 0) + this.rauschBoost, Math.min(1, dt * 0.5));
+    c.dream = lerp(c.dream, (m.dream || 0) + this.rauschBoost + (this.g.findEffect('sparkle') ? 0.12 : 0), Math.min(1, dt * 0.5));
     c.shimmer = lerp(c.shimmer, m.silent ? 0 : Math.min(1, (m.shimmer || 0) + this.rauschBoost * 0.8), Math.min(1, dt * 0.5));
     // Verweilen in der Idylle: Wer still steht und schaut, wird belohnt
     if (m.linger && !this.lingerDone) {
@@ -185,6 +186,8 @@ export class Director {
       this.nodes.lp.frequency.setTargetAtTime(140 + c.drone * 260, t, 0.5);
       this.nodes.shimmerGain.gain.setTargetAtTime(c.shimmer * 0.06 * this.duck, t, 0.5);
       A.master.gain.setTargetAtTime(0.9 * this.duck, t, 0.15);
+      const quiet = this.g.findEffect('quiet');
+      if (A.music && A.musicLevel !== undefined && quiet !== this.wasQuiet) { this.wasQuiet = quiet; A.music.gain.setTargetAtTime(quiet ? 0 : A.musicLevel, t, 0.4); }
     }
   }
 
