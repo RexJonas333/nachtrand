@@ -2,6 +2,14 @@
 
 Für den Obsidian-Vault (`C:\ClaudeChatProgram\Claude-Gehirn`) gedacht.
 
+## Stand (12.12.2026) – Phase 6 Kern-Schicht und Geteilte Nacht (Version 1.7.0)
+- Kern-Schicht: Weltzustand (`src/core/world.js`) getrennt vom persönlichen Zustand, Ereignis-Bus (`game.events`) für Ort, Fund, Fähigkeit, Ende.
+- Netzcode (`src/net/`): Gastgeber führt, Gäste schicken Bewegung und Änderungen. Übertragungsweg austauschbar, heute zwei Fenster auf einem PC (BroadcastChannel).
+- Andere Träumende sichtbar: Figur mit ihrem Gegenstand, weiche Bewegung, Lichtpunkt und Name über dem Kopf.
+- Bedienung: Pausenmenü „Geteilte Nacht“ (Name, Nacht teilen, Code, Beitreten, Verlassen), Titelbild „Einer Nacht beitreten“, Anzeige oben rechts.
+- Regeln: Nacht und Tiefe bestimmt der Gastgeber, Funde gelten für alle und landen beim Verlassen im eigenen Spielstand.
+- Tests: `node tools/tests/kern_test.mjs`, `python tools/bots/koop.py`. Beschreibung in `docs/kern.md`.
+
 ## Stand (12.12.2026) – Phase 5 Traumtiefe 4 bis 7 (Version 1.6.0)
 - Tiefe 4: Zimmer verschmelzen (die Stimmung eines zweiten Zimmers fließt von einer Seite herein, mit Hinweis). Die Lobby steht auf dem Kopf, Steuerung passend gedreht. Gäste erinnern sich an dich. Drei Gesetze pro Nacht. Im Wintergarten die Tür „51“: Zimmer 15 „Rückwärts“ (`rooms/room15.js`): Straße, auf der alles rückwärts läuft (Uhr, Vase aus Scherben, Regen steigt, Regenschirmfrau geht rückwärts, Fußspuren zeigen, wohin du gleich gehst, der Tag läuft vom Abend zum Morgen).
 - Tiefe 5, die vierte Wand: Der Portier kennt deine echte Uhrzeit und Spielzeit. Zimmer 13 ist bei jedem Besuch etwas anders. Das Pausenmenü verrutscht und zeigt deine Uhrzeit.

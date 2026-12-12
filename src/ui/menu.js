@@ -34,8 +34,13 @@ export class Menus {
         <p class="ver">Version ${VERSION}</p>
       </div>`;
     this.title.classList.remove('hidden');
+    // Einer geteilten Nacht beitreten
+    const keysP = this.title.querySelector('.keys');
+    const holder = document.createElement('div');
+    keysP.parentNode.insertBefore(holder, keysP);
+    this.game.netUI.titleJoin(holder, (code) => { this.game.audio.init(); this.game.applySettings(); this.game.net.join(code); });
     const confirm = this.title.querySelector('.confirm');
-    this.title.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => {
+    this.title.querySelectorAll('button[data-a]').forEach((b) => b.addEventListener('click', () => {
       this.game.sfx.ui();
       const a = b.dataset.a;
       if (a === 'continue') { this.hideTitle(); onContinue(); }
@@ -96,7 +101,7 @@ export class Menus {
     const inner = this.pause.querySelector('.pause-inner');
     if (inner) inner.style.transform = (g.save.depth || 0) >= 5 ? `rotate(${(Math.random() - 0.5) * 3}deg) translate(${(Math.random() - 0.5) * 30}px, ${(Math.random() - 0.5) * 20}px)` : '';
     // Traumtiefe wählen (nur erreichte Stufen), gilt ab der nächsten Nacht
-    if ((g.save.maxDepth || 0) >= 1) {
+    if ((g.save.maxDepth || 0) >= 1 && !g.net.isGuest) {
       const lab = document.createElement('label');
       lab.innerHTML = `Traumtiefe <select>${Array.from({ length: (g.save.maxDepth || 0) + 1 }, (_, i) => `<option value="${i}">${i}</option>`).join('')}</select>`;
       const sel = lab.querySelector('select');
@@ -105,9 +110,11 @@ export class Menus {
       sel.addEventListener('change', () => { g.save.depth = Number(sel.value); g.persist(); g.hud.toast(g.dialogue.get('depth.chosen'), 4); });
       this.pause.querySelector('.settings').appendChild(lab);
     }
+    // Geteilte Nacht
+    g.netUI.pausePanel(this.pause.querySelector('.pause-inner'), () => { this.closePause(); g.input.requestLock(); });
     this.pause.classList.remove('hidden');
     this.pauseOpen = true;
-    this.pause.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => {
+    this.pause.querySelectorAll('button[data-a]').forEach((b) => b.addEventListener('click', () => {
       g.sfx.ui();
       const a = b.dataset.a;
       if (a === 'resume') { this.closePause(); g.input.requestLock(); }

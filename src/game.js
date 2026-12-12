@@ -56,6 +56,10 @@ import { CheckoutFilm } from './systems/checkoutFilm.js';
 import { buildFindGeo } from './world/findModels.js';
 import { buildHeldGeo, buildHandGeo, HELD_ITEMS } from './world/heldItem.js';
 
+import { Events } from './core/events.js';
+import { NetSession } from './net/session.js';
+import { NetUI } from './ui/netUI.js';
+
 const SCENES = {
   lobby: buildLobby, room1: buildRoom01, room2: buildRoom02, room3: buildRoom03, room4: buildRoom04, room5: buildRoom05,
   room6: buildRoom06, room7: buildRoom07, room8: buildRoom08, room9: buildRoom09,
@@ -96,6 +100,8 @@ export class Game {
     this.debug = new DebugPanel(this);
     this.clarity = new Clarity();
     this.player = new Player();
+    this.events = new Events();
+    this.net = new NetSession(this);
 
     this.save = loadSave();
     this.hadSave = !!this.save;
@@ -137,6 +143,7 @@ export class Game {
     this.resize();
     this.applySettings();
     setDigitLabel((n) => this.digitOf(n));
+    this.netUI = new NetUI(this);
     window.__nr = this;
   }
 
@@ -233,6 +240,7 @@ export class Game {
   }
 
   toTitle() {
+    this.net.leave(true);
     this.persist();
     this.mode = 'title';
     this.laws.set(null);
@@ -268,6 +276,7 @@ export class Game {
     this.scene = SCENES[name](this);
     this.scene.roomNo = name.startsWith('room') ? Number(name.slice(4)) : (this.scene.roomNo || null);
     this.sceneName = name;
+    this.events.emit('scene', { name });
     this.director.setRoom(name);
     this.mutations = applyMutations(this, this.scene);
     // Tiefe 4: Dieses Zimmer verschmilzt vielleicht mit einem anderen
@@ -334,7 +343,30 @@ export class Game {
   }
 
   // ---------- Spiel-Aktionen ----------
-  persist() { writeSave(this.save); }
+  // Als Gast wird der eigene Spielstand erst beim Verlassen der geteilten Nacht geschrieben
+  persist() { if (this.net && this.net.isGuest && this.net.joined) return; writeSave(this.save); }
+
+  // Gast ist angekommen: in die Lobby der geteilten Nacht
+  joinedSharedNight() {
+    if (!this.save.heldItem) this.save.heldItem = 'laterne';
+    this.refreshNight();
+    const go = () => {
+      this.loadScene('lobby');
+      this.placeAt(LOBBY_SPAWN);
+      this.resetClarity();
+    };
+    if (this.mode === 'play') { this.laws.set(this.night.laws); this.transition.run(go, 1.6); return; }
+    this.menus.hideTitle();
+    this.buildHeld();
+    go();
+    this.enterPlay();
+  }
+  hostOnly() {
+    if (!this.net.isGuest) return false;
+    this.hud.toast(this.dialogue.get('net.hostOnly'), 4);
+    this.sfx.deny();
+    return true;
+  }
   clockMinutes() { return clockMinutes(this.save); }
   clockText() { return formatClock(this.clockMinutes()); }
   nightRand() { return nightRandom(this.save); }
@@ -357,6 +389,7 @@ export class Game {
     if (drains) this.clarity.value -= REWIND.cost;
     this.rewinding = { i: this.rewindBuf.length - 1, step: this.rewindBuf.length / (REWIND.playback * 60) };
     this.sfx.rewind();
+    this.events.emit('ability', { kind: 'rewind' });
   }
   updateRewind() {
     const r = this.rewinding;
@@ -447,8 +480,8 @@ export class Game {
     this.save.stats.wakes = (this.save.stats.wakes || 0) + 1;
     this.sfx.chargeStop();
     this.transition.run(() => {
-      // Aufwachen beendet die Nacht: neue Türen, neues Traumgesetz
-      this.save.nights++;
+      // Aufwachen beendet die Nacht: neue Türen, neues Traumgesetz. In der geteilten Nacht bestimmt das der Gastgeber.
+      if (!this.net.isGuest) this.save.nights++;
       this.refreshNight();
       this.laws.set(this.night.laws);
       this.loadScene('lobby');
@@ -484,6 +517,7 @@ export class Game {
     this.eyeSmooth = null;
     this.blinkFx();
     this.sfx.blink();
+    this.events.emit('ability', { kind: 'blink' });
   }
 
   takeDigit(n, text = null, ability = null) {
@@ -545,6 +579,7 @@ export class Game {
     }
     const it = this.items.collect(this.save, id);
     if (!it) return;
+    this.events.emit('find', { id });
     this.persist();
     this.sfx.pickup();
     this.openInspect(it, true);
@@ -639,6 +674,7 @@ export class Game {
   depthPiecesTotal() { return this.items.ofKind('depth').length; }
   endingAwake() {
     if (this.transition.busy) return;
+    this.events.emit('ending', { kind: 'awake' });
     const S = this.save;
     this.director.silence(3);
     this.transition.run(() => {
@@ -812,7 +848,8 @@ export class Game {
     }, 2.2);
   }
   endingA() {
-    if (this.transition.busy) return;
+    if (this.transition.busy || this.hostOnly()) return;
+    this.events.emit('ending', { kind: 'A' });
     this.transition.run(() => {
       this.newGamePlus();
       this.hud.toast(this.dialogue.get('endA.toast'), 4);
@@ -821,6 +858,7 @@ export class Game {
   }
   startCheckout(again = false) {
     if (this.transition.busy) return;
+    this.events.emit('ending', { kind: 'checkout' });
     if (!again) { this.film.start(); return; }
     this.transition.run(() => {
       this.laws.set(null);
@@ -1051,6 +1089,9 @@ export class Game {
       this.updateFallUp(dt);
     }
 
+    // Geteilte Nacht
+    this.net.update(dt);
+
     // Kamera
     this.updateCamera(dt, t);
 
@@ -1249,7 +1290,8 @@ export class Game {
     }
     if (this.scene.renderMonitor && this.mode === 'play') this.scene.renderMonitor(t);
     this.post.begin();
-    const extra = this.mode === 'play' && !this.scene.noLaws ? this.laws.extraDrawables().concat(this.weather.drawables()) : [];
+    let extra = this.mode === 'play' && !this.scene.noLaws ? this.laws.extraDrawables().concat(this.weather.drawables()) : [];
+    if (this.net.active) extra = extra.concat(this.net.drawables(this.cam));
     this.renderer.drawScene(extra.length ? this.scene.drawables.concat(extra) : this.scene.drawables, this.cam, env, held);
     this.director.applyPost(this.post.params, t);
     this.post.end(t, this.canvas.width, this.canvas.height);

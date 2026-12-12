@@ -113,7 +113,7 @@ button { font-family: var(--serif); }
 
 /* Pause */
 #menu { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(8, 5, 12, 0.72); }
-.pause-inner { width: min(480px, 90vw); text-align: center; animation: fadein 0.4s ease-out; }
+.pause-inner { width: min(480px, 90vw); max-height: 94vh; overflow-y: auto; padding: 0 6px; text-align: center; animation: fadein 0.4s ease-out; }
 .pause-inner h2 { font-weight: normal; font-size: 36px; letter-spacing: 0.2em; margin: 0 0 4px; }
 .settings { text-align: left; margin: 10px 0 28px; display: grid; gap: 12px; }
 .settings label { display: grid; grid-template-columns: 1fr 170px 60px; align-items: center; gap: 10px; font-size: 16px; }
@@ -232,3 +232,19 @@ button { font-family: var(--serif); }
 #awake .t { font-size: 38px; margin: 0 0 18px; animation: awakeIn 3s ease-out; }
 #awake .s { font-size: 18px; opacity: 0.8; font-style: italic; animation: awakeIn 5s ease-out; }
 @keyframes awakeIn { from { opacity: 0; } to { opacity: 1; } }
+
+/* Geteilte Nacht */
+#netBadge { position: fixed; top: 14px; right: 16px; z-index: 7; font: 12px Georgia, serif; letter-spacing: 0.08em; color: #f4e6cc; background: rgba(20, 14, 26, 0.55); padding: 5px 10px; border-radius: 12px; pointer-events: none; }
+#netTags { position: fixed; inset: 0; pointer-events: none; z-index: 5; }
+#netTags .tag { position: absolute; transform: translate(-50%, -100%); font: italic 15px Georgia, serif; text-shadow: 0 0 6px rgba(0, 0, 0, 0.9); white-space: nowrap; }
+.netpanel { margin-top: 16px; padding-top: 12px; border-top: 1px solid rgba(255, 240, 210, 0.18); text-align: left; }
+.netpanel h3 { margin: 0 0 8px; font: 13px Georgia, serif; text-transform: uppercase; letter-spacing: 0.22em; opacity: 0.8; }
+.netpanel .row { display: flex; gap: 8px; align-items: center; margin: 6px 0; flex-wrap: wrap; }
+.netpanel input { background: rgba(255, 245, 225, 0.08); color: #f6ead4; border: 1px solid rgba(255, 240, 210, 0.3); border-radius: 6px; padding: 6px 8px; font: 14px Georgia, serif; }
+.netpanel input.code { width: 5.2em; text-transform: uppercase; letter-spacing: 0.25em; text-align: center; }
+.netpanel .hint { font-size: 12px; opacity: 0.7; margin: 6px 0 0; }
+.netpanel .big { font-size: 16px; margin: 4px 0; }
+.netpanel .big b { letter-spacing: 0.3em; font-size: 22px; }
+.netpanel.title { border-top: 0; text-align: center; }
+.netpanel.title .row { justify-content: center; }
+.netpanel .msg { font-size: 13px; min-height: 1.2em; opacity: 0.85; margin: 4px 0 0; }

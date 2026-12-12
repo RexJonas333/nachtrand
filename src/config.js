@@ -1,5 +1,5 @@
 // Zentrale Einstellungen
-export const VERSION = '1.6.0';
+export const VERSION = '1.7.0';
 // Debug-Menü (F9) nur mit ?debug in der Adresse, z. B. http://localhost:8000/?debug
 export const DEBUG = typeof location !== 'undefined' && new URLSearchParams(location.search).has('debug');
 export const SAVE_KEY = 'nachtrand.save';
