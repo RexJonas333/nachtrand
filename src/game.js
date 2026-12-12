@@ -62,6 +62,8 @@ import { NetSession } from './net/session.js';
 import { NetUI } from './ui/netUI.js';
 import { addCoop } from './systems/coop.js';
 import { scatterDetail } from './world/detail.js';
+import { Achievements } from './systems/achievements.js';
+import { native, nativeInfo } from './platform/native.js';
 
 const SCENES = {
   lobby: buildLobby, room1: buildRoom01, room2: buildRoom02, room3: buildRoom03, room4: buildRoom04, room5: buildRoom05,
@@ -148,6 +150,13 @@ export class Game {
     setDigitLabel((n) => this.digitOf(n));
     this.netUI = new NetUI(this);
     this.padNav = new PadNav(this);
+    this.achievements = new Achievements(this);
+    // Desktop/Steam: Einladung eines Freundes annehmen (auch wenn Steam das Spiel damit gestartet hat)
+    if (native) {
+      native.steam.onJoinLobby((id) => this.net.joinSteam(id));
+      const pending = (nativeInfo() || {}).pendingLobby;
+      if (pending) setTimeout(() => this.net.joinSteam(pending), 1500);
+    }
     this.events.on('netEvent', (d) => {
       if (d.kind !== 'use' || !d.data || d.data.scene !== this.sceneName || this.mode !== 'play') return;
       const it = this.scene.interactables.find((i) => i.shared && i.key === d.data.key);
@@ -780,6 +789,23 @@ export class Game {
     this.roll = this.save.settings.reduceMotion ? 0 : Math.PI;
   }
 
+  toggleFullscreen(on) {
+    const s = this.save.settings;
+    s.fullscreen = on === undefined ? !s.fullscreen : !!on;
+    this.applyFullscreen();
+    this.persist();
+  }
+  applyFullscreen() {
+    const on = !!this.save.settings.fullscreen;
+    if (native) native.setFullscreen(on);
+    else {
+      try {
+        if (on && !document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
+        if (!on && document.fullscreenElement) document.exitFullscreen().catch(() => {});
+      } catch (_) { /* Browser lässt es nicht zu */ }
+    }
+  }
+
   // Aufforderungen zeigen die echte Taste (neu belegt oder Gamepad-Knopf)
   keyLabel(lbl) {
     if (!lbl || typeof lbl !== 'string') return lbl;
@@ -799,6 +825,7 @@ export class Game {
     this.input.toggleRun = !!s.toggleRun;
     document.documentElement.style.setProperty('--ui', String(s.uiScale || 1));
     document.body.classList.toggle('contrast', !!s.contrast);
+    if (this._fsApplied !== !!s.fullscreen) { this._fsApplied = !!s.fullscreen; if (native || fromMenu) this.applyFullscreen(); }
     const q = QUALITY[s.quality] || QUALITY.mittel;
     const P = this.post.params;
     P.bloom = q.bloom;
@@ -1077,6 +1104,8 @@ export class Game {
     // Tasten
     inp.poll(dt);
     this.padNav.update();
+    if (this.achievements) this.achievements.update(dt);
+    if (inp.hit('F11')) this.toggleFullscreen();
     if (inp.hit('F3')) this.showFps = !this.showFps;
     if (inp.hit('F9') && DEBUG) this.debug.toggle();
     if (this.mode === 'play') this.handleKeys();

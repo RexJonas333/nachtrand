@@ -2,6 +2,13 @@
 
 Für den Obsidian-Vault (`C:\ClaudeChatProgram\Claude-Gehirn`) gedacht.
 
+## Stand (12.12.2026) – Phase 11 Desktop und Steam (Version 1.12.0)
+- Desktop-Programm mit Electron (`electron/`), Windows-Build mit electron-builder (`npm run dist`). Spielstand als Datei und in der Steam Cloud.
+- Steam über steamworks.js: Erfolge (21), Freunde einladen, Mehrspieler über Steam Networking, Overlay. Ohne Steam läuft alles weiter.
+- Vollbild (F11, Einstellung), „Beenden“ auf dem Titelbild der Desktop-Fassung, Programmsymbol.
+- Test-App-ID 480 (Spacewar) in `steam_appid.txt` bis zur eigenen App-ID.
+- Anleitung für Steamworks in `docs/steam.md`.
+
 ## Stand (12.12.2026) – Phase 10 Grafik II (Version 1.11.0)
 - Lichtstrahlen zur Sonne hin, je Ort abgestimmt.
 - Sonnenaufgang neu: steigende Sonne, Farbwechsel, Nebelbänke, Lichtstrahlen. Morgenlicht in Zimmer 13 mit Strahlen durchs Fenster.

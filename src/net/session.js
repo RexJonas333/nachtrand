@@ -5,6 +5,8 @@
 import { worldSnapshot, diff, applyPatch, filterGuestPatch, mergeProgress, WORLD_KEYS } from '../core/world.js';
 import { LocalTransport } from './transport.js';
 import { WebRTCTransport, LocalSignaler, PeerJSSignaler } from './webrtc.js';
+import { SteamTransport } from './steamTransport.js';
+import { native } from '../platform/native.js';
 import { loadSave, writeSave } from '../core/save.js';
 import { Avatars } from './avatars.js';
 
@@ -56,9 +58,10 @@ export class NetSession {
   playerCount() { return this.peers.size + (this.active ? 1 : 0); }
 
   // ---------- Starten und Beenden ----------
-  host(code = makeCode(), online = false) {
+  host(code = makeCode(), online = false, factory = null) {
     if (online && !isOnlineCode(code)) code = makeCode(6);
     if (this.active) this.leave(true);
+    this.factory = factory;
     this.code = code.toUpperCase();
     this.role = 'host';
     this.hostId = this.id;
@@ -69,8 +72,9 @@ export class NetSession {
     return this.code;
   }
 
-  join(code, onFail = null) {
+  join(code, onFail = null, factory = null) {
     if (this.active) this.leave(true);
+    this.factory = factory;
     this.code = code.toUpperCase();
     this.role = 'guest';
     this.hostId = null;
@@ -81,7 +85,7 @@ export class NetSession {
   }
 
   open() {
-    this.tr = this.makeTransport(this.code, this.role);
+    this.tr = this.factory ? this.factory() : this.makeTransport(this.code, this.role);
     this.tr.onMessage = (m) => this.receive(m);
     this.tr.onError = (why) => {
       if (this.isGuest && !this.joined) this.fail(why === 'notFound' ? 'notFound' : why);
@@ -99,8 +103,26 @@ export class NetSession {
     ];
   }
 
+  // ---------- Steam: Freunde einladen statt Code ----------
+  get steam() { return this.code === 'STEAM'; }
+  async hostSteam() {
+    if (!native) return;
+    const L = await native.steam.createLobby();
+    if (!L) { this.game.events.emit('net', { kind: 'failed', why: 'steam' }); return; }
+    this.host('STEAM', false, () => new SteamTransport('host', native, L));
+    native.steam.invite();
+  }
+  async joinSteam(lobbyId) {
+    if (!native) return;
+    let L = null;
+    try { L = await native.steam.joinLobby(lobbyId); } catch (_) { L = null; }
+    if (!L) { this.game.events.emit('net', { kind: 'failed', why: 'notFound' }); return; }
+    this.join('STEAM', null, () => new SteamTransport('guest', native, L));
+  }
+
   leave(silent = false) {
     if (!this.role) return;
+    if (this.steam && native) native.steam.leaveLobby();
     this.send({ t: 'bye', to: '*' });
     const wasGuest = this.isGuest && this.joined;
     for (const u of this.unsub) u();

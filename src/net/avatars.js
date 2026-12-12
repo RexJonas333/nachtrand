@@ -96,6 +96,7 @@ export class Avatars {
       if (!sepOn && this.sep && this.sep.lost && cam && Math.hypot(s.pos[0] - cam.pos[0], s.pos[2] - cam.pos[2]) < 4) {
         this.sep.lost = false;
         this.game.director.stinger('release');
+        this.game.events.emit('reunited', {});
         this.game.hud.toast(this.game.dialogue.fill(this.game.dialogue.get('net.found'), { name: p.name }), 3.5);
       }
       if (sepOn) { a.wx = s.pos; continue; }

@@ -26,6 +26,7 @@ export class Menus {
         <div class="buttons">
           ${hasSave ? `<button data-a="continue" class="primary">${this.game.save && this.game.save.flags && this.game.save.flags.awake ? 'Noch einmal einschlafen' : 'Weiter träumen'}</button>` : ''}
           <button data-a="new" class="${hasSave ? '' : 'primary'}">${hasSave ? 'Neu einchecken' : 'Einchecken'}</button>
+          ${window.nachtrandNative ? '<button data-a="quit">Beenden</button>' : ''}
         </div>
         <p class="confirm hidden">Der alte Traum wird vergessen. Sicher?
           <button data-a="yes">Ja, neu</button><button data-a="no">Nein</button></p>
@@ -44,6 +45,7 @@ export class Menus {
       this.game.sfx.ui();
       const a = b.dataset.a;
       if (a === 'continue') { this.hideTitle(); onContinue(); }
+      if (a === 'quit') { window.nachtrandNative.quit(); return; }
       if (a === 'new') { if (hasSave) confirm.classList.remove('hidden'); else { this.hideTitle(); onNew(); } }
       if (a === 'yes') { this.hideTitle(); onNew(); }
       if (a === 'no') confirm.classList.add('hidden');

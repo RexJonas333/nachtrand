@@ -25,6 +25,8 @@ Es gibt nichts zu gewinnen. Es gibt Türme, deren Schwerkraft kippt, einen See, 
 
 ## Spielen
 
+**Als Programm (Windows):** `Nachtrand.exe` starten, oder selbst bauen: `npm install`, dann `npm start` oder `npm run dist`. Einzelheiten und Steam: [docs/steam.md](docs/steam.md).
+
 **Online:** über GitHub Pages (siehe unten), sobald veröffentlicht.
 
 **Lokal (Windows):** Das Spiel nutzt ES-Module und braucht deshalb einen lokalen Server. Ein Doppelklick auf `index.html` funktioniert nicht.

@@ -3,7 +3,7 @@ import { ACTIONS, keyName, PAD_LABELS } from '../core/input.js';
 
 export const SETTING_DEFAULTS = {
   sens: 1, fov: 80, music: 0.7, sfx: 0.8, reduceMotion: false, quality: 'mittel', grusel: 'normal', flashProtect: false,
-  keys: {}, padSens: 1, invertY: false, toggleRun: false, captions: false, uiScale: 1, contrast: false,
+  keys: {}, padSens: 1, invertY: false, toggleRun: false, captions: false, uiScale: 1, contrast: false, fullscreen: false,
 };
 
 export function buildSettings(container, settings, onChange, input = null) {
@@ -20,6 +20,7 @@ export function buildSettings(container, settings, onChange, input = null) {
         <option value="hoch">hoch</option>
       </select>
     </label>
+    <label class="row">Vollbild (F11) <input type="checkbox" data-k="fullscreen"></label>
     </details>
     <details><summary>Steuerung</summary>
     <label>Mausempfindlichkeit <input type="range" data-k="sens" min="0.2" max="2.5" step="0.05"><output></output></label>

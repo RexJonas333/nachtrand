@@ -46,6 +46,11 @@ export function migrate(s) {
 }
 
 export function loadSave() {
+  // Desktop: Datei im Benutzerordner (und Steam Cloud). Fällt auf den Browser-Speicher zurück.
+  try {
+    const n = typeof window !== 'undefined' && window.nachtrandNative;
+    if (n) { const raw = n.readSave(); if (raw) return migrate(JSON.parse(raw)); }
+  } catch (e) { /* weiter mit dem Browser-Speicher */ }
   try {
     const raw = localStorage.getItem(SAVE_KEY);
     if (!raw) return memoryFallback ? migrate(memoryFallback) : null;
@@ -57,6 +62,11 @@ export function loadSave() {
 
 export function writeSave(s) {
   memoryFallback = s;
+  s.savedAt = Date.now();
+  try {
+    const n = typeof window !== 'undefined' && window.nachtrandNative;
+    if (n) n.writeSave(JSON.stringify(s));
+  } catch (e) { /* weiter */ }
   try {
     localStorage.setItem(SAVE_KEY, JSON.stringify(s));
     return true;
