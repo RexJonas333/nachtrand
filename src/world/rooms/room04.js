@@ -163,7 +163,7 @@ export function buildRoom04(game) {
   let digitShown = false;
   const digitAvailable = () => !game.save.carrying && !game.save.clockDigits.includes(4);
   scene.interact({
-    pos: drawerPos, r: 0.6, range: 2.6,
+    pos: drawerPos, r: 0.6, range: 2.6, shared: true,
     label: () => (ebb > 0.95 ? 'E – Schublade öffnen' : 'E – an der Schublade ziehen'),
     enabled: () => digitAvailable() && !digitShown,
     use: () => {

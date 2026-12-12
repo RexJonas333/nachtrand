@@ -717,6 +717,186 @@
     0.7
    ],
    "loreId": "d_f"
+  },
+  {
+   "id": "p1",
+   "room": 1,
+   "kind": "pair",
+   "slot": null,
+   "name": "Zwei Schlüssel an einem Ring",
+   "line": "Einer schließt auf. Der andere schließt wieder zu.",
+   "model": "masterKey",
+   "tint": [
+    1.1,
+    0.95,
+    0.7
+   ],
+   "loreId": "z1"
+  },
+  {
+   "id": "p2",
+   "room": 2,
+   "kind": "pair",
+   "slot": null,
+   "name": "Angelschnur mit zwei Haken",
+   "line": "Man fängt nur, wenn beide gleichzeitig ziehen.",
+   "model": "lure",
+   "tint": [
+    0.7,
+    0.9,
+    1.1
+   ],
+   "loreId": "z2"
+  },
+  {
+   "id": "p3",
+   "room": 3,
+   "kind": "pair",
+   "slot": null,
+   "name": "Dosentelefon",
+   "line": "Die Schnur ist durchgeschnitten. Es geht trotzdem.",
+   "model": "jar",
+   "tint": [
+    1,
+    0.8,
+    0.6
+   ],
+   "loreId": "z3"
+  },
+  {
+   "id": "p4",
+   "room": 4,
+   "kind": "pair",
+   "slot": null,
+   "name": "Zwei Uhrzeiger",
+   "line": "Sie zeigen nie dieselbe Zeit und treffen sich trotzdem jede Stunde.",
+   "model": "hourglass",
+   "tint": [
+    0.8,
+    0.8,
+    1.2
+   ],
+   "loreId": "z4"
+  },
+  {
+   "id": "p5",
+   "room": 5,
+   "kind": "pair",
+   "slot": null,
+   "name": "Taschenlampe mit Morsezeichen",
+   "line": "Drei kurz, drei lang, drei kurz. Und dann: hier.",
+   "model": "coldLantern",
+   "tint": [
+    1.1,
+    1,
+    0.7
+   ],
+   "loreId": "z5"
+  },
+  {
+   "id": "p6",
+   "room": 6,
+   "kind": "pair",
+   "slot": null,
+   "name": "Zwei Zahnräder",
+   "line": "Allein dreht sich keins.",
+   "model": "gearHeart",
+   "tint": [
+    0.9,
+    1,
+    1.1
+   ],
+   "loreId": "z6"
+  },
+  {
+   "id": "p7",
+   "room": 7,
+   "kind": "pair",
+   "slot": null,
+   "name": "Zweistimmige Muschel",
+   "line": "Halt sie ans Ohr. Du hörst jemanden lachen, den du kennst.",
+   "model": "shell",
+   "tint": [
+    1,
+    0.85,
+    0.95
+   ],
+   "loreId": "z7"
+  },
+  {
+   "id": "p8",
+   "room": 8,
+   "kind": "pair",
+   "slot": null,
+   "name": "Zwei Fahrkarten",
+   "line": "Eine für dich. Eine für den Platz daneben.",
+   "model": "ticket",
+   "tint": [
+    0.95,
+    0.95,
+    1.2
+   ],
+   "loreId": "z8"
+  },
+  {
+   "id": "p9",
+   "room": 9,
+   "kind": "pair",
+   "slot": null,
+   "name": "Freundschaftsbuch",
+   "line": "Zwei Seiten, zwei Handschriften. Die zweite ist ungeübter.",
+   "model": "album",
+   "tint": [
+    1,
+    0.9,
+    0.75
+   ],
+   "loreId": "z9"
+  },
+  {
+   "id": "p10",
+   "room": 10,
+   "kind": "pair",
+   "slot": null,
+   "name": "Gänseblümchenkette",
+   "line": "Zu lang für einen Hals. Genau richtig für zwei.",
+   "model": "plant",
+   "tint": [
+    1.1,
+    1.05,
+    0.9
+   ],
+   "loreId": "z10"
+  },
+  {
+   "id": "p11",
+   "room": 11,
+   "kind": "pair",
+   "slot": null,
+   "name": "Zettel, unter der Bank weitergereicht",
+   "line": "„Nach der Schule? Zelt aus Decken. Du bringst die Taschenlampe.“",
+   "model": "report",
+   "tint": [
+    1,
+    0.95,
+    0.8
+   ],
+   "loreId": "z11"
+  },
+  {
+   "id": "p12",
+   "room": 12,
+   "kind": "pair",
+   "slot": null,
+   "name": "Zwei Kissen, eins zerdrückt",
+   "line": "Jemand hat hier neben dir geschlafen.",
+   "model": "tinyBed",
+   "tint": [
+    0.85,
+    0.9,
+    1.15
+   ],
+   "loreId": "z12"
   }
  ],
  "merchant": []

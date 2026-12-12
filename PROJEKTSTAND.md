@@ -2,6 +2,13 @@
 
 Für den Obsidian-Vault (`C:\ClaudeChatProgram\Claude-Gehirn`) gedacht.
 
+## Stand (12.12.2026) – Phase 7 Multiplayer komplett (Version 1.8.0)
+- Übers Internet: WebRTC (`src/net/webrtc.js`) mit dem öffentlichen PeerJS-Vermittler. Code mit 6 Buchstaben = Internet, 4 = dieser PC.
+- Geteilte Rätsel: Schalter und Funde über den Weltzustand, dazu Aktionen, die bei allen im Zimmer mitlaufen (Zimmer 4 Schublade, Zimmer 10 Summblumen).
+- Zwillingsstellen in allen 12 Zimmern (`src/systems/coop.js`): Platten, Blick, Glocken. Belohnung: 12 Zwillingsstücke mit der Geschichte des zweiten Träumers.
+- Grusel zu zweit (Trennung in Grusel-Zimmern, Wiederfinden als Erlösung), Echo von Zurückspulen und Blinzeln, Spieler als Hindernis.
+- Test-Bot `tools/bots/koop2.py`. Beschreibung in `docs/kern.md`.
+
 ## Stand (12.12.2026) – Phase 6 Kern-Schicht und Geteilte Nacht (Version 1.7.0)
 - Kern-Schicht: Weltzustand (`src/core/world.js`) getrennt vom persönlichen Zustand, Ereignis-Bus (`game.events`) für Ort, Fund, Fähigkeit, Ende.
 - Netzcode (`src/net/`): Gastgeber führt, Gäste schicken Bewegung und Änderungen. Übertragungsweg austauschbar, heute zwei Fenster auf einem PC (BroadcastChannel).

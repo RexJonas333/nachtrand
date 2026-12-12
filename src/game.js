@@ -59,6 +59,7 @@ import { buildHeldGeo, buildHandGeo, HELD_ITEMS } from './world/heldItem.js';
 import { Events } from './core/events.js';
 import { NetSession } from './net/session.js';
 import { NetUI } from './ui/netUI.js';
+import { addCoop } from './systems/coop.js';
 
 const SCENES = {
   lobby: buildLobby, room1: buildRoom01, room2: buildRoom02, room3: buildRoom03, room4: buildRoom04, room5: buildRoom05,
@@ -144,6 +145,11 @@ export class Game {
     this.applySettings();
     setDigitLabel((n) => this.digitOf(n));
     this.netUI = new NetUI(this);
+    this.events.on('netEvent', (d) => {
+      if (d.kind !== 'use' || !d.data || d.data.scene !== this.sceneName || this.mode !== 'play') return;
+      const it = this.scene.interactables.find((i) => i.shared && i.key === d.data.key);
+      if (it) { this.remoteUse = true; try { it.use(); } finally { this.remoteUse = false; } }
+    });
     window.__nr = this;
   }
 
@@ -279,6 +285,7 @@ export class Game {
     this.events.emit('scene', { name });
     this.director.setRoom(name);
     this.mutations = applyMutations(this, this.scene);
+    this.coop = addCoop(this, this.scene);
     // Tiefe 4: Dieses Zimmer verschmilzt vielleicht mit einem anderen
     this.mergeWith = mergePartner(this, name);
     if (this.mergeWith && this.save.envCache) { this.mergeEnv = this.save.envCache[this.mergeWith]; const a = name.replace('room', ''), b = this.mergeWith.replace('room', ''); setTimeout(() => { if (this.sceneName === name) this.hud.toast(this.dialogue.fill(this.dialogue.get('depth.merged'), { a, b }), 4.5); }, 2500); }
@@ -1073,7 +1080,10 @@ export class Game {
       pl.floatMax = this.upgrades.has(this.save, 'haengematte') ? 4.5 : 3;
       pl.lawGravity = this.laws.gravityMul() * (moon ? 0.55 : 1) * (this.mutations ? this.mutations.gravity(pl.feetWorld()) : 1);
       const wasGround = pl.onGround;
-      const info = movePlayer(pl, move, dt, this.scene.getColliders(pl.flipped));
+      let cols = this.scene.getColliders(pl.flipped);
+      const others = !pl.flipped && this.net.colliders();
+      if (others) { const base = cols; cols = base.concat(others); cols.terrain = base.terrain; }
+      const info = movePlayer(pl, move, dt, cols);
       if (this.findEffect('glide') && !pl.onGround && !pl.flipped && pl.vel[1] < -2.4) pl.vel[1] = -2.4;      if (move.jump && wasGround && !pl.onGround) this.laws.onJump(pl);
       if (pl.floating && this.scene.drainsClarity) this.clarity.value = Math.max(0, this.clarity.value - ABILITIES.float.cost * dt);
       if (pl.onGround && info.moved > 0) {
@@ -1143,6 +1153,7 @@ export class Game {
     this.transition.update(dt);
     this.director.update(dt);
     if (this.mutations) this.mutations.update(this.sceneTime || 0);
+    if (this.coop && this.mode === 'play') this.coop.update(dt, this.sceneTime || 0);
     this.film.update(dt);
     this.dlg.update(dt);
     this.hud.update(dt);
@@ -1192,7 +1203,11 @@ export class Game {
       if (this.notebook.active) { this.notebook.close(); return; }
       if (this.hotel.active) { this.hotel.close(); return; }
       const tg = this.findTarget();
-      if (tg) tg.use();
+      if (tg) {
+        tg.use();
+        // Geteiltes Rätsel: die anderen im selben Zimmer erleben dieselbe Aktion
+        if (tg.shared && this.net.active && tg.key) this.events.emit('use', { scene: this.sceneName, key: tg.key });
+      }
       else if (this.scene.onEmptyUse) this.scene.onEmptyUse();
     }
   }

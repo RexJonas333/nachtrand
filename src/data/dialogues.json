@@ -839,10 +839,16 @@
     "title": "Geteilte Nacht",
     "nameLabel": "Dein Name",
     "namePh": "Träumer",
-    "hostBtn": "Nacht teilen",
+    "hostBtn": "Auf diesem PC teilen",
+    "hostOnlineBtn": "Übers Internet teilen",
+    "online": "Internet",
+    "onlineHint": "Schick den Code an deine Freunde. Sie öffnen das Spiel im Browser und geben ihn auf dem Titelbild ein.",
+    "localHint": "Öffne ein zweites Fenster mit derselben Adresse und gib dort den Code ein.",
+    "taken": "Der Code {code} ist gerade belegt. Bitte noch einmal teilen.",
+    "offline": "Der Vermittler ist nicht erreichbar. Ohne ihn finden sich die Spieler nicht. Später noch einmal versuchen.",
     "joinBtn": "Beitreten",
     "joinTitleBtn": "Einer Nacht beitreten",
-    "hint": "Wer teilt, bekommt einen Code aus vier Buchstaben. Wer beitritt, gibt ihn ein. Im Moment geht das mit zwei Fenstern auf demselben PC.",
+    "hint": "Wer teilt, bekommt einen Code. Vier Buchstaben: zweites Fenster auf diesem PC. Sechs Buchstaben: übers Internet.",
     "yourCode": "Code der Nacht:",
     "with": "Mit dir träumen: {names}",
     "nobody": "noch niemand",
@@ -862,6 +868,14 @@
     "newNight": "Der Gastgeber ist aufgewacht. Eine neue Nacht beginnt für euch alle.",
     "peerFound": "{name} hat etwas gefunden: {item}.",
     "peerEnding": "{name} geht einem Ende entgegen.",
-    "hostOnly": "Das entscheidet in der geteilten Nacht der Gastgeber."
+    "hostOnly": "Das entscheidet in der geteilten Nacht der Gastgeber.",
+    "separated": "Wo sind die anderen? Eben waren sie noch da.",
+    "found": "Da ist {name}. Da bist du ja."
+  },
+  "coop": {
+    "alone": "Eine Stelle für zwei. Allein bleibt sie stumm. (Esc → Geteilte Nacht)",
+    "bell": "E – läuten",
+    "bellAlone": "E – läuten (hier braucht es zwei)",
+    "solved": "Zu zweit. Etwas, das allein nicht ging, ist jetzt da."
   }
 }

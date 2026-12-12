@@ -48,6 +48,8 @@ export class Scene {
   }
   interact(o) {
     const it = { range: 2.6, r: 0.6, enabled: () => true, ...o };
+    // Fester Schlüssel, damit andere Spieler dieselbe Aktion im selben Zimmer finden (geteilte Rätsel)
+    it.key = o.key || (Array.isArray(o.pos) ? o.pos.map((v) => Math.round(v * 10) / 10).join(',') : null);
     this.interactables.push(it);
     return it;
   }

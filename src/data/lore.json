@@ -154,6 +154,66 @@
    "id": "d_f",
    "room": 0,
    "text": "Die Regenschirmfrau hält den Schirm nicht gegen den Regen. Sie hält ihn, damit du nicht siehst, dass es aufgehört hat."
+  },
+  {
+   "id": "z1",
+   "room": 1,
+   "text": "Es gab ein Zelt aus Wolldecken, zwischen zwei Stühlen. Darin war das Hotel zum ersten Mal."
+  },
+  {
+   "id": "z2",
+   "room": 2,
+   "text": "Wir waren zu zweit. Einer erfand die Zimmer, der andere die Regeln."
+  },
+  {
+   "id": "z3",
+   "room": 3,
+   "text": "Die Vögel mit den Zeitungen waren deine Idee. Ich fand sie albern. Ich habe sie trotzdem jede Nacht besucht."
+  },
+  {
+   "id": "z4",
+   "room": 4,
+   "text": "Wer zuerst einschläft, wartet in der Lobby. Das war die wichtigste Regel."
+  },
+  {
+   "id": "z5",
+   "room": 5,
+   "text": "In Zimmer 5 hatten wir beide Angst. Deshalb haben wir uns an den Händen gehalten und so getan, als wäre es Mut."
+  },
+  {
+   "id": "z6",
+   "room": 6,
+   "text": "Das Riesenrad haben wir nie zu Ende gebaut. Es dreht sich trotzdem."
+  },
+  {
+   "id": "z7",
+   "room": 7,
+   "text": "Du hast gesagt, Wale singen, damit die anderen wissen, wo sie sind."
+  },
+  {
+   "id": "z8",
+   "room": 8,
+   "text": "Irgendwann bist du umgezogen. Die Straße in Zimmer 8 hört seitdem nicht mehr auf."
+  },
+  {
+   "id": "z9",
+   "room": 9,
+   "text": "Im Archiv steht ein Buch mit deinem Namen. Ich habe es nie aufgeschlagen."
+  },
+  {
+   "id": "z10",
+   "room": 10,
+   "text": "Der Garten auf dem Mond war das Letzte, was wir zusammen erfunden haben."
+  },
+  {
+   "id": "z11",
+   "room": 11,
+   "text": "Wir haben uns geschworen, dass keiner allein zur Prüfung geht."
+  },
+  {
+   "id": "z12",
+   "room": 12,
+   "text": "Das Hotel war nie für einen gebaut. Deshalb war es so leer."
   }
  ]
 }

@@ -23,13 +23,14 @@ export class NetUI {
     if (d.kind === 'peerLeft') T('peerLeft', { name: d.name });
     if (d.kind === 'hostLeft') T('hostLeft', {}, 6);
     if (d.kind === 'left') T('left');
-    if (d.kind === 'failed') T(d.why === 'full' ? 'full' : 'notFound', { code: n.code || '' }, 6);
+    const failKey = (w) => ({ full: 'full', taken: 'taken', offline: 'offline', server: 'offline' }[w] || 'notFound');
+    if (d.kind === 'failed') T(failKey(d.why), { code: n.code || '' }, 6);
     if (d.kind === 'newNight') T('newNight', {}, 5);
     // Auf dem Titelbild gibt es keine Einblendungen: Meldung direkt unter das Eingabefeld
     const msg = document.querySelector('.netpanel.title .msg');
     if (msg && g.mode === 'title') {
       if (d.kind === 'joining') msg.textContent = this.text('joining', { code: d.code });
-      if (d.kind === 'failed') msg.textContent = this.text(d.why === 'full' ? 'full' : 'notFound', { code: n.code || '' });
+      if (d.kind === 'failed') msg.textContent = this.text(failKey(d.why), { code: n.code || '' });
     }
     this.refresh();
   }
@@ -48,7 +49,7 @@ export class NetUI {
     const n = this.game.net;
     if (!n.active || (n.isGuest && !n.joined)) { this.badge.classList.add('hidden'); return; }
     this.badge.classList.remove('hidden');
-    this.badge.textContent = this.text('badge', { code: n.code, n: n.playerCount() });
+    this.badge.textContent = this.text('badge', { code: n.code, n: n.playerCount() }) + (n.online ? ' · ' + this.text('online') : '');
   }
 
   // Bereich im Pausenmenü
@@ -60,13 +61,13 @@ export class NetUI {
     if (!n.active) {
       box.innerHTML = `<h3>${this.text('title')}</h3>
         <label>${this.text('nameLabel')} <input class="nm" maxlength="16" value="${name}" placeholder="${this.text('namePh')}"></label>
-        <div class="row"><button data-n="host">${this.text('hostBtn')}</button>
-        <input class="code" maxlength="4" placeholder="CODE"><button data-n="join">${this.text('joinBtn')}</button></div>
+        <div class="row"><button data-n="host">${this.text('hostBtn')}</button><button data-n="hostOnline">${this.text('hostOnlineBtn')}</button></div>
+        <div class="row"><input class="code" maxlength="6" placeholder="CODE"><button data-n="join">${this.text('joinBtn')}</button></div>
         <p class="hint">${this.text('hint')}</p>`;
     } else if (n.isHost) {
       const names = [...n.peers.values()].map((p) => esc(p.name)).join(', ') || this.text('nobody');
       box.innerHTML = `<h3>${this.text('title')}</h3><p class="big">${this.text('yourCode')} <b>${esc(n.code)}</b></p>
-        <p class="hint">${this.text('with', { names })}</p><div class="row"><button data-n="leave">${this.text('stopBtn')}</button></div>`;
+        <p class="hint">${this.text('with', { names })}</p><p class="hint">${this.text(n.online ? 'onlineHint' : 'localHint')}</p><div class="row"><button data-n="leave">${this.text('stopBtn')}</button></div>`;
     } else {
       box.innerHTML = `<h3>${this.text('title')}</h3><p class="big">${this.text('guestOf', { code: esc(n.code) })}</p>
         <div class="row"><button data-n="leave">${this.text('leaveBtn')}</button></div>`;
@@ -79,7 +80,8 @@ export class NetUI {
       const a = b.dataset.n;
       if (nm) g.save.settings.name = nm.value.trim().slice(0, 16);
       if (a === 'host') n.host();
-      if (a === 'join') { const c = box.querySelector('.code').value.trim(); if (c.length === 4) n.join(c); else return; }
+      if (a === 'hostOnline') n.host(undefined, true);
+      if (a === 'join') { const c = box.querySelector('.code').value.trim(); if (c.length === 4 || c.length === 6) n.join(c); else return; }
       if (a === 'leave') n.leave();
       onClose();
     }));
@@ -90,12 +92,12 @@ export class NetUI {
   titleJoin(root, onJoin) {
     const box = document.createElement('div');
     box.className = 'netpanel title';
-    box.innerHTML = `<div class="row"><input class="code" maxlength="4" placeholder="CODE"><button data-n="join">${this.text('joinTitleBtn')}</button></div><p class="msg"></p>`;
+    box.innerHTML = `<div class="row"><input class="code" maxlength="6" placeholder="CODE"><button data-n="join">${this.text('joinTitleBtn')}</button></div><p class="msg"></p>`;
     const inp = box.querySelector('input');
     inp.addEventListener('keydown', (e) => e.stopPropagation());
     box.querySelector('button').addEventListener('click', () => {
       const c = inp.value.trim();
-      if (c.length !== 4) return;
+      if (c.length !== 4 && c.length !== 6) return;
       this.game.sfx.ui();
       onJoin(c);
     });

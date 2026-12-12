@@ -150,13 +150,13 @@ export function buildRoom10(game) {
       const f = { i, pos, d, glow: 0, bed: k };
       set.push(f);
       flowers.push(f);
-      scene.interact({ pos: [pos[0], tr.y + 1.0, pos[2]], r: 0.5, range: 2.6, label: 'E – summen lassen', use: () => press(k, i) });
+      scene.interact({ pos: [pos[0], tr.y + 1.0, pos[2]], r: 0.5, range: 2.6, label: 'E – summen lassen', shared: true, use: () => press(k, i) });
     }
     // Summstein: spielt die Melodie vor
     g.add(cyl(7, 0.45, 0.6, 1.0), T(tr.c[0], tr.y, tr.c[2]), [0.42, 0.44, 0.5], 0, { jitter: 0.08 });
     g.add(sphere(6, 4), T(tr.c[0], tr.y + 1.05, tr.c[2], 0, 0, 0, 0.42, 0.2, 0.42), [0.5, 0.52, 0.58]);
     scene.cyl(tr.c[0], tr.c[2], 0.55, tr.y, tr.y + 1.1);
-    scene.interact({ pos: [tr.c[0], tr.y + 1.1, tr.c[2]], r: 0.6, range: 2.8, label: 'E – dem Stein zuhören', use: () => playMelody(k) });
+    scene.interact({ pos: [tr.c[0], tr.y + 1.1, tr.c[2]], r: 0.6, range: 2.8, label: 'E – dem Stein zuhören', shared: true, use: () => playMelody(k) });
     return { set, input: [], solved: k < 2 ? !!S.flags['r10_gate' + k] : !!S.flags.r10_gate2, play: null };
   });
   addThing(scene, game, [TERR[0].c[0], 1.1, TERR[0].c[2]], 'summstein');

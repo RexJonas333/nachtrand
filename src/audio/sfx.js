@@ -6,6 +6,7 @@ export class Sfx {
   get ok() { return this.A.ready; }
 
   tone(freq, dur, vol, type = 'sine', wet = 0.4, when = 0, attack = 0.01) {
+    if (!this.A.ready || !this.A.ctx) return null;
     const ctx = this.A.ctx, t = ctx.currentTime + when;
     const o = ctx.createOscillator(); o.type = type; o.frequency.value = freq;
     const g = ctx.createGain();

@@ -60,7 +60,7 @@ export class Notebook {
   }
 }
 
-const KINDS = { memory: 'Erinnerung', gift: 'Geschenk', curio: 'Kuriosität', depth: 'Tiefe' };
-const KCLASS = { memory: 'dream', gift: 'common', curio: 'rare', depth: 'dream' };
+const KINDS = { memory: 'Erinnerung', gift: 'Geschenk', curio: 'Kuriosität', depth: 'Tiefe', pair: 'Zu zweit' };
+const KCLASS = { memory: 'dream', gift: 'common', curio: 'rare', depth: 'dream', pair: 'rare' };
 const rarityClass = (r) => ({ 'gewöhnlich': 'common', 'selten': 'rare', 'traumhaft': 'dream' }[r] || 'common');
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));

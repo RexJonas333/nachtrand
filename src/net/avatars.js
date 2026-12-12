@@ -48,20 +48,57 @@ export class Avatars {
         const k = (t - A.at) / Math.max(1, B.at - A.at);
         if (A.flipped !== B.flipped) return k < 0.5 ? A : B;
         const L = (x, y) => x + (y - x) * k;
-        return { pos: [L(A.pos[0], B.pos[0]), L(A.pos[1], B.pos[1]), L(A.pos[2], B.pos[2])], fwd: [L(A.fwd[0], B.fwd[0]), L(A.fwd[1], B.fwd[1])], flipped: B.flipped };
+        return { pos: [L(A.pos[0], B.pos[0]), L(A.pos[1], B.pos[1]), L(A.pos[2], B.pos[2])], fwd: [L(A.fwd[0], B.fwd[0]), L(A.fwd[1], B.fwd[1]), L(A.fwd[2] || 0, B.fwd[2] || 0)], flipped: B.flipped };
       }
     }
     return b[b.length - 1];
   }
 
+  // Grusel zu zweit: In Grusel-Zimmern verliert man sich zeitweise. Man hört die anderen noch,
+  // sieht sie aber nicht. Das Wiederfinden ist die Erlösung.
+  separation(dt, anyHere) {
+    const g = this.game, d = g.director;
+    const horror = !!(d && d.mood && d.mood.horror) && g.save.settings.grusel !== 'sanft' && g.mode === 'play' && !g.filmMode;
+    const S = this.sep || (this.sep = { on: false, t: 25 + Math.random() * 20, scene: null, stepT: 0, lost: false });
+    if (S.scene !== g.sceneName) { S.scene = g.sceneName; S.on = false; S.t = 20 + Math.random() * 25; }
+    if (!horror || !anyHere) { S.on = false; return; }
+    S.t -= dt;
+    if (S.t <= 0) {
+      S.on = !S.on;
+      S.t = S.on ? 14 + Math.random() * 12 : 40 + Math.random() * 30;
+      if (S.on) { S.lost = true; d.stinger('dread'); g.hud.toast(g.dialogue.get('net.separated'), 3.5); }
+    }
+    if (S.on) {
+      // Schritte der anderen aus wechselnden Richtungen
+      S.stepT -= dt;
+      if (S.stepT <= 0) {
+        S.stepT = 0.5 + Math.random() * 0.4;
+        const c = g.cam.pos, a = Math.random() * Math.PI * 2;
+        d.step([c[0] + Math.cos(a) * 6, c[1], c[2] + Math.sin(a) * 6], 0.5);
+      }
+    }
+  }
+
   update(peers, sceneName, cam) {
     const out = [];
     const t = performance.now() / 1000;
+    const dt = Math.min(0.1, t - (this.lastT || t)); this.lastT = t;
+    this.separation(dt, [...peers.values()].some((p) => p.scene === sceneName));
+    const sepOn = !!(this.sep && this.sep.on);
     for (const p of peers.values()) {
       const a = this.ensure(p);
       const s = p.scene === sceneName ? this.sample(p) : null;
       a.here = !!s;
+      a.hidden = sepOn;
       if (!s) continue;
+      a.look = s.fwd;
+      // Nach der Trennung: wer sich wiederfindet, bekommt die Erlösung
+      if (!sepOn && this.sep && this.sep.lost && cam && Math.hypot(s.pos[0] - cam.pos[0], s.pos[2] - cam.pos[2]) < 4) {
+        this.sep.lost = false;
+        this.game.director.stinger('release');
+        this.game.hud.toast(this.game.dialogue.fill(this.game.dialogue.get('net.found'), { name: p.name }), 3.5);
+      }
+      if (sepOn) { a.wx = s.pos; continue; }
       const ry = Math.atan2(s.fwd[0], s.fwd[1]);
       // Gehen: leichtes Wiegen, abhängig vom Tempo
       if (a.wx) { const d = Math.hypot(s.pos[0] - a.wx[0], s.pos[2] - a.wx[2]); a.phase = (a.phase || 0) + d * 3.2; }
@@ -74,7 +111,7 @@ export class Avatars {
       out.push(a.draw, a.light);
     }
     this.drawTags(peers, cam);
-    return out;
+    return out.concat(this.echoDrawables(dt));
   }
 
   // Namen als Schrift über den Köpfen (HTML über der Leinwand)
@@ -91,7 +128,7 @@ export class Avatars {
       if (!a) continue;
       if (!a.tag) { a.tag = document.createElement('div'); a.tag.className = 'tag'; this.tags.appendChild(a.tag); }
       if (a.tag.textContent !== p.name) a.tag.textContent = p.name;
-      let show = a.here && a.headPos && this.game.mode === 'play';
+      let show = a.here && !a.hidden && a.headPos && this.game.mode === 'play';
       if (show) {
         const [x, y, z] = a.headPos;
         const cx = m[0] * x + m[4] * y + m[8] * z + m[12], cy = m[1] * x + m[5] * y + m[9] * z + m[13], cw = m[3] * x + m[7] * y + m[11] * z + m[15];
@@ -106,6 +143,25 @@ export class Avatars {
       }
       a.tag.style.display = show ? 'block' : 'none';
     }
+  }
+
+  // Fähigkeiten der anderen: ein verblassendes Nachbild am alten Ort
+  echo(id, data) {
+    const a = this.list.get(id);
+    if (!a || !a.here || !a.mesh) return;
+    this.echoes = this.echoes || [];
+    const n = data && data.kind === 'rewind' ? 4 : 1;
+    for (let i = 0; i < n; i++) {
+      const m = new Float32Array(a.draw.model);
+      if (i) { m[12] += (Math.random() - 0.5) * 0.8 * i; m[14] += (Math.random() - 0.5) * 0.8 * i; }
+      this.echoes.push({ d: { mesh: a.mesh, model: m, visible: true, additive: true, unlit: true, alpha: 0.5 }, t: 0, life: 1.4 + i * 0.3 });
+    }
+  }
+  echoDrawables(dt) {
+    if (!this.echoes || !this.echoes.length) return [];
+    for (const e of this.echoes) { e.t += dt; e.d.alpha = 0.5 * Math.max(0, 1 - e.t / e.life); e.d.model[13] += dt * 0.25; }
+    this.echoes = this.echoes.filter((e) => e.t < e.life);
+    return this.echoes.map((e) => e.d);
   }
 
   remove(id) {

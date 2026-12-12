@@ -4,6 +4,7 @@
 // auch wenn der Übertragungsweg technisch an alle schickt. So bleibt der Code für WebRTC und Steam gleich.
 import { worldSnapshot, diff, applyPatch, filterGuestPatch, mergeProgress, WORLD_KEYS } from '../core/world.js';
 import { LocalTransport } from './transport.js';
+import { WebRTCTransport, LocalSignaler, PeerJSSignaler } from './webrtc.js';
 import { loadSave, writeSave } from '../core/save.js';
 import { Avatars } from './avatars.js';
 
@@ -15,12 +16,22 @@ const MAX_PLAYERS = 4;
 const NIGHT_KEYS = ['seed', 'nights', 'curLaw', 'depth', 'digitMap', 'run'];
 
 const rid = () => Math.random().toString(36).slice(2, 10);
-export const makeCode = () => Array.from({ length: 4 }, () => 'ACEFHKLMNPRTWXY'[Math.floor(Math.random() * 15)]).join('');
+// 4 Buchstaben: auf diesem PC. 6 Buchstaben: übers Internet.
+export const makeCode = (len = 4) => Array.from({ length: len }, () => 'ACEFHKLMNPRTWXY'[Math.floor(Math.random() * 15)]).join('');
+export const isOnlineCode = (code) => code.length === 6;
+
+// Standard: Code-Länge entscheidet den Weg. signal 'local' testet WebRTC auf einem PC.
+function defaultTransport(code, role, opts = {}) {
+  if (!isOnlineCode(code)) return new LocalTransport(code);
+  const sig = opts.signal === 'local' ? new LocalSignaler() : new PeerJSSignaler();
+  return new WebRTCTransport(code, role, sig);
+}
 
 export class NetSession {
-  constructor(game, makeTransport = (code) => new LocalTransport(code)) {
+  constructor(game, makeTransport = null) {
     this.game = game;
-    this.makeTransport = makeTransport;
+    this.makeTransport = makeTransport || ((code, role) => defaultTransport(code, role, { signal: this.signal }));
+    this.signal = null;
     this.role = null;           // 'host' | 'guest' | null
     this.id = rid();
     this.peers = new Map();     // id -> Spieler
@@ -38,13 +49,15 @@ export class NetSession {
     }
   }
   get active() { return !!this.role; }
+  get online() { return !!this.code && isOnlineCode(this.code); }
   get isHost() { return this.role === 'host'; }
   get isGuest() { return this.role === 'guest'; }
   myName() { return this.nameOverride || this.game.save.settings.name || (this.isHost ? 'Gastgeber' : 'Gast'); }
   playerCount() { return this.peers.size + (this.active ? 1 : 0); }
 
   // ---------- Starten und Beenden ----------
-  host(code = makeCode()) {
+  host(code = makeCode(), online = false) {
+    if (online && !isOnlineCode(code)) code = makeCode(6);
     if (this.active) this.leave(true);
     this.code = code.toUpperCase();
     this.role = 'host';
@@ -68,8 +81,12 @@ export class NetSession {
   }
 
   open() {
-    this.tr = this.makeTransport(this.code);
+    this.tr = this.makeTransport(this.code, this.role);
     this.tr.onMessage = (m) => this.receive(m);
+    this.tr.onError = (why) => {
+      if (this.isGuest && !this.joined) this.fail(why === 'notFound' ? 'notFound' : why);
+      else if (this.isHost) { this.game.events.emit('net', { kind: 'failed', why }); this.leave(true); }
+    };
     this.poseT = 0;
     const ev = this.game.events;
     this.unsub = [
@@ -77,6 +94,8 @@ export class NetSession {
       ev.on('scene', (d) => this.event('scene', { name: d.name })),
       ev.on('ability', (d) => this.event('ability', d)),
       ev.on('ending', (d) => this.event('ending', d)),
+      ev.on('use', (d) => this.event('use', d)),
+      ev.on('coop', (d) => this.event('coop', d)),
     ];
   }
 
@@ -262,7 +281,7 @@ export class NetSession {
       this.helloT -= dt;
       if (this.helloT <= 0) {
         this.helloT = 1; this.helloTries++;
-        if (this.helloTries > 8) { this.fail('notFound'); return; }
+        if (this.helloTries > (this.tr.helloLimit || 8)) { this.fail('notFound'); return; }
         this.send({ t: 'hello', to: 'host', name: this.myName(), held: g.save.heldItem });
       }
       return;
@@ -273,7 +292,7 @@ export class NetSession {
       this.poseT = 1 / POSE_HZ;
       const pl = g.player, f = pl.forwardWorld();
       const pos = pl.feetWorld().map((v) => Math.round(v * 1000) / 1000);
-      this.send({ t: 'pose', to: this.isHost ? '*' : 'host', id: this.id, name: this.myName(), scene: g.sceneName, pos, fwd: [f[0], f[2]], flipped: !!pl.flipped, held: g.save.heldItem });
+      this.send({ t: 'pose', to: this.isHost ? '*' : 'host', id: this.id, name: this.myName(), scene: g.sceneName, pos, fwd: [f[0], f[2], f[1]], flipped: !!pl.flipped, held: g.save.heldItem });
     }
     // Weltzustand
     this.worldT -= dt;
@@ -306,5 +325,17 @@ export class NetSession {
   drawables(cam) {
     if (!this.active) return [];
     return this.avatars.update(this.peers, this.game.sceneName, cam);
+  }
+
+  // Die anderen als Hindernis (nur im selben Zimmer, nicht kopfüber)
+  colliders() {
+    if (!this.active) return null;
+    const out = [];
+    for (const p of this.peers.values()) {
+      const a = this.avatars.list.get(p.id);
+      if (!a || !a.here || !a.wx || a.hidden) continue;
+      out.push({ type: 'cyl', x: a.wx[0], z: a.wx[2], r: 0.3, y0: a.wx[1], y1: a.wx[1] + 1.75 });
+    }
+    return out.length ? out : null;
   }
 }
