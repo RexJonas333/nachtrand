@@ -99,6 +99,24 @@
    "id": "residentsRepeat",
    "text": "Bewohner wiederholen deinen letzten Satz.",
    "hint": "Auch wenn du gar nichts gesagt hast."
+  },
+  {
+   "id": "mirrorWorld",
+   "text": "Links ist heute rechts.",
+   "hint": "Alles ist gespiegelt. Die Hände auch.",
+   "minDepth": 2
+  },
+  {
+   "id": "echoSteps",
+   "text": "Jemand geht deine Schritte nach.",
+   "hint": "Immer zwei Sekunden hinter dir.",
+   "minDepth": 2
+  },
+  {
+   "id": "skyBelow",
+   "text": "Der Himmel liegt heute unten.",
+   "hint": "Schau nicht zu lange nach oben.",
+   "minDepth": 2
   }
  ]
 }

@@ -230,6 +230,14 @@ const M = {
     g.add(BOX, T(0, 0.005, 0.007, 0, 0, 0, 0.07, 0.13, 0.002), [0.6, 0.75, 1], 2);
     g.add(BOX, T(0, 0.03, 0.009, 0, 0, 0, 0.05, 0.02, 0.001), [1, 1, 1], 2.5);
   },
+  tinyBed(g) {
+    g.add(BOX, T(0, -0.05, 0, 0, 0, 0, 0.14, 0.05, 0.26), [0.55, 0.4, 0.3]);
+    g.add(BOX, T(0, -0.015, 0, 0, 0, 0, 0.13, 0.03, 0.25), [0.95, 0.95, 0.98]);
+    g.add(BOX, T(0, 0.005, 0.03, 0, 0, 0, 0.135, 0.02, 0.18), [0.4, 0.5, 0.8]);
+    g.add(sphere(8, 6), T(0, 0.015, -0.085, 0, 0, 0, 0.025), [0.86, 0.72, 0.62]);
+    g.add(sphere(8, 6), T(0, 0.025, -0.09, 0, 0, 0, 0.027, 0.02, 0.025), [0.16, 0.11, 0.08]);
+    g.add(sphere(6, 4), T(0, 0.12, 0, 0, 0, 0, 0.03), [1, 0.95, 0.75], 2.5);
+  },
   headphones(g) {
     g.add(torus(0.09, 0.012, 16, 4, Math.PI), T(0, -0.02, 0, 0, 0, 0), [0.2, 0.2, 0.22]);
     for (const s of [-1, 1]) g.add(cyl(12, 0.04, 0.04, 0.035), T(s * 0.09, -0.04, 0, 0, 0, Math.PI / 2), [0.75, 0.3, 0.3]);
@@ -239,8 +247,9 @@ const M = {
 // Kuriositäten als Gegenstand in der Hand
 export const CURIO_MODELS = { c1: 'compass', c2: 'jar', c3: 'slippers', c4: 'umbrella', c5: 'coldLantern', c6: 'hourglass', c7: 'wheatBell', c8: 'cassette', c9: 'glasses', c10: 'moonStone', c11: 'schoolBell', c12: 'crystal', c13: 'headphones' };
 export function hasFindModel(key) { return !!M[key]; }
-export function buildFindGeo(key) {
+export function buildFindGeo(key, tint = null) {
   const g = new Geo();
   (M[key] || M.letter)(g);
+  if (tint) for (let i = 0; i < g.c.length; i += 4) { g.c[i] *= tint[0]; g.c[i + 1] *= tint[1]; g.c[i + 2] *= tint[2]; }
   return g;
 }

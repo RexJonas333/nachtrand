@@ -732,6 +732,7 @@
     "curioHint": "Eine Kuriosität. In der Lobby an der Vitrine kannst du sie in die Hand nehmen.",
     "memoryHint": "Ein Erinnerungsstück. {n} von 13. Es hängt jetzt am Schlüsselbrett hinter dem Tresen.",
     "firstHint": "Alles, was du findest, steht ab jetzt sichtbar in der Lobby.",
+    "depthHint": "Ein Tiefen-Stück. Es gibt sie nur auf tieferen Ebenen des Traums. {n} gefunden.",
     "board": "Das Schlüsselbrett. {n} von 13 Haken tragen eine Erinnerung.",
     "vitrineEmpty": "Die Vitrine wartet. Kuriositäten, die du findest, kannst du hier in die Hand nehmen.",
     "inHand": "In der Hand: {name}"
@@ -775,5 +776,25 @@
     "back": "E – zurück ins Hotel",
     "real": "Im Traum: {dream}. In Wirklichkeit: {real}.",
     "allThings": "Auf dem Fensterbrett stehen dreizehn Dinge. Alle noch da."
+  },
+  "depth": {
+    "start1": "Noch eine Nacht. Traumtiefe 1. Die Ziffern sind wieder fort, und keine wohnt mehr, wo sie wohnte.",
+    "start2": "Traumtiefe 2. Das Hotel hat sich im Schlaf bewegt. Manche Dinge stehen nicht mehr, wo sie hingehören. In der Lobby ist eine Tür, die vorher nicht da war.",
+    "start3": "Traumtiefe 3. Trau nicht allem, was dir angezeigt wird. Im Wintergarten steht eine Tür mit der Nummer 14.",
+    "lies": ["Du solltest nicht hier sein.", "Das habe ich nie gesagt.", "Wach auf.", "Wer liest das gerade?", "Ich sehe dich auch."],
+    "menu": "Traumtiefe",
+    "chosen": "Die gewählte Traumtiefe gilt ab dem nächsten Aufwachen.",
+    "portier1": ["Willkommen zurück. Die Ziffern sind wieder ausgezogen. Diesmal in andere Zimmer."],
+    "portier2": ["Haben Sie es bemerkt? Das Haus ist gewachsen. Links, hinter dem Glas. Ich war noch nicht drin. Ich darf hier nicht weg."],
+    "portier3": ["Wenn Sie heute etwas lesen, das ich nicht gesagt habe, dann habe ich es nicht gesagt.", "Und wenn Sie sich umdrehen und niemand da ist: gut."]
+  },
+  "garden": {
+    "door": "E – Wintergarten",
+    "back": "E – zurück in die Lobby",
+    "enter": "Ein Glashaus voller Regen. Es war immer schon da. Du hast es nur nie gesehen."
+  },
+  "room14": {
+    "enter": "Ein weißer Raum. Dinge stehen nur dort, wohin du schaust.",
+    "ghost": "Jemand ist an dir vorbeigegangen. Er ging wie du."
   }
 }

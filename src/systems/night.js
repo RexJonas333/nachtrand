@@ -53,7 +53,8 @@ export function computeNight(save, roomsData, lawsData, buildable, doorSlots = 3
   const plates = {};
   for (let s = 1, a = 0; s <= 10; s++) plates[s] = doors[s] ? String(doors[s]) : absurd[a++ % absurd.length];
   // Traumgesetz: nicht zweimal hintereinander, „nichts seltsam“ erst ab der vierten Nacht
-  const pool = lawsData.laws.filter((l) => l.id !== save.lastLaw && (save.nights >= 3 || l.id !== 'nothingStrange'));
+  const depth = save.depth || 0;
+  const pool = lawsData.laws.filter((l) => l.id !== save.lastLaw && (save.nights >= 3 || l.id !== 'nothingStrange') && (l.minDepth || 0) <= depth);
   const law = pool[Math.floor(rand() * pool.length)];
   // Ab Neuem Spiel+: zwei Gesetze pro Nacht („nichts seltsam“ verträgt keine Gesellschaft)
   let law2 = null;

@@ -124,6 +124,11 @@ export class DreamLaws {
 
   // true, wenn der Schritt-Klang ersetzt wurde
   onStep() {
+    if (this.is('echoSteps') && this.game.scene && this.game.scene.roomNo) {
+      // Jemand geht deine Schritte nach, zwei Sekunden später, an deiner alten Stelle
+      const at = this.game.player.feetWorld();
+      setTimeout(() => this.game.director.step(at, 0.9), 2000);
+    }
     if (!this.is('pianoSteps')) return false;
     this.game.sfx.pianoStep(this.stepIdx++);
     return true;
@@ -177,11 +182,18 @@ export class DreamLaws {
       env.fog.color = [0.66, 0.78, 0.9];
       if (env.light) { env.light.color = env.light.color.map((v) => v * 1.4 + 0.2); env.light.skyAmb = [0.55, 0.62, 0.72]; }
     }
+    if (this.is('skyBelow') && env.sky) {
+      // Der Himmel liegt unten: Oben wird Boden-Farbe, unten Himmel, der Nebel nimmt die Himmelsfarbe
+      const sk = env.sky;
+      env.sky = { ...sk, zenith: sk.nadir, nadir: sk.zenith };
+      if (env.fog) env.fog = { ...env.fog, color: sk.zenith.map((v, i) => v * 0.6 + env.fog.color[i] * 0.4) };
+    }
     if (this.is('nothingStrange')) env.wobbleScale = 0;
     return env;
   }
 
   modifyPost(P) {
+    P.mirror = this.is('mirrorWorld') ? 1 : 0;
     if (!this.is('nothingStrange')) return;
     P.aberration = 0;
     P.edgeBlur = 0;

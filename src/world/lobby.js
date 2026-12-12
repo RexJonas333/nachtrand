@@ -10,6 +10,7 @@ import { formatClock } from '../core/time.js';
 import { addItems, addFallSpot, kitTextures, faceBillboards } from './roomKit.js';
 import { UmbrellaWoman, buildUmbrellaWomanGeo } from '../npc/umbrellaWoman.js';
 import { buildFindGeo } from './findModels.js';
+import { buildSchattenmannGeo } from '../npc/residents.js';
 
 const WOOD = [0.27, 0.15, 0.09];
 const WOOD_D = [0.17, 0.09, 0.06];
@@ -327,6 +328,29 @@ export function buildLobby(game, opts = {}) {
   const revolving = scene.add(revGeo, { transparent: true, alpha: 0.35 });
   scene.cyl(0, 7.2, 1.25, 0, 3);
 
+  // ---------- Traumtiefe in der Lobby ----------
+  const depth = game.save.depth || 0;
+  if (!opts.monitor && depth >= 1) {
+    // Messingschild unter der Uhr: die Tiefe
+    const plate = scene.tex(drawSign([`TIEFE ${depth}`], { w: 256, h: 64, bg: '#2a1a10', border: '#c9a25a', sizes: [36], color: '#e9c46a' }));
+    scene.add(new Geo().add(QUAD, T(0, 3.05, -7.84, 0, 0, 0, 0.9, 0.22, 1), [1, 1, 1]), { tex: plate, unlit: true });
+  }
+  if (!opts.monitor && depth >= 2) {
+    // Die Lobby ist gewachsen: eine Glastür in der linken Wand, dahinter grünes Licht
+    g.add(BOX, T(-7.93, 1.2, -6.1, 0, 0, 0, 0.12, 2.5, 1.4), [0.3, 0.2, 0.12]);
+    g.add(BOX, T(-7.88, 1.15, -6.1, 0, 0, 0, 0.04, 2.2, 1.12), [0.45, 0.75, 0.55], 1.1);
+    for (const y of [0.6, 1.2, 1.8]) g.add(BOX, T(-7.86, y, -6.1, 0, 0, 0, 0.03, 0.04, 1.12), [0.3, 0.2, 0.12]);
+    scene.interact({ pos: [-7.6, 1.2, -6.1], r: 0.8, range: 2.6, label: () => game.dialogue.get('garden.door'), use: () => game.enterPlace('garden') });
+  }
+  // Tiefe 3: Etwas ist dir in die Lobby gefolgt. Es steht nur da, wo du nicht hinsiehst.
+  let follower = null;
+  if (!opts.monitor && !game.filmMode && depth >= 3 && game.save.settings.grusel !== 'sanft' && game.director.mood && game.director.mood.horror) {
+    const fg = buildSchattenmannGeo();
+    for (let i = 0; i < fg.c.length; i += 4) { fg.c[i] = 0.015; fg.c[i + 1] = 0.015; fg.c[i + 2] = 0.02; fg.c[i + 3] = 0; }
+    const spots = [[-7, 0, 7], [6.8, 0, -1.6], [-7.2, 0, -7], [5.5, 0, 7.2]];
+    follower = { d: scene.add(fg, { unlit: true }), p: spots[Math.floor(Math.random() * spots.length)], gone: false, seenT: 0 };
+  }
+
   // ---------- Fundstücke sichtbar in der Lobby ----------
   if (!opts.monitor) {
     const S = game.save;
@@ -549,6 +573,14 @@ export function buildLobby(game, opts = {}) {
   const tmp = m4();
   let revA = 0;
   scene.update = (dt, t) => {
+    if (follower && !follower.gone) {
+      const cam = game.cam, f = game.player.forwardWorld();
+      const dx = follower.p[0] - cam.pos[0], dz = follower.p[2] - cam.pos[2], d = Math.hypot(dx, dz) || 1;
+      const look = (dx * f[0] + dz * f[2]) / (d * (Math.hypot(f[0], f[2]) || 1));
+      compose(follower.d.model, follower.p[0], 0, follower.p[2], 0, Math.atan2(-dx, -dz), 0);
+      // Schaut man hin, ist es fort
+      if (look > 0.82 || d < 3) { follower.gone = true; follower.d.visible = false; game.sfx.breath(); game.director.pushTension(0.5, 3); }
+    }
     const rm = game.save.settings.reduceMotion;
     if (portier) portier.update(t, game.player.feetWorld(), rm);
     if (umbrella) umbrella.update(dt, t, game.cam);

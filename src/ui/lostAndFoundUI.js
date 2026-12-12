@@ -29,6 +29,7 @@ export class Notebook {
       const rd = roomsData.rooms[String(room)];
       html += `<h3>${room === 0 ? 'Hotel und Unterwegs' : `Zimmer ${room}${rd ? ' – ' + rd.name : ''}`}</h3><div class="grid">`;
       for (const it of items.byRoom(room)) {
+        if (it.depth && (save.maxDepth || 0) < it.depth) continue;
         const got = !!save.items[it.id];
         const kind = KINDS[it.kind] || '';
         if (got) {
@@ -59,7 +60,7 @@ export class Notebook {
   }
 }
 
-const KINDS = { memory: 'Erinnerung', gift: 'Geschenk', curio: 'Kuriosität' };
-const KCLASS = { memory: 'dream', gift: 'common', curio: 'rare' };
+const KINDS = { memory: 'Erinnerung', gift: 'Geschenk', curio: 'Kuriosität', depth: 'Tiefe' };
+const KCLASS = { memory: 'dream', gift: 'common', curio: 'rare', depth: 'dream' };
 const rarityClass = (r) => ({ 'gewöhnlich': 'common', 'selten': 'rare', 'traumhaft': 'dream' }[r] || 'common');
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));

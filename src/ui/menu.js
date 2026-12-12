@@ -92,6 +92,16 @@ export class Menus {
         </div>
       </div>`;
     buildSettings(this.pause.querySelector('.settings'), g.save.settings, () => g.applySettings(true));
+    // Traumtiefe wählen (nur erreichte Stufen), gilt ab der nächsten Nacht
+    if ((g.save.maxDepth || 0) >= 1) {
+      const lab = document.createElement('label');
+      lab.innerHTML = `Traumtiefe <select>${Array.from({ length: (g.save.maxDepth || 0) + 1 }, (_, i) => `<option value="${i}">${i}</option>`).join('')}</select>`;
+      const sel = lab.querySelector('select');
+      sel.value = String(g.save.depth || 0);
+      sel.addEventListener('mousedown', (e) => e.stopPropagation());
+      sel.addEventListener('change', () => { g.save.depth = Number(sel.value); g.persist(); g.hud.toast(g.dialogue.get('depth.chosen'), 4); });
+      this.pause.querySelector('.settings').appendChild(lab);
+    }
     this.pause.classList.remove('hidden');
     this.pauseOpen = true;
     this.pause.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => {

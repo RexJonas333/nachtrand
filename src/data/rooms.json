@@ -77,6 +77,12 @@
    "digit": null,
    "available": false,
    "music": "room13"
+  },
+  "14": {
+   "name": "Das Zimmer, das dich träumt",
+   "digit": null,
+   "available": false,
+   "music": "room13"
   }
  },
  "lockedDoorLines": [

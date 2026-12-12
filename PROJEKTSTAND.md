@@ -2,6 +2,15 @@
 
 Für den Obsidian-Vault (`C:\ClaudeChatProgram\Claude-Gehirn`) gedacht.
 
+## Stand (12.12.2026) – Phase 4 Traumtiefe 1 bis 3 (Version 1.5.0)
+- `src/systems/depth.js`: Traumtiefe statt Durchgangsnummer. „Weiterträumen“ senkt die Tiefe um eins (bis 3). Im Pausenmenü lässt sich jede erreichte Tiefe wählen. Grusel wird mit jeder Tiefe stärker, Idylle schöner.
+- Tiefe 1: Ziffern neu verteilt, zwei Gesetze pro Nacht, eigene Begrüßung, Messingschild „TIEFE n“ unter der Uhr.
+- Tiefe 2: In den Zimmern stehen Lobby-Möbel am falschen Ort, Schwerkraft-Inseln (Leuchtringe), manche Zimmer haben vertauschte Farben. Drei neue Gesetze: Spiegelwelt, Schritte hinter dir, Himmel unten. Die Lobby wächst: Glastür zum Wintergarten (`rooms/garden.js`), ein Glashaus mit Regen, Teich und Bank.
+- Tiefe 3: Die Oberfläche lügt (manche Beschriftungen und Sätze sind falsch, die Aktionen bleiben richtig). Zimmer 14 „Das Zimmer, das dich träumt“ (`rooms/room14.js`) hinter einer Tür im Wintergarten: Dinge wachsen nur, wo du hinsiehst, dein Geist von vor 12 Sekunden geht mit, hinten ein Bett, in dem du liegst. Nach Grusel-Zimmern steht etwas in der Lobby, das verschwindet, sobald du hinsiehst.
+- 9 Tiefen-Stücke (3 pro Tiefe), verwandelte Erinnerungen.
+- Bei „Grusel: sanft“ gibt es keine Lügen und keinen Verfolger.
+- Test-Bot `tools/bots/tiefe.py`.
+
 ## Stand (12.12.2026) – Phase 3 Fundstücke neu (Version 1.4.0)
 - 39 Fundstücke statt 150 (`src/data/finds.json`, Modelle in `src/world/findModels.js`): pro Zimmer ein Erinnerungsstück, ein Geschenk, eine Kuriosität. Sie liegen an den besten alten Fundorten, mit deren Bedingungen (nur beim Blinzeln, nur nach dem Zurückspulen …).
 - Aufheben öffnet das Betrachten: Modell groß vor der Kamera, mit der Maus drehbar, ein Satz Text.
@@ -34,7 +43,7 @@ Für den Obsidian-Vault (`C:\ClaudeChatProgram\Claude-Gehirn`) gedacht.
 - Alle Zimmer: Start → Aufwachen-Tür erreichbar, 0 Sackgassen.
 
 ## Nächste Schritte
-- Phase 4 Traumtiefe 1 bis 3: Mutationen, neue Traumgesetze, Tiefen-Stücke, Zimmer 14.
+- Phase 5 Traumtiefe 4 bis 7: Zimmer verschmelzen, Zimmer 15 „Rückwärts“, vierte Wand, Tiefschlaf (endlos), Ende „Wach“.
 
 ## Stand (29.11.2026) – Version 1.0.0
 - Phase 0–6 fertig: Das Spiel ist vollständig (Version 1.0.0).

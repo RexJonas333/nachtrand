@@ -55,8 +55,10 @@ export function portierLines(game) {
     s.flags.metPortier = true;
     return book.get('portier.first');
   }
-  if ((s.run || 1) > 1 && !s.flags.ngGreet) {
+  if ((s.depth || 0) >= 1 && !s.flags.ngGreet) {
     s.flags.ngGreet = true;
+    const key = `depth.portier${Math.min(3, s.depth)}`;
+    if (book.get(key)) return book.get(key);
     return book.get('portier.ngGreet').map((l) => book.fill(l, { run: s.run }));
   }
   if (s.carrying) return book.get('portier.carrying');

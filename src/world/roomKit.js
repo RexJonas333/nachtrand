@@ -24,10 +24,12 @@ export function addItems(scene, game, room, positions, kit, rand, reachable = ()
   for (const it of game.items.byRoom(room)) {
     const pos = it.slot && positions[it.slot];
     if (!pos) continue;
+    if (it.depth && (game.save.depth || 0) < it.depth) continue;   // Tiefen-Stücke erst ab ihrer Traumtiefe
     const slot = { id: it.slot };
     const isHidden = () => !!(hidden[it.slot] && hidden[it.slot]()) && !game.findEffect('reveal');
-    const core = scene.add(buildFindGeo(it.model), {});
-    const halo = scene.add(kit.quad, { tex: it.kind === 'memory' ? kit.rose : it.kind === 'gift' ? kit.warm : kit.cool, additive: true, unlit: true, alpha: 0.3, sortBias: 0.5, bb: { pos, s: 0.8 } });
+    const core = scene.add(buildFindGeo(it.model, it.tint), {});
+    if (it.kind === 'depth') core.emiBoost = 1.4;
+    const halo = scene.add(kit.quad, { tex: it.kind === 'memory' || it.kind === 'depth' ? kit.rose : it.kind === 'gift' ? kit.warm : kit.cool, additive: true, unlit: true, alpha: 0.3, sortBias: 0.5, bb: { pos, s: 0.8 } });
     list.push({ it, pos, core, halo, phase: rand() * 6, isHidden });
     scene.interact({
       pos, r: 0.45, range: 2.7, label: 'E – aufheben',

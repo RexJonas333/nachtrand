@@ -429,6 +429,150 @@
    "model": "headphones",
    "effect": "quiet",
    "loreId": null
+  },
+  {
+   "id": "t1a",
+   "room": 2,
+   "kind": "depth",
+   "depth": 1,
+   "slot": "r2_rinde",
+   "name": "Seerose aus Ruß",
+   "line": "Sie spiegelt nichts mehr. Sie wartet.",
+   "model": "glassLily",
+   "tint": [
+    0.25,
+    0.25,
+    0.3
+   ],
+   "loreId": null
+  },
+  {
+   "id": "t1b",
+   "room": 7,
+   "kind": "depth",
+   "depth": 1,
+   "slot": "r7_stufe",
+   "name": "Wal aus Asche",
+   "line": "Er singt noch, aber leiser.",
+   "model": "wheatWhale",
+   "tint": [
+    0.45,
+    0.45,
+    0.5
+   ],
+   "loreId": null
+  },
+  {
+   "id": "t1c",
+   "room": 10,
+   "kind": "depth",
+   "depth": 1,
+   "slot": "r10_mondsplitter",
+   "name": "Schwarzer Mondsplitter",
+   "line": "Er leuchtet nur, wenn du ihn nicht ansiehst.",
+   "model": "moonShard",
+   "tint": [
+    0.3,
+    0.35,
+    0.5
+   ],
+   "loreId": null
+  },
+  {
+   "id": "t2a",
+   "room": 1,
+   "kind": "depth",
+   "depth": 2,
+   "slot": "r1_wolke",
+   "name": "Turm aus Zucker",
+   "line": "Er schmilzt, wenn man an ihn denkt.",
+   "model": "saltTower",
+   "tint": [
+    1.1,
+    0.75,
+    0.9
+   ],
+   "loreId": null
+  },
+  {
+   "id": "t2b",
+   "room": 4,
+   "kind": "depth",
+   "depth": 2,
+   "slot": "r4_uhrgeheimnis",
+   "name": "Leuchtturm ohne Licht",
+   "line": "Er dreht sich trotzdem. Aus Gewohnheit.",
+   "model": "lighthouseGlass",
+   "tint": [
+    0.5,
+    0.55,
+    0.7
+   ],
+   "loreId": null
+  },
+  {
+   "id": "t2c",
+   "room": 0,
+   "kind": "depth",
+   "depth": 2,
+   "slot": "garden_t2c",
+   "name": "Gießkanne voller Regen",
+   "line": "Im Wintergarten regnet es nur in sie hinein.",
+   "model": "wateringCan",
+   "tint": [
+    0.7,
+    0.9,
+    1.1
+   ],
+   "loreId": null
+  },
+  {
+   "id": "t3a",
+   "room": 8,
+   "kind": "depth",
+   "depth": 3,
+   "slot": "r8_ausfahrt",
+   "name": "Schleife, die aufgeht",
+   "line": "Zum ersten Mal kommt das Auto an.",
+   "model": "roadLoop",
+   "tint": [
+    1.2,
+    1.0,
+    0.6
+   ],
+   "loreId": null
+  },
+  {
+   "id": "t3b",
+   "room": 12,
+   "kind": "depth",
+   "depth": 3,
+   "slot": "r12_sofafeder",
+   "name": "Glocke ohne Klöppel",
+   "line": "Sie läutet trotzdem. Nur du hörst es.",
+   "model": "cloudBell",
+   "tint": [
+    0.7,
+    0.6,
+    0.9
+   ],
+   "loreId": null
+  },
+  {
+   "id": "t3c",
+   "room": 14,
+   "kind": "depth",
+   "depth": 3,
+   "slot": "r14_bett",
+   "name": "Du, schlafend",
+   "line": "Ganz klein. Ganz ruhig. Du hast es gesehen.",
+   "model": "tinyBed",
+   "tint": [
+    1,
+    1,
+    1
+   ],
+   "loreId": null
   }
  ],
  "merchant": []

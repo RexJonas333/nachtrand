@@ -32,10 +32,14 @@ export class Scene {
     return t;
   }
   box(x0, y0, z0, x1, y1, z1) {
-    this.colliders.push({ type: 'box', min: [Math.min(x0, x1), Math.min(y0, y1), Math.min(z0, z1)], max: [Math.max(x0, x1), Math.max(y0, y1), Math.max(z0, z1)] });
+    const c = { type: 'box', min: [Math.min(x0, x1), Math.min(y0, y1), Math.min(z0, z1)], max: [Math.max(x0, x1), Math.max(y0, y1), Math.max(z0, z1)] };
+    this.colliders.push(c);
+    return c;
   }
   cyl(x, z, r, y0, y1) {
-    this.colliders.push({ type: 'cyl', x, z, r, y0: Math.min(y0, y1), y1: Math.max(y0, y1) });
+    const c = { type: 'cyl', x, z, r, y0: Math.min(y0, y1), y1: Math.max(y0, y1) };
+    this.colliders.push(c);
+    return c;
   }
   getColliders(flipped) {
     if (!flipped) return this.colliders;

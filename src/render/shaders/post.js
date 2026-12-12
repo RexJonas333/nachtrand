@@ -66,6 +66,7 @@ uniform float uContrast;
 uniform float uHue;
 uniform float uWarp;
 uniform float uDream;
+uniform float uMirror;
 out vec4 o;
 
 vec3 hueRotate(vec3 c, float a) {
@@ -88,6 +89,7 @@ float fbm(vec2 p) {
 
 void main() {
   vec2 uv0 = vUv;
+  if (uMirror > 0.5) uv0.x = 1.0 - uv0.x;
   // Rausch: weiches Atmen des Bildes
   if (uWarp > 0.0001) {
     vec2 q = (vUv - 0.5) * uAspect;

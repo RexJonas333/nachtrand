@@ -22,6 +22,8 @@ const MOODS = {
   room12: { tint: [1.02, 1.0, 1.05], sat: 1.1, contrast: 1.06, shimmer: 0.3, dream: 0.05 },
   room13: { tint: [1, 1, 1], sat: 1, contrast: 1, silent: true },
   room0: { tint: [1.04, 1.0, 1.06], sat: 1.05, contrast: 1.0, shimmer: 0.25, linger: true },
+  garden: { tint: [1.0, 1.04, 1.02], sat: 1.12, contrast: 1.02, shimmer: 0.2, linger: true },
+  room14: { tint: [0.97, 0.98, 1.03], sat: 0.6, contrast: 1.06, drone: 0.25, shimmer: 0.15, horror: true },
   sunrise: { tint: [1.08, 1.0, 0.9], sat: 1.1, contrast: 1.0, shimmer: 0.2 },
 };
 const NEUTRAL = { tint: [1, 1, 1], sat: 1, contrast: 1 };
@@ -42,12 +44,17 @@ export class Director {
     this.nodes = null;
   }
 
-  get intensity() { return GRUSEL[this.g.save.settings.grusel] ?? 1; }
+  get depth() { return this.g.save.depth || 0; }
+  get intensity() { return (GRUSEL[this.g.save.settings.grusel] ?? 1) * (1 + 0.15 * this.depth); }
   get flashProtect() { return !!this.g.save.settings.flashProtect; }
 
   setRoom(name) {
+    // Ab Tiefe 2: Manche Zimmer haben vertauschte Farben
+    let h = 0; for (const ch of name + (this.g.save.seed || 0)) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+    this.hueShift = this.depth >= 2 && /^room([1-9]|1[0-2])$/.test(name) && h % 2 ? ((h % 7) - 3) * 0.45 : 0;
     // Zurück in der Lobby nach einem Grusel-Zimmer: ein warmer Akkord, Geborgenheit
-    if (name === 'lobby' && this.mood.horror && this.mood !== MOODS.corridor) setTimeout(() => this.stinger('release'), 1600);
+    this.lastHorror = !!(this.mood.horror && this.mood !== MOODS.corridor);
+    if (name === 'lobby' && this.lastHorror) setTimeout(() => this.stinger('release'), 1600);
     this.mood = MOODS[name] || NEUTRAL;
     this.stillT = 0; this.lingerDone = false;
     this.tension = 0; this.rauschBoost = 0; this.fovTarget = 0; this.tiltTarget = 0;
@@ -165,7 +172,7 @@ export class Director {
     const rTarget = (this.rauschTarget || 0);
     this.rauschBoost = lerp(this.rauschBoost, rTarget, Math.min(1, dt * (rTarget > this.rauschBoost ? 0.12 : 0.25)));
     c.dream = lerp(c.dream, (m.dream || 0) + this.rauschBoost + (this.g.findEffect('sparkle') ? 0.12 : 0), Math.min(1, dt * 0.5));
-    c.shimmer = lerp(c.shimmer, m.silent ? 0 : Math.min(1, (m.shimmer || 0) + this.rauschBoost * 0.8), Math.min(1, dt * 0.5));
+    c.shimmer = lerp(c.shimmer, m.silent ? 0 : Math.min(1, (m.shimmer || 0) * (m.horror ? 1 : 1 + 0.3 * this.depth) + this.rauschBoost * 0.8), Math.min(1, dt * 0.5));
     // Verweilen in der Idylle: Wer still steht und schaut, wird belohnt
     if (m.linger && !this.lingerDone) {
       const pl = this.g.player, sp = Math.hypot(pl.vel[0], pl.vel[2]);
@@ -200,7 +207,7 @@ export class Director {
     P.bloomStrength = this.base.bloomStrength * (1 + c.dream * 1.6);
     const fp = this.flashProtect, rm = this.g.save.settings.reduceMotion;
     P.dream = c.dream;
-    P.hue = fp ? 0 : Math.sin(t * 0.11) * c.dream * 0.9;
+    P.hue = (fp ? 0 : Math.sin(t * 0.11) * c.dream * 0.9) + (this.hueShift || 0);
     P.warp = rm ? 0 : c.dream * (fp ? 0.004 : 0.012);
     if (fp) P.flash = Math.min(P.flash, 0.25);
   }

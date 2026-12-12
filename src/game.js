@@ -41,12 +41,15 @@ import { buildRoom11 } from './world/rooms/room11.js';
 import { buildRoom12 } from './world/rooms/room12.js';
 import { buildRoom13 } from './world/rooms/room13.js';
 import { buildRoom00 } from './world/rooms/room00.js';
+import { buildRoom14 } from './world/rooms/room14.js';
+import { buildGarden } from './world/rooms/garden.js';
 import { buildSunrise } from './world/sunrise.js';
 import { Weather } from './systems/weather.js';
 import { setDigitLabel } from './world/roomKit.js';
 import { mulberry32 } from './core/rng.js';
 import { takeFromClock } from './systems/clock.js';
 import { Director } from './systems/director.js';
+import { depthOf, applyMutations, lieLabel, lieLine, MAX_DEPTH_NOW } from './systems/depth.js';
 import { CheckoutFilm } from './systems/checkoutFilm.js';
 import { buildFindGeo } from './world/findModels.js';
 import { buildHeldGeo, buildHandGeo, HELD_ITEMS } from './world/heldItem.js';
@@ -54,7 +57,7 @@ import { buildHeldGeo, buildHandGeo, HELD_ITEMS } from './world/heldItem.js';
 const SCENES = {
   lobby: buildLobby, room1: buildRoom01, room2: buildRoom02, room3: buildRoom03, room4: buildRoom04, room5: buildRoom05,
   room6: buildRoom06, room7: buildRoom07, room8: buildRoom08, room9: buildRoom09,
-  room10: buildRoom10, room11: buildRoom11, room12: buildRoom12, room13: buildRoom13, room0: buildRoom00, sunrise: buildSunrise,
+  room10: buildRoom10, room11: buildRoom11, room12: buildRoom12, room13: buildRoom13, room0: buildRoom00, room14: buildRoom14, garden: buildGarden, sunrise: buildSunrise,
 };
 const BUILDABLE = new Set([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
 const FALLUP = { maxAir: 7 };
@@ -97,6 +100,7 @@ export class Game {
     if (!this.save) this.save = defaultSave();
     checkCheckout(this.save);
     this.migrateFinds();
+    depthOf(this.save);
     this.refreshNight();
     startHeartbeat(() => (!this.noHeartbeat && (this.mode === 'play' || this.hadSave) ? this.save : null), (s) => writeSave(s));
 
@@ -262,6 +266,7 @@ export class Game {
     this.scene.roomNo = name.startsWith('room') ? Number(name.slice(4)) : null;
     this.sceneName = name;
     this.director.setRoom(name);
+    this.mutations = applyMutations(this, this.scene);
     this.rewindBuf = [];
     this.fallUpActive = false;
     this.player.frozen = !!this.scene.frozen || (this.film && this.film.active && this.film.step !== 'leave');
@@ -381,7 +386,7 @@ export class Game {
     if (this.film && this.film.active) return;   // Im Filmende spricht niemand
     this.persist();
     const resident = !this.cutscene && speaker !== this.dialogue.get('portier.name');
-    const shown = resident ? this.laws.transformLines(lines, speaker) : lines;
+    const shown = (resident ? this.laws.transformLines(lines, speaker) : lines).map((l) => (this.cutscene ? l : lieLine(this, l)));
     this.dlg.open(shown, speaker, () => {
       if (resident) this.lastSaid = lines[lines.length - 1];
       if (onDone) onDone();
@@ -551,12 +556,13 @@ export class Game {
   openInspect(it, fresh = false) {
     if (this.inspect) this.closeInspect();
     this.findMeshes = this.findMeshes || {};
-    const mesh = this.findMeshes[it.model] || (this.findMeshes[it.model] = this.renderer.mesh(buildFindGeo(it.model)));
+    const mesh = this.findMeshes[it.id] || (this.findMeshes[it.id] = this.renderer.mesh(buildFindGeo(it.model, it.tint)));
     this.inspect = { it, mesh, draw: { mesh, model: m4(), visible: true }, yaw: 0.6, pitch: 0.35, t: 0 };
-    const kinds = { memory: 'Erinnerungsstück', gift: 'Geschenk', curio: 'Kuriosität' };
+    const kinds = { memory: 'Erinnerungsstück', gift: 'Geschenk', curio: 'Kuriosität', depth: `Tiefen-Stück · Tiefe ${it.depth}` };
     const el = document.getElementById('inspect') || Object.assign(document.createElement('div'), { id: 'inspect' });
     document.body.appendChild(el);
-    const extra = it.kind === 'gift' ? this.dialogue.get('finds.giftHint')
+    const extra = it.kind === 'depth' ? this.dialogue.fill(this.dialogue.get('finds.depthHint'), { n: this.items.ofKind('depth').filter((m) => this.save.items[m.id]).length })
+      : it.kind === 'gift' ? this.dialogue.get('finds.giftHint')
       : it.kind === 'curio' ? this.dialogue.get('finds.curioHint')
       : this.dialogue.fill(this.dialogue.get('finds.memoryHint'), { n: this.items.ofKind('memory').filter((m) => this.save.items[m.id]).length });
     const esc = (t) => String(t).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
@@ -761,9 +767,11 @@ export class Game {
       }), 4000);
     }, 3.0);
   }
-  enterRoom0() {
+  enterRoom0() { this.enterPlace('room0'); }
+  // Orte ohne Ziffer (Zimmer 0, Wintergarten)
+  enterPlace(name) {
     if (this.transition.busy) return;
-    this.transition.run(() => { this.loadScene('room0'); this.placeAt(this.scene.spawn); }, 2.4);
+    this.transition.run(() => { this.loadScene(name); this.placeAt(this.scene.spawn); if (this.scene.onEnter) this.scene.onEnter(); }, 2.4);
   }
   backToHotel() {
     if (this.transition.busy) return;
@@ -788,6 +796,8 @@ export class Game {
   newGamePlus() {
     const s = this.save;
     s.run = (s.run || 1) + 1;
+    s.depth = Math.min(MAX_DEPTH_NOW, depthOf(s) + 1);
+    s.maxDepth = Math.max(s.maxDepth || 0, s.depth);
     s.clockDigits = [];
     s.clockOffset = 0;
     s.carrying = null;
@@ -809,7 +819,7 @@ export class Game {
     this.loadScene('lobby');
     this.placeAt(LOBBY_WAKE);
     this.showCarry();
-    this.hud.toast(this.dialogue.fill(this.dialogue.get('ng.start'), { run: s.run }), 5);
+    this.hud.toast(this.dialogue.get(`depth.start${s.depth}`) || this.dialogue.fill(this.dialogue.get('ng.start'), { run: s.run }), 6);
     setTimeout(() => this.announceLaw(), 2200);
   }
 
@@ -926,7 +936,8 @@ export class Game {
     const pl = this.player;
     if (this.mode === 'play' && !this.uiBlocking()) {
       const sens = 0.0022 * this.save.settings.sens;
-      pl.yaw += inp.mdx * sens;
+      const mir = this.laws.is('mirrorWorld') ? -1 : 1;
+      pl.yaw += inp.mdx * sens * mir;
       pl.pitch -= inp.mdy * sens;
       pl.pitch = Math.max(-1.52, Math.min(1.52, pl.pitch));
     }
@@ -944,7 +955,7 @@ export class Game {
       const blocked = this.uiBlocking();
       const k = (c) => (!blocked && inp.down(c) ? 1 : 0);
       const move = {
-        fx: k('KeyD') - k('KeyA') + k('ArrowRight') - k('ArrowLeft'),
+        fx: (k('KeyD') - k('KeyA') + k('ArrowRight') - k('ArrowLeft')) * (this.laws.is('mirrorWorld') ? -1 : 1),
         fz: k('KeyW') - k('KeyS') + k('ArrowUp') - k('ArrowDown'),
         run: !!k('ShiftLeft') || !!k('ShiftRight'),
         jump: !blocked && inp.hit('Space'),
@@ -955,7 +966,7 @@ export class Game {
       if (this.findEffect('speed') && this.sceneName !== 'room11') move.speedMul *= 1.35;
       const moon = this.findEffect('moonjump');      pl.canFloat = hasAbility(this.save, 'float');
       pl.floatMax = this.upgrades.has(this.save, 'haengematte') ? 4.5 : 3;
-      pl.lawGravity = this.laws.gravityMul() * (moon ? 0.55 : 1);
+      pl.lawGravity = this.laws.gravityMul() * (moon ? 0.55 : 1) * (this.mutations ? this.mutations.gravity(pl.feetWorld()) : 1);
       const wasGround = pl.onGround;
       const info = movePlayer(pl, move, dt, this.scene.getColliders(pl.flipped));
       if (this.findEffect('glide') && !pl.onGround && !pl.flipped && pl.vel[1] < -2.4) pl.vel[1] = -2.4;      if (move.jump && wasGround && !pl.onGround) this.laws.onJump(pl);
@@ -983,6 +994,7 @@ export class Game {
     this.target = null;
     if (this.mode === 'play' && !this.uiBlocking()) this.target = this.findTarget();
     let lbl = this.target ? (typeof this.target.label === 'function' ? this.target.label() : this.target.label) : null;
+    if (lbl && this.target) lbl = lieLabel(this, lbl, String(this.target.pos));
     if (!lbl && this.mode === 'play' && !this.uiBlocking() && this.scene.idlePrompt) lbl = this.scene.idlePrompt();
     if (!lbl && this.mode === 'play' && !this.uiBlocking() && hasAbility(this.save, 'fallUp')) {
       if (this.fallUpActive) lbl = this.dialogue.get('fallUp.back');
@@ -1022,6 +1034,7 @@ export class Game {
 
     this.transition.update(dt);
     this.director.update(dt);
+    if (this.mutations) this.mutations.update(this.sceneTime || 0);
     this.film.update(dt);
     this.dlg.update(dt);
     this.hud.update(dt);
