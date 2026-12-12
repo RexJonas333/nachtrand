@@ -1,4 +1,4 @@
-// Einstellungen: Empfindlichkeit, Sichtfeld, Lautstärke, Weniger Bewegung, Grafikqualität.
+// Einstellungen: Empfindlichkeit, Sichtfeld, Lautstärke, Weniger Bewegung, Grusel, Blitzschutz, Grafikqualität.
 export function buildSettings(container, settings, onChange) {
   container.innerHTML = `
     <label>Mausempfindlichkeit <input type="range" data-k="sens" min="0.2" max="2.5" step="0.05"><output></output></label>
@@ -6,6 +6,14 @@ export function buildSettings(container, settings, onChange) {
     <label>Musik <input type="range" data-k="music" min="0" max="1" step="0.05"><output></output></label>
     <label>Effekte <input type="range" data-k="sfx" min="0" max="1" step="0.05"><output></output></label>
     <label class="row">Weniger Bewegung <input type="checkbox" data-k="reduceMotion"></label>
+    <label>Grusel
+      <select data-k="grusel">
+        <option value="sanft">sanft</option>
+        <option value="normal">normal</option>
+        <option value="voll">volle Nacht</option>
+      </select>
+    </label>
+    <label class="row">Schutz vor Lichtblitzen <input type="checkbox" data-k="flashProtect"></label>
     <label>Grafikqualität
       <select data-k="quality">
         <option value="niedrig">niedrig</option>

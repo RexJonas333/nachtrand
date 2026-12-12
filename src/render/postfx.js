@@ -49,6 +49,7 @@ export class PostFX {
       ink: 0, inkColor: [0.07, 0.05, 0.13],
       flash: 0, flashColor: [1, 0.97, 0.94], blink: 0,
       desat: 0, exposure: 0.95,
+      tint: [1, 1, 1], sat: 1, contrast: 1, hue: 0, warp: 0, dream: 0,
     };
   }
 
@@ -135,6 +136,8 @@ export class PostFX {
     c.f1('uDesat', P.desat);
     c.f1('uExposure', P.exposure);
     c.v2('uAspect', outW / Math.max(outH, 1), 1);
+    c.v3('uTint', P.tint); c.f1('uSat', P.sat); c.f1('uContrast', P.contrast);
+    c.f1('uHue', P.hue); c.f1('uWarp', P.warp); c.f1('uDream', P.dream);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     gl.activeTexture(gl.TEXTURE0);
   }

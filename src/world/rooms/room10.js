@@ -187,6 +187,9 @@ export function buildRoom10(game) {
       S.flags['r10_gate' + k] = true;
       game.persist();
       setTimeout(() => { game.sfx.chime(); game.hud.toast(game.dialogue.get(k < 2 ? 'room10.open' : 'room10.moonOpen'), 4); }, 500);
+      // Regie: Der Garten blüht in Licht und Klang auf
+      game.director.rausch(0.35 + k * 0.2, 25 + k * 10);
+      game.director.stinger('awe');
     }
   }
 

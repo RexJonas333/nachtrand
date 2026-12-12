@@ -449,6 +449,7 @@ export function buildRoom01(game) {
       if (!charging) { charging = true; game.sfx.chargeStart(); }
       game.post.params.flash = Math.max(game.post.params.flash, (lookTimer / 2) * 0.2);
       game.post.params.exposure = 0.95 + (lookTimer / 2) * 0.25;
+      game.director.fovKick((lookTimer / 2) * 14, 2.5);   // Regie: der Himmel zieht dich hinauf
       if (lookTimer >= 2) {
         stopCharge();
         lookTimer = 0;
@@ -489,9 +490,12 @@ export function buildRoom01(game) {
   function stopCharge() {
     if (charging) { charging = false; game.sfx.chargeStop(); }
     game.post.params.exposure = 0.95;
+    game.director.fovKick(0, 1.2);
   }
 
   function doFlip() {
+    // Regie: Ton reißt ab, dann Staunen
+    game.director.silence(0.9, () => game.director.stinger('awe'));
     pl.flip();
     pl.gravityScale = 0.55;
     pl.terminal = 12;

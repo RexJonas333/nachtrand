@@ -45,6 +45,7 @@ import { Weather } from './systems/weather.js';
 import { setDigitLabel } from './world/roomKit.js';
 import { mulberry32 } from './core/rng.js';
 import { takeFromClock } from './systems/clock.js';
+import { Director } from './systems/director.js';
 import { buildHeldGeo, buildHandGeo } from './world/heldItem.js';
 
 const SCENES = {
@@ -67,6 +68,7 @@ export class Game {
     this.audio = new AudioEngine();
     this.music = new MusicDirector(this.audio);
     this.sfx = new Sfx(this.audio);
+    this.director = new Director(this);
     this.hud = new Hud();
     this.dialogue = new DialogueBook(data.dialogues);
     this.items = new ItemDB(data.items, data.lore);
@@ -242,6 +244,7 @@ export class Game {
     this.scene = SCENES[name](this);
     this.scene.roomNo = name.startsWith('room') ? Number(name.slice(4)) : null;
     this.sceneName = name;
+    this.director.setRoom(name);
     this.rewindBuf = [];
     this.fallUpActive = false;
     this.player.frozen = !!this.scene.frozen;
@@ -900,6 +903,7 @@ export class Game {
     this.updateCompass(t);
 
     this.transition.update(dt);
+    this.director.update(dt);
     this.dlg.update(dt);
     this.hud.update(dt);
     if (this.sandSaveTimer > 0) { this.sandSaveTimer -= dt; if (this.sandSaveTimer <= 0) this.persist(); }
@@ -972,7 +976,7 @@ export class Game {
   updateCamera(dt, t) {
     const cam = this.cam, pl = this.player;
     const aspect = this.canvas.width / Math.max(1, this.canvas.height);
-    perspective(cam.proj, (this.save.settings.fov * Math.PI) / 180, aspect, 0.05, 600);
+    perspective(cam.proj, ((this.save.settings.fov + this.director.fov) * Math.PI) / 180, aspect, 0.05, 600);
     if (this.mode !== 'play' || !this.scene) {
       const tc = this.scene.titleCamera ? this.scene.titleCamera(t) : { pos: [0, 2, 5], target: [0, 2, 0] };
       cam.pos = tc.pos;
@@ -997,6 +1001,12 @@ export class Game {
       const cr = [f[1] * up[2] - f[2] * up[1], f[2] * up[0] - f[0] * up[2], f[0] * up[1] - f[1] * up[0]];
       up = [up[0] * c + cr[0] * s, up[1] * c + cr[1] * s, up[2] * c + cr[2] * s];
       this.roll = Math.max(0, this.roll - dt * 3.4 * (0.35 + this.roll / Math.PI));
+    }
+    if (Math.abs(this.director.tilt) > 1e-4) {
+      // Regie: Kamera um die Blickachse kippen
+      const a = this.director.tilt, c2 = Math.cos(a), s2 = Math.sin(a);
+      const cr = [f[1] * up[2] - f[2] * up[1], f[2] * up[0] - f[0] * up[2], f[0] * up[1] - f[1] * up[0]];
+      up = [up[0] * c2 + cr[0] * s2, up[1] * c2 + cr[1] * s2, up[2] * c2 + cr[2] * s2];
     }
     cam.pos = eye;
     cam.up = up;
@@ -1028,6 +1038,7 @@ export class Game {
     this.post.begin();
     const extra = this.mode === 'play' && !this.scene.noLaws ? this.laws.extraDrawables().concat(this.weather.drawables()) : [];
     this.renderer.drawScene(extra.length ? this.scene.drawables.concat(extra) : this.scene.drawables, this.cam, env, held);
+    this.director.applyPost(this.post.params, t);
     this.post.end(t, this.canvas.width, this.canvas.height);
   }
 }

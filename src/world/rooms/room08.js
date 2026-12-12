@@ -180,6 +180,13 @@ export function buildRoom08(game) {
   scene.onBlink = () => act('blinzeln');
   scene.onRewind = () => act('spulen');
 
+  // Regie: Hinter dir ein Scheinwerferpaar. Jede Runde ist es etwas näher. Es fährt nie.
+  const lightsGeo = new Geo();
+  for (const sx of [-0.7, 0.7]) lightsGeo.add(sphere(8, 5), T(sx, 0.7, 0, 0, 0, 0, 0.16, 0.12, 0.06), [1, 0.95, 0.8], 5);
+  lightsGeo.add(BOX, T(0, 0.75, 0.6, 0, 0, 0, 1.9, 0.9, 1.2), [0.03, 0.03, 0.04]);
+  const lights = scene.add(lightsGeo, {});
+  lights.visible = false;
+  const LIGHT_MIN = { sanft: 45, normal: 22, voll: 12 };
   scene.update = (dt, t, cam) => {
     const pl = game.player;
     const f = pl.feetWorld();
@@ -209,10 +216,20 @@ export function buildRoom08(game) {
         game.eyeSmooth = null;
         game.post.params.flash = 0.25;
         game.hud.toast(game.dialogue.get(round === 2 ? 'room8.round2' : 'room8.round3'), 3.5);
+        if (round === 2) game.director.stinger('dread');
         if (round >= 3) game.toastOnce('r8hint', game.dialogue.get('room8.hint'));
         prev = cur;
         cur = new Set();
       }
+    }
+    // Scheinwerfer hinter dir, ab der zweiten Runde
+    lights.visible = round >= 2 && !exitOpen;
+    if (lights.visible) {
+      const back = Math.max(LIGHT_MIN[game.save.settings.grusel] ?? 22, 90 - (round - 1) * 18);
+      const lz = Math.min(f[2] + back, TUNNEL - 0.5);
+      compose(lights.model, 2, 0, lz);
+      lights.emiBoost = 0.85 + Math.sin(t * 1.7) * 0.15;
+      game.director.pushTension(Math.min(0.6, 12 / back), 0.5);
     }
     // Ins All gefallen: zurück an den Anfang
     if (f[1] < -30) { pl.place([0, 0, 4], 0); game.post.params.flash = 0.5; }

@@ -59,7 +59,20 @@ uniform vec3 uFlashColor;
 uniform float uDesat;
 uniform float uExposure;
 uniform vec2 uAspect;
+// Regie: Farbstimmung und Rausch
+uniform vec3 uTint;
+uniform float uSat;
+uniform float uContrast;
+uniform float uHue;
+uniform float uWarp;
+uniform float uDream;
 out vec4 o;
+
+vec3 hueRotate(vec3 c, float a) {
+  const vec3 k = vec3(0.57735);
+  float ca = cos(a);
+  return c * ca + cross(k, c) * sin(a) + k * dot(k, c) * (1.0 - ca);
+}
 
 float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
 float noise(vec2 p) {
@@ -74,22 +87,30 @@ float fbm(vec2 p) {
 }
 
 void main() {
-  vec2 c = vUv - 0.5;
+  vec2 uv0 = vUv;
+  // Rausch: weiches Atmen des Bildes
+  if (uWarp > 0.0001) {
+    vec2 q = (vUv - 0.5) * uAspect;
+    float rr = length(q);
+    uv0 += (vUv - 0.5) * uWarp * sin(rr * 9.0 - uTime * 1.3) * 0.5
+         + vec2(sin(vUv.y * 6.0 + uTime * 0.9), cos(vUv.x * 5.0 + uTime * 0.7)) * uWarp * 0.25;
+  }
+  vec2 c = uv0 - 0.5;
   vec2 ca = c * uAspect;
   float r = length(ca);
   vec3 col;
   if (uAberration > 0.0) {
     vec2 off = c * uAberration * r;
-    col = vec3(texture(uScene, vUv + off).r, texture(uScene, vUv).g, texture(uScene, vUv - off).b);
+    col = vec3(texture(uScene, uv0 + off).r, texture(uScene, uv0).g, texture(uScene, uv0 - off).b);
   } else {
-    col = texture(uScene, vUv).rgb;
+    col = texture(uScene, uv0).rgb;
   }
   float blurAmt = uEdgeBlur * smoothstep(0.5, 0.95, r) + (1.0 - uClarity) * 0.6 * smoothstep(0.1, 0.7, r);
   if (blurAmt > 0.001) {
     vec3 acc = col;
     for (int i = 1; i <= 4; i++) {
       float s = float(i) * 0.006 * blurAmt;
-      acc += texture(uScene, vUv - c * s).rgb;
+      acc += texture(uScene, uv0 - c * s).rgb;
     }
     col = acc / 5.0;
   }
@@ -100,6 +121,15 @@ void main() {
   // Klarheit: niedrige Klarheit entsättigt
   float l = dot(col, vec3(0.299, 0.587, 0.114));
   col = mix(col, vec3(l), uDesat);
+  // Farbstimmung des Zimmers
+  col *= uTint;
+  float l2 = dot(col, vec3(0.299, 0.587, 0.114));
+  col = mix(vec3(l2), col, uSat);
+  col = (col - 0.45) * uContrast + 0.45;
+  if (abs(uHue) > 0.0001) col = hueRotate(col, uHue);
+  // Rausch: Glühen in den Lichtern
+  if (uDream > 0.001) col += texture(uBloom, uv0).rgb * uDream * 0.8 + vec3(0.02, 0.0, 0.04) * uDream;
+  col = max(col, 0.0);
   // Vignette
   col *= mix(1.0, smoothstep(0.95, 0.25, r), uVignette);
   // Klarheits-Lichtring am Bildrand

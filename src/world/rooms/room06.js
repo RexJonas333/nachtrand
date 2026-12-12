@@ -194,6 +194,14 @@ export function buildRoom06(game) {
   scene.envOverride = (env) => { if (fade < 0.999) env.sat = (env.sat ?? 1) * fade; };
   scene.onEnter = () => game.toastOnce('r6enter', game.dialogue.get('room6.enter'));
 
+  // Regie: Am Horizont steht eine Gestalt. Sie kommt nur näher, wenn die Zeit läuft, also wenn du gehst.
+  // Bei der Ziffer löst sie sich auf: Es war die Regenschirmfrau.
+  const farGeo = buildUmbrellaWomanGeo();
+  for (let i = 0; i < farGeo.c.length; i += 4) { farGeo.c[i] *= 0.12; farGeo.c[i + 1] *= 0.1; farGeo.c[i + 2] *= 0.12; farGeo.c[i + 3] = 0; }
+  const far = { d: scene.add(farGeo, { unlit: true }), x: -38, z: -150 };
+  far.d.visible = !game.save.flags.act2;
+  const FAR_MIN = { sanft: 40, normal: 18, voll: 11 };
+
   // ---------- Die Szene mit der Regenschirmfrau ----------
   let woman = null, twistLine = -1;
   function startTwist() {
@@ -201,6 +209,8 @@ export function buildRoom06(game) {
     scene.cutsceneRunning = true;
     game.cutscene = true;
     game.music.stop();
+    far.d.visible = false;
+    game.director.silence(1.0);
     game.sfx.rain(true);
     const f = game.player.feetWorld();
     const fw = game.player.forwardWorld();
@@ -214,6 +224,7 @@ export function buildRoom06(game) {
       game.post.params.flash = 0.8;
       game.sfx.rain(false);
       if (woman) woman.visible = false;
+      game.director.stinger('release');
       fade = 1;
       game.save.flags.act2 = true;
       game.persist();
@@ -236,6 +247,15 @@ export function buildRoom06(game) {
     if (game.music.current && game.music.current.setFlow) game.music.current.setFlow(flow);
 
     compose(sandPlane.model, Math.round(cam.pos[0] / 2) * 2, 0, Math.round(cam.pos[2] / 2) * 2);
+
+    // Gestalt am Horizont
+    if (far.d.visible) {
+      const f = pl.feetWorld(), dx = f[0] - far.x, dz = f[2] - far.z, d = Math.hypot(dx, dz);
+      const minD = FAR_MIN[game.save.settings.grusel] ?? 18;
+      if (d > minD) { const sp = 0.9 * tdt; far.x += dx / d * sp; far.z += dz / d * sp; }
+      compose(far.d.model, far.x, H(far.x, far.z), far.z, 0, Math.atan2(dx, dz), 0);
+      if (d < 60) game.director.pushTension(Math.min(0.5, (60 - d) / 80), 1);
+    }
 
     // Rad und Gondeln
     wheelA += tdt * 0.12;

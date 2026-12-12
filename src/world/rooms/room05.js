@@ -183,6 +183,53 @@ export function buildRoom05(game) {
     },
   });
 
+  // Regie: Der Wartende. Nach jedem Blinzeln steht er etwas näher. Er tut nie etwas.
+  const watcherGeo = buildSchattenmannGeo();
+  for (let i = 0; i < watcherGeo.c.length; i += 4) { watcherGeo.c[i] = 0.015; watcherGeo.c[i + 1] = 0.015; watcherGeo.c[i + 2] = 0.02; watcherGeo.c[i + 3] = 0; }
+  const watcher = { d: scene.add(watcherGeo, { unlit: true }), step: 0, blinks: 0, rest: 0, pos: [0, 0, 0], yaw: 0 };
+  watcher.d.visible = false;
+  const WATCH_MIN = { sanft: 14, normal: 6, voll: 3.5 };
+  function placeWatcher() {
+    const pl = game.player, f = pl.feetWorld(), fw = pl.forwardWorld();
+    const base = Math.atan2(fw[0], fw[2]);
+    const minD = WATCH_MIN[game.save.settings.grusel] ?? 6;
+    const d = Math.max(minD, 30 - watcher.step * 6);
+    const cols = scene.getColliders(false);
+    for (const off of [0.35, -0.35, 0.6, -0.6, 0.15, -0.15]) {
+      const a = base + off, x = f[0] + Math.sin(a) * d, z = f[2] + Math.cos(a) * d;
+      const blocked = cols.some((c) => c.type === 'box' ? x > c.min[0] - 0.4 && x < c.max[0] + 0.4 && z > c.min[2] - 0.4 && z < c.max[2] + 0.4 && c.max[1] > 0.3 && c.min[1] < 2
+        : Math.hypot(x - c.x, z - c.z) < c.r + 0.4 && c.y1 > 0.3);
+      if (blocked) continue;
+      watcher.pos = [x, 0, z];
+      watcher.yaw = Math.atan2(f[0] - x, f[2] - z);
+      return true;
+    }
+    return false;
+  }
+  function watcherBlink() {
+    watcher.blinks++;
+    if (watcher.rest > 0) { watcher.rest--; watcher.d.visible = false; return; }
+    if (watcher.blinks < 3) return;                      // erst die Regel lernen lassen
+    const minD = WATCH_MIN[game.save.settings.grusel] ?? 6;
+    if (watcher.d.visible && Math.max(minD, 30 - watcher.step * 6) <= minD) {
+      // Er war ganz nah. Jetzt ist er fort, und die Laterne neben dir geht aus.
+      watcher.d.visible = false; watcher.step = 0; watcher.rest = 4;
+      const c = game.cam.pos;
+      let near = null, nd = 1e9;
+      for (const l of lamps) { const dd = Math.hypot(l.x - c[0], l.z - c[2]); if (l.lit && dd < nd) { nd = dd; near = l; } }
+      if (near && nd < 25) near.lit = false;
+      game.sfx.breath();
+      game.director.pushTension(0.7, 4);
+      return;
+    }
+    if (placeWatcher()) {
+      watcher.d.visible = true;
+      watcher.step++;
+      game.director.pushTension(0.25 + watcher.step * 0.1, 3);
+      if (watcher.step === 1) game.director.stinger('dread');
+    }
+  }
+
   // Ziffer 5
   const digitPos = [sxp, SPECIAL_H + 1.6, szp - 0.6];
   const digit = addDigit(scene, kit, 5, digitPos, ['#4a3a10', '#fff2c0'], 'warm', 0.3);
@@ -251,6 +298,7 @@ export function buildRoom05(game) {
     game.sfx.breath();
     arrange((plan + 1) % PLANS.length);
     umbrella.vanish();
+    if (!game.isFaded(5)) watcherBlink();
     game.toastOnce('r5blink', game.dialogue.get('room5.blink'));
     return true;
   };
@@ -273,6 +321,7 @@ export function buildRoom05(game) {
       if (shadow.x < -21) { shadow.x = -21; shadow.dir = 1; shadow.pause = 3; }
     }
     shadow.pos[0] = shadow.x;
+    if (watcher.d.visible) compose(watcher.d.model, watcher.pos[0], 0, watcher.pos[2], 0, watcher.yaw, 0);
     compose(shadow.d.model, shadow.x, 0, -1.3, 0, shadow.dir > 0 ? Math.PI / 2 : -Math.PI / 2, 0, 0.06, 1, 1);
     for (const l of lamps) {
       if (!l.lit && !game.isFaded(5) && Math.abs(l.x - shadow.x) < 0.8) { l.lit = true; if (Math.hypot(l.x - cam.pos[0], l.z - cam.pos[2]) < 20) game.sfx.tone(880, 0.6, 0.02, 'sine', 0.6); }

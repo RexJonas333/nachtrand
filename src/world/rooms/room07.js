@@ -223,7 +223,7 @@ export function buildRoom07(game) {
     compose(whale.model, WHALE[0] + Math.sin(t * 0.05) * 2, WHALE[1] + (rm ? 0 : Math.sin(t * 0.4) * 0.6), WHALE[2], 0, 0.3 + Math.sin(t * 0.03) * 0.1, rm ? 0 : Math.sin(t * 0.3) * 0.04);
     beam.alpha = 0.1 + Math.sin(t * 1.5) * 0.03;
     songT -= dt;
-    if (songT <= 0 && pl.feetWorld()[1] < 100) { songT = 12 + Math.random() * 8; game.sfx.whale(); }
+    if (songT <= 0 && pl.feetWorld()[1] < 100) { songT = 12 + Math.random() * 8; game.sfx.whale(); game.director.rausch(0.3, 16); }
 
     // Licht unter dem Wal hebt dich an
     const f = pl.feetWorld();

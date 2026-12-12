@@ -194,7 +194,7 @@ export function buildRoom11(game) {
   });
 
   scene.onEnter = () => { game.toastOnce('r11enter', game.dialogue.get('room11.enter')); setTimeout(() => game.sfx.schoolBell(), 900); };
-  let paT = 25, runT = 0, walkT = 0, clockT = 0;
+  let paT = 25, runT = 0, walkT = 0, clockT = 0, echoT = 0.5, echoNear = 0;
   scene.update = (dt, t, cam) => {
     const pl = game.player;
     const f = pl.feetWorld();
@@ -209,7 +209,21 @@ export function buildRoom11(game) {
       // Das Ende kommt nie hinter dich: Es bleibt vor dir stehen, bis du hindurchgehst.
       L = Math.max(MINL, Math.min(MAXL, L));
     }
-    if (!reached && f[2] < -L - 0.6) { reached = true; game.toastOnce('r11exam', game.dialogue.get('room11.exam')); }
+    if (!reached && f[2] < -L - 0.6) { reached = true; game.toastOnce('r11exam', game.dialogue.get('room11.exam')); game.director.stinger('release'); }
+    // Regie: Hinter dir ein Schritt, der stoppt, wenn du stoppst. Er wird mit der Zeit näher.
+    if (!reached && !busy && f[2] < -8) {
+      if (sp > 0.5) {
+        echoT -= dt;
+        echoNear = Math.min(1, echoNear + dt * 0.012);
+        if (echoT <= 0) {
+          echoT = sp > 5.4 ? 0.34 : 0.56;
+          const back = 14 - echoNear * (S.settings.grusel === 'sanft' ? 4 : S.settings.grusel === 'voll' ? 11 : 8);
+          const at = [f[0] + (Math.random() - 0.5) * 0.4, 0, f[2] + back];
+          setTimeout(() => { if (game.scene === scene) game.director.step(at, 0.8 + echoNear); }, 140);
+        }
+        game.director.pushTension(0.35 + echoNear * 0.4, 0.6);
+      } else echoT = 0.25;
+    }
     place();
     // Sichtbare Flur-Abschnitte: nur bis zum Ende und in Sichtweite
     for (let k = 0; k < NSEG; k++) {

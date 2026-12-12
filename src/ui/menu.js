@@ -1,3 +1,4 @@
+import { VERSION } from '../config.js';
 // Titelbildschirm, Figurenwahl, Intro und Pausenmenü.
 import { buildSettings } from './settings.js';
 import { HELD_ITEMS } from '../world/heldItem.js';
@@ -29,7 +30,8 @@ export class Menus {
         <p class="confirm hidden">Der alte Traum wird vergessen. Sicher?
           <button data-a="yes">Ja, neu</button><button data-a="no">Nein</button></p>
         <p class="keys">WASD laufen · Maus umsehen · Leertaste springen · Umschalt rennen<br>E benutzen · Tab Notizbuch · Esc Menü</p>
-        <p class="ver">Phase 1 · Prototyp</p>
+        <p class="keys">Enthält Grusel-Momente und Lichteffekte. Beides lässt sich in den Einstellungen abschwächen.</p>
+        <p class="ver">Version ${VERSION}</p>
       </div>`;
     this.title.classList.remove('hidden');
     const confirm = this.title.querySelector('.confirm');
