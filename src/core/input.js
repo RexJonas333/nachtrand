@@ -1,7 +1,7 @@
 // Eingabe: Tastatur, Maus und Gamepad. Tasten frei belegbar.
 // Das Spiel fragt weiter nach den Standardtasten (KeyE, Space …). Diese Schicht übersetzt:
 // belegte Taste → Standardtaste, Gamepad-Knopf → Standardtaste, rechter Stick → Mausbewegung.
-const PREVENT = new Set(['Tab', 'Space', 'F3', 'F9', 'F11', 'ArrowUp', 'ArrowDown']);
+const PREVENT = new Set(['Tab', 'Space', 'F3', 'F9', 'F10', 'F11', 'ArrowUp', 'ArrowDown']);
 
 // Belegbare Aktionen und ihre Standardtaste
 export const ACTIONS = [

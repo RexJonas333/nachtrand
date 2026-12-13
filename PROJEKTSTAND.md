@@ -2,6 +2,13 @@
 
 Für den Obsidian-Vault (`C:\ClaudeChatProgram\Claude-Gehirn`) gedacht.
 
+## Stand (13.12.2026) – Phase 12 Shop und Feinschliff (Version 1.13.0)
+- Steam-Shopbilder in allen Pflichtgrößen, Logo (Schrift Cardo), 12 Bildschirmfotos, 21 Erfolgs-Symbole (farbig und gesperrt) in `store/`. Werkzeuge: `tools/bots/shop.py`, `tools/shop_bilder.py`, Fotostudio-Szene `src/world/studio.js`.
+- Fotomodus (F10).
+- Shoptexte Deutsch und Englisch, Tags, Systemanforderungen, Preisvorschlag, Trailer-Drehbuch, Veröffentlichungsplan: Claude-Dokument „Nachtrand – Steam-Shopseite“.
+- Fehler behoben: Lichtringe der Zwillingsstellen und Schwerkraft-Inseln standen senkrecht statt flach, Bögen im Tiefschlaf lagen flach, Kübelrand der Palmen. Zwillingsstellen liegen seitlich statt direkt im ersten Blick.
+- Schlüsselbrett: Stücke größer, Bilderleuchte darüber. README aktualisiert.
+
 ## Stand (12.12.2026) – Phase 11 Desktop und Steam (Version 1.12.0)
 - Desktop-Programm mit Electron (`electron/`), Windows-Build mit electron-builder (`npm run dist`). Spielstand als Datei und in der Steam Cloud.
 - Steam über steamworks.js: Erfolge (21), Freunde einladen, Mehrspieler über Steam Networking, Overlay. Ohne Steam läuft alles weiter.

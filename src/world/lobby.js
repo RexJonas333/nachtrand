@@ -364,12 +364,16 @@ export function buildLobby(game, opts = {}) {
     // Schlüsselbrett hinter dem Tresen: 13 Haken für die Erinnerungsstücke
     g.add(BOX, T(-3.3, 2.3, -7.86, 0, 0, 0, 3.0, 1.1, 0.06), [0.32, 0.2, 0.12]);
     g.add(BOX, T(-3.3, 2.3, -7.82, 0, 0, 0, 2.86, 0.96, 0.02), [0.45, 0.3, 0.18]);
+    // Bilderleuchte über dem Brett
+    g.add(BOX, T(-3.3, 2.98, -7.76, 0, 0, 0, 1.6, 0.05, 0.1), BRASS, 0.3);
+    g.add(BOX, T(-3.3, 2.95, -7.72, 0, 0, 0, 1.5, 0.015, 0.05), [1, 0.88, 0.62], 2.6);
     const memories = game.items.ofKind('memory');
     memories.forEach((it, i) => {
       const x = -4.6 + (i % 7) * 0.43 + (i >= 7 ? 0.21 : 0), y = i < 7 ? 2.62 : 2.08;
       g.add(cyl(6, 0.012, 0.012, 0.08), T(x, y, -7.79, Math.PI / 2, 0, 0), BRASS);
-      if (S.items[it.id]) scene.add(buildFindGeo(it.model), { model: T(x, y - 0.19, -7.7, 0, 0.3, 0, 0.95) });
-      else g.add(BOX, T(x, y - 0.12, -7.8, 0, 0, 0, 0.05, 0.08, 0.005), [0.85, 0.8, 0.65]);
+      // Feinschliff: Stücke größer, damit man sie vom Tresen aus erkennt
+      if (S.items[it.id]) scene.add(buildFindGeo(it.model), { model: T(x, y - 0.21, -7.68, 0, 0.3, 0, 1.35), emiBoost: 1.3 });
+      else g.add(BOX, T(x, y - 0.13, -7.8, 0, 0, 0, 0.08, 0.12, 0.006), [0.85, 0.8, 0.65]);
     });
     const nMem = memories.filter((it) => S.items[it.id]).length;
     const open0 = nMem >= 13;

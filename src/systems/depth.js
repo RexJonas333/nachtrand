@@ -83,7 +83,7 @@ export function applyMutations(game, scene) {
   }
   // Schwerkraft-Inseln: Leuchtringe am Boden. Wer darin steht, wiegt fast nichts.
   const islands = [];
-  const ringGeo = new Geo().add(torus(1.6, 0.05, 28, 4), T(0, 0.05, 0, Math.PI / 2, 0, 0), [0.75, 0.6, 1], 2.5);
+  const ringGeo = new Geo().add(torus(1.6, 0.05, 28, 4), T(0, 0.05, 0), [0.75, 0.6, 1], 2.5);
   for (let i = 0; i < 8 && spots.length && islands.length < 2; i++) {
     const s = spots[(i * 3 + 1) % spots.length];
     const a = rand() * Math.PI * 2, d = 2 + rand() * 2;

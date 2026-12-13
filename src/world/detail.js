@@ -46,7 +46,7 @@ export function lobbyDetail(scene, g, S = 8, H = 7) {
   // Palmen in Kübeln
   const palm = (x, z, rot) => {
     g.add(cyl(10, 0.32, 0.25, 0.6), T(x, 0, z), [0.52, 0.27, 0.2]);
-    g.add(torus(0.31, 0.03, 12, 4), T(x, 0.6, z, Math.PI / 2, 0, 0), BRASS, 0.1);
+    g.add(torus(0.31, 0.03, 12, 4), T(x, 0.6, z), BRASS, 0.1);
     g.add(cyl(6, 0.05, 0.07, 1.5), T(x, 0.55, z, 0.06, 0, 0.04), [0.4, 0.3, 0.18]);
     for (let i = 0; i < 9; i++) {
       const a = rot + (i / 9) * Math.PI * 2, tilt = 0.9 + (i % 3) * 0.25;

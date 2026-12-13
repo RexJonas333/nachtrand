@@ -8,20 +8,21 @@ Es gibt nichts zu gewinnen. Es gibt Türme, deren Schwerkraft kippt, einen See, 
 
 | | |
 |---|---|
-| ![Zimmer 1](docs/screenshots/zimmer1.jpg) | ![Zimmer 2](docs/screenshots/zimmer2.jpg) |
+| ![Zimmer 1](docs/screenshots/zimmer1.jpg) | ![Zimmer 3](docs/screenshots/zimmer3.jpg) |
 | ![Zimmer 6](docs/screenshots/zimmer6.jpg) | ![Zimmer 7](docs/screenshots/zimmer7.jpg) |
-| ![Zimmer 9](docs/screenshots/zimmer9.jpg) | ![Zimmer 10](docs/screenshots/zimmer10.jpg) |
-| ![Zimmer 11](docs/screenshots/zimmer11.jpg) | ![Zimmer 12](docs/screenshots/zimmer12.jpg) |
+| ![Zimmer 10](docs/screenshots/zimmer10.jpg) | ![Zimmer 12](docs/screenshots/zimmer12.jpg) |
+| ![Zimmer 14](docs/screenshots/zimmer14.jpg) | ![Zimmer 15](docs/screenshots/zimmer15.jpg) |
 
 ## Was drin ist
 
-- 13 Zimmer mit je einer eigenen Traumregel, drei Akten und zwei Enden
-- 150 Fundstücke im Fundbüro, 25 Lore-Fragmente, die zusammen eine leise Geschichte erzählen
-- 20 Traumgesetze (jede Nacht gilt eines, ab Neuem Spiel+ zwei), seltenes Traumwetter, ein wandernder Händler, ein Ereignis um 03:33 echter Uhrzeit
-- 5 Fähigkeiten: Schweben, Blinzeln, Zurückspulen, Mit Dingen reden, Nach oben fallen
-- 15 Hotel-Ausbauten, die sichtbar in der Lobby stehen
-- Neues Spiel+ mit neu verteilten Ziffern
-- Alles prozedural: Grafik, Texturen, Musik und Klänge entstehen im Code. Keine fremden Dateien.
+- 15 Traumzimmer, ein Wintergarten, ein Kinderzimmer, das es nie gab, und ein endloser Tiefschlaf
+- Drei Enden („Wieder da“, „Ausgecheckt“, „Wach“) und ein Geheimnis nach acht Stunden
+- Sieben Traumtiefen: Jeder Durchgang wird fremder (verschmolzene Zimmer, Lobby auf dem Kopf, die vierte Wand bricht)
+- 69 Fundstücke mit Modell: Erinnerungen, Geschenke für die Gäste, Kuriositäten mit kleinen Kräften, Tiefen-Stücke, Zwillingsstücke
+- 43 Lore-Texte, 23 Traumgesetze, Traumwetter, ein Ereignis um 03:33 echter Uhrzeit
+- Mehrspieler bis zu vier: zwei Fenster auf einem PC, übers Internet (WebRTC) oder über Steam; zwölf Zwillingsstellen, die nur zu zweit gehen
+- 21 Erfolge, Fotomodus (F10), Gamepad, frei belegbare Tasten, Untertitel für Geräusche
+- Alles prozedural: Grafik, Texturen, Musik und Klänge entstehen im Code.
 
 ## Spielen
 
@@ -44,20 +45,24 @@ Der Spielstand liegt im Browser (localStorage) und bleibt beim Neuladen erhalten
 
 ## Steuerung
 
+Alle Tasten lassen sich im Menü unter „Steuerung“ neu belegen. Gamepad: linker Stick gehen, rechter Stick umsehen, A springen, X benutzen, B blinzeln, Y zurückspulen, LB nach oben fallen, RB Notizbuch, Trigger rennen, Start Menü.
+
 | Taste | Aktion |
 |---|---|
 | WASD / Pfeiltasten | laufen |
 | Maus | umsehen (ins Bild klicken) |
 | Umschalt | rennen |
 | Leertaste | springen; im Fallen gedrückt halten: schweben (sobald freigeschaltet) |
-| Q | blinzeln (in Zimmer 5: die Straßen ziehen um; sonst kurzer Sprung, sobald freigeschaltet) |
-| R | zurückspulen (5 Sekunden, sobald freigeschaltet) |
-| F | nach oben fallen (an Stellen mit aufsteigenden Lichtern); noch einmal F: zurückfallen |
-| E | benutzen, sprechen, Dialog weiter; mit Dingen reden (sobald freigeschaltet) |
+| Q | blinzeln |
+| R | zurückspulen (sobald freigeschaltet) |
+| F | nach oben fallen (an Stellen mit aufsteigenden Lichtern) |
+| E | benutzen, sprechen, Dialog weiter |
 | Tab | Notizbuch |
-| Esc | Menü und Einstellungen |
-| F3 | FPS-Anzeige |
-| F9 | Debug-Menü, nur wenn die Adresse `?debug` enthält (z. B. `http://localhost:8000/?debug`) |
+| Esc | Menü, Einstellungen, Geteilte Nacht |
+| F3 | Bildrate |
+| F10 | Fotomodus (alle Anzeigen aus) |
+| F11 | Vollbild |
+| F9 | Debug-Menü, nur mit `?debug` in der Adresse |
 
 ## Auf GitHub Pages veröffentlichen
 
@@ -78,28 +83,29 @@ Das cmd-Fenster kann danach geschlossen werden. Spätere Änderungen: `git add -
 
 ## Technik
 
-- Reines HTML und JavaScript ohne Build-Schritt. Läuft auf jedem statischen Webserver.
-- **Eigene kleine WebGL2-Engine statt Three.js** (`src/core/renderer.js`, `src/render/`). Sie braucht keine Abhängigkeiten, läuft offline und deckt genau ab, was das Spiel braucht: flache Low-Poly-Schattierung, farbiger Nebel, Himmel-Shader, Bloom, Tinten-Übergang, Bild im Bild.
-- Musik und Klänge sind generativ (Web Audio).
-- Inhalte (Fundstücke, Dialoge, Zimmer, Lore, Gesetze, Ausbauten) liegen als Daten in `src/data/`.
-- Budget je Zimmer: unter 150 Draw Calls und 300.000 Dreiecken (höchster Wert: Zimmer 9 mit 171.000).
+- HTML und JavaScript ohne Build-Schritt, Grafik über **Three.js r187** (`vendor/three/`, MIT) mit eigenen Shadern: weiche Schatten, Umgebungsverdeckung, Lichtstrahlen, Leuchten, Kantenglättung. Einzelheiten: [docs/engine.md](docs/engine.md).
+- Netzcode mit Gastgeber und Gästen, austauschbarer Übertragungsweg: [docs/kern.md](docs/kern.md).
+- Desktop-Fassung mit Electron und Steam über steamworks.js: [docs/steam.md](docs/steam.md).
+- Musik und Klänge sind generativ (Web Audio). Inhalte liegen als Daten in `src/data/`.
 
 ## Ordner
 
 ```
 index.html
+electron/    Desktop-Programm (Fenster, Spielstand-Datei, Steam)
 src/
-  main.js, game.js, config.js
-  core/      Mathe, Renderer, Eingabe, Physik, Spielstand, Zeit, Zufall, Texturen
+  core/      Mathe, Renderer (Three.js), Eingabe, Physik, Spielstand, Weltzustand, Ereignisse
   render/    Nachbearbeitung und Shader
   audio/     generative Musik und Klangeffekte
-  systems/   Klarheit, Fundbüro, Uhr, Nacht-Ablauf, Traumgesetze, Traumwetter, Fähigkeiten
-  world/     Lobby, Flur, Zimmer 1–13, Sonnenaufgang, gehaltene Gegenstände
-  npc/       Portier, Bewohner, Dialoge
-  ui/        HUD, Dialog, Notizbuch, Menüs, Debug, CSS
-  data/      items.json, dialogues.json, rooms.json, lore.json, dreamLaws.json, upgrades.json
-docs/screenshots/
-tools/       automatische Durchläufe je Phase (Playwright), z. B. python tools/smoke_test6.py
+  systems/   Regie, Traumtiefen, Fundbüro, Erfolge, Zwillingsstellen, Traumgesetze, Fähigkeiten
+  net/       Geteilte Nacht: Sitzung, Übertragungswege (lokal, WebRTC, Steam), andere Träumende
+  world/     Lobby, Zimmer 0–15, Wintergarten, Tiefschlaf, Sonnenaufgang, Studio, Einzelheiten
+  npc/       Portier, Bewohner
+  ui/        HUD, Dialog, Notizbuch, Menüs, Einstellungen, Gamepad-Menüs
+  data/      Fundstücke, Dialoge, Zimmer, Lore, Traumgesetze, Ausbauten
+vendor/three/  Three.js
+store/       Steam-Shopbilder, Bildschirmfotos, Erfolgs-Symbole
+tools/       Tests (Playwright, Node) und Bildwerkzeuge
 ```
 
 ## Lizenz

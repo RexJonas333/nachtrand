@@ -39,7 +39,8 @@ function findSpots(scene, rand, float = false) {
   const yaw = sp.yaw || 0;
   const ok = (x, z) => { const y = groundAt(x, z, y0 + 0.5); return y !== null && Math.abs(y - y0) < 0.5 && free(x, z, y) ? y : null; };
   for (const R of [4.5, 6, 3.5, 8]) {
-    for (const da of [0, 0.5, -0.5, 1, -1, 1.6, -1.6, 2.4, -2.4]) {
+    // Lieber seitlich als direkt vor dem Startblick, damit der erste Eindruck des Zimmers frei bleibt
+    for (const da of [1.4, -1.4, 1.9, -1.9, 1, -1, 2.5, -2.5, 0.5, -0.5, 0]) {
       const a = yaw + da + (rand() - 0.5) * 0.1;
       const cx = sp.pos[0] + Math.sin(a) * R, cz = sp.pos[2] - Math.cos(a) * R;
       const sx = Math.cos(a) * 1.9, sz = Math.sin(a) * 1.9;
@@ -70,7 +71,7 @@ export function addCoop(game, scene) {
   if (kind === 'plates') {
     for (const [i, p] of [spots.a, spots.b].entries()) {
       g.add(cyl(24, 0.75, 0.8, 0.06), T(p[0], p[1], p[2]), [0.25, 0.22, 0.3]);
-      marks.push({ p, d: scene.add(new Geo().add(torus(0.62, 0.04, 28, 4), T(0, 0.08, 0, Math.PI / 2, 0, 0), col[i], 2.4), { model: T(p[0], p[1], p[2]), additive: true, unlit: true, alpha: 0.5 }) });
+      marks.push({ p, d: scene.add(new Geo().add(torus(0.62, 0.04, 28, 4), T(0, 0.08, 0), col[i], 2.4), { model: T(p[0], p[1], p[2]), additive: true, unlit: true, alpha: 0.5 }) });
     }
   } else if (kind === 'gaze') {
     const c = spots.c;

@@ -58,7 +58,7 @@ Ergebnis in `dist\`: `Nachtrand-Setup-1.12.0.exe` (Installer, mit Symbol) und `w
 4. **Steam Cloud** einschalten (App-Admin → Steam Cloud): Byte-Kontingent 1 MB, Dateien 10. Das Spiel schreibt `nachtrand.json` selbst über die Cloud-Schnittstelle.
 5. **Rich Presence**: Für „Spiel beitreten“ in der Freundesliste nutzt das Spiel den Schlüssel `connect`. Dafür ist nichts einzurichten.
 6. **Depot hochladen** (SteamPipe): Inhalt = der Ordner `dist\win-unpacked`. Startoption: `Nachtrand.exe`. `steam_appid.txt` gehört nicht in das veröffentlichte Depot.
-7. Shop-Seite, Bilder und Texte: Phase 12.
+7. Shop-Seite: Bilder in `store/` (neu erzeugen: `python tools/bots/shop.py shots`, `hero`, `studio`, dann `python tools/shop_bilder.py`). Texte, Tags, Systemanforderungen, Preis und Trailer-Drehbuch im Dokument „Nachtrand – Steam-Shopseite“.
 
 ## Was ohne eigene App-ID noch nicht geprüft werden konnte
 - Erfolge in Steam und Steam Cloud (brauchen die eigene App-ID).

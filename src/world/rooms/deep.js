@@ -45,8 +45,8 @@ export function buildDeep(game) {
     const h = 1.5 + rand() * 6;
     if (k === 0) { g.add(cyl(8, 0.5, 0.6, h), T(x, 0, z), st.prop); scene.cyl(x, z, 0.6, 0, h); }
     else if (k === 1) { for (let s = 0; s < 6; s++) { g.add(BOX, T(x, 0.25 + s * 0.5, z - s * 0.6, 0, a, 0, 1.4, 0.5, 0.6), st.prop); scene.box(x - 0.7, 0, z - s * 0.6 - 0.3, x + 0.7, 0.5 + s * 0.5, z - s * 0.6 + 0.3); } }
-    else if (k === 2) { g.add(torus(2, 0.25, 16, 5, Math.PI), T(x, 0, z, 0, a, 0), st.prop, 0.3); }
-    else if (k === 3) { const fm = FIND_MODELS[Math.floor(rand() * FIND_MODELS.length)]; blocks.push({ x, z, s: 6 + rand() * 6, m: scene.add(buildFindGeo(fm), {}), ph: rand() * 6 }); scene.cyl(x, z, 1.0, 0, 3); }
+    else if (k === 2) { g.add(torus(2, 0.25, 16, 5, Math.PI), T(x, 0, z, -Math.PI / 2, a, 0), st.prop, 0.3); for (const s of [1, -1]) scene.cyl(x + s * 2 * Math.cos(a), z - s * 2 * Math.sin(a), 0.32, 0, 1.4); }
+    else if (k === 3) { const fm = FIND_MODELS[Math.floor(rand() * FIND_MODELS.length)]; const s = 6 + rand() * 6; blocks.push({ x, z, s, m: scene.add(buildFindGeo(fm), {}), ph: rand() * 6 }); scene.cyl(x, z, 0.13 * s, 0, 2 + 0.25 * s); }
     else { g.add(BOX, T(x, h / 4, z, 0, a, 0, 2 + rand() * 3, h / 2, 2 + rand() * 3), st.prop); scene.box(x - 1, 0, z - 1, x + 1, h / 2, z + 1); }
   }
   // Die Tür nach unten: weit weg vom Start, mit Lichtsäule

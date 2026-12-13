@@ -1,0 +1,23 @@
+[
+ {"id": "ERSTE_NACHT", "model": "tinyBed", "mood": "blau"},
+ {"id": "ERSTE_ZIFFER", "model": "compass", "mood": "gold"},
+ {"id": "ALLE_ZIFFERN", "model": "hourglass", "mood": "gold"},
+ {"id": "ENDE_ERWACHEN", "model": "coldLantern", "mood": "blau"},
+ {"id": "AUSGECHECKT", "model": "masterKey", "mood": "gold"},
+ {"id": "ACHT_STUNDEN", "model": "headphones", "mood": "violett"},
+ {"id": "KINDERZIMMER", "model": "tinyHouse", "mood": "violett"},
+ {"id": "TIEFE_3", "model": "carvedStep", "mood": "violett"},
+ {"id": "TIEFE_7", "model": "moonStone", "mood": "blau"},
+ {"id": "TIEFSCHLAF_10", "model": "crystal", "mood": "blau"},
+ {"id": "WACH", "model": "phone", "mood": "gold"},
+ {"id": "RUECKWAERTS", "model": "gearHeart", "mood": "gold"},
+ {"id": "ERINNERUNGEN", "model": "album", "mood": "violett"},
+ {"id": "KURIOSITAETEN", "model": "jar", "mood": "violett"},
+ {"id": "GESCHENKE", "model": "umbrella", "mood": "violett"},
+ {"id": "TIEFENSTUECKE", "model": "moonShard", "mood": "blau"},
+ {"id": "GETEILTE_NACHT", "model": "ticket", "mood": "gold"},
+ {"id": "ZU_ZWEIT", "model": "cloudBell", "mood": "blau"},
+ {"id": "ZWILLINGE", "model": "lighthouseGlass", "mood": "gold"},
+ {"id": "WIEDERGEFUNDEN", "model": "shell", "mood": "violett"},
+ {"id": "FUNDBUERO", "model": "lockBook", "mood": "gold"}
+]

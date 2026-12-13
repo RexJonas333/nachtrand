@@ -46,6 +46,7 @@ import { buildRoom14 } from './world/rooms/room14.js';
 import { buildGarden } from './world/rooms/garden.js';
 import { buildRoom15 } from './world/rooms/room15.js';
 import { buildDeep } from './world/rooms/deep.js';
+import { buildStudio } from './world/studio.js';
 import { buildSunrise } from './world/sunrise.js';
 import { Weather } from './systems/weather.js';
 import { setDigitLabel } from './world/roomKit.js';
@@ -68,7 +69,7 @@ import { native, nativeInfo } from './platform/native.js';
 const SCENES = {
   lobby: buildLobby, room1: buildRoom01, room2: buildRoom02, room3: buildRoom03, room4: buildRoom04, room5: buildRoom05,
   room6: buildRoom06, room7: buildRoom07, room8: buildRoom08, room9: buildRoom09,
-  room10: buildRoom10, room11: buildRoom11, room12: buildRoom12, room13: buildRoom13, room0: buildRoom00, room14: buildRoom14, room15: buildRoom15, deep: buildDeep, garden: buildGarden, sunrise: buildSunrise,
+  room10: buildRoom10, room11: buildRoom11, room12: buildRoom12, room13: buildRoom13, room0: buildRoom00, room14: buildRoom14, room15: buildRoom15, deep: buildDeep, studio: buildStudio, garden: buildGarden, sunrise: buildSunrise,
 };
 const BUILDABLE = new Set([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
 const FALLUP = { maxAir: 7 };
@@ -1106,6 +1107,11 @@ export class Game {
     this.padNav.update();
     if (this.achievements) this.achievements.update(dt);
     if (inp.hit('F11')) this.toggleFullscreen();
+    // Fotomodus: alle Anzeigen und die Hand ausblenden
+    if (inp.hit('F10') && this.mode === 'play') {
+      this.photoMode = !this.photoMode;
+      document.body.classList.toggle('photo', this.photoMode);
+    }
     if (inp.hit('F3')) this.showFps = !this.showFps;
     if (inp.hit('F9') && DEBUG) this.debug.toggle();
     if (this.mode === 'play') this.handleKeys();
@@ -1372,7 +1378,7 @@ export class Game {
     if (this.scene.roomNo && this.isFaded(this.scene.roomNo) && !this.scene.noFade) this.fadeEnv(env);
     if (this.scene.envOverride) this.scene.envOverride(env);
     let held = null;
-    if (this.mode === 'play' && this.heldDraw && !this.notebook.active && !this.hotel.active && !this.scene.hideHeld) {
+    if (this.mode === 'play' && this.heldDraw && !this.notebook.active && !this.hotel.active && !this.scene.hideHeld && !this.photoMode) {
       const rm = this.save.settings.reduceMotion;
       const sway = rm ? 0 : Math.sin(this.bobPhase * 0.5) * 0.012;
       const hx = 0.3 + sway, hy = -0.27 + Math.abs(sway) * 0.6, hz = -0.62;

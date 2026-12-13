@@ -268,3 +268,6 @@ body.contrast #dialogue { background: rgba(6, 4, 10, 0.97); }
 .settings .padhint { font-size: 12px; opacity: 0.65; line-height: 1.4; }
 .settings .krow button, .netpanel button:not(.primary) { background: rgba(255, 245, 225, 0.08); color: #f6ead4; border: 1px solid rgba(255, 240, 210, 0.3); border-radius: 6px; font-family: Georgia, serif; cursor: pointer; }
 .settings .krow button:hover { background: rgba(255, 245, 225, 0.16); }
+
+/* Fotomodus (F10) */
+body.photo #hud, body.photo #netBadge, body.photo #netTags, body.photo #captions, body.photo #finder { display: none !important; }
